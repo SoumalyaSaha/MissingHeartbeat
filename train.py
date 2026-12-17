@@ -115,6 +115,8 @@ def main():
     ap.add_argument("--augment", action="store_true")
     ap.add_argument("--ema", type=float, default=0.0,
                     help="EMA decay for weights (0 disables)")
+    ap.add_argument("--max-per-class", type=int, default=0,
+                    help="cap training samples per class (0 = all)")
     args = ap.parse_args()
 
     set_seed(args.seed)
@@ -124,6 +126,18 @@ def main():
         print("ERROR: no train/val samples", len(train_x), len(val_x))
         return
     print(f"samples: train={len(train_x)} val={len(val_x)}")
+
+    if args.max_per_class > 0:
+        rng = np.random.default_rng(args.seed)
+        keep = []
+        for c in (0, 1):
+            idx = np.where(train_y == c)[0]
+            if len(idx) > args.max_per_class:
+                idx = rng.choice(idx, args.max_per_class, replace=False)
+            keep.extend(idx.tolist())
+        keep = np.asarray(sorted(keep))
+        train_x, train_y = train_x[keep], train_y[keep]
+        print(f"capped: train={len(train_x)} (max_per_class={args.max_per_class})")
 
     model = PPGCNN(mode=args.mode, dropout=args.dropout, sigmoid=False)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)

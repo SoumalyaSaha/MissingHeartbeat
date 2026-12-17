@@ -187,6 +187,36 @@ def main():
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
+
+    # append measured numbers to the loop log
+    try:
+        import datetime
+        lp = os.path.join(os.path.dirname(args.out) or ".", "loop_log.json")
+        entries = []
+        if os.path.exists(lp):
+            try:
+                entries = json.load(open(lp, encoding="utf-8"))
+            except Exception:
+                entries = []
+        if not isinstance(entries, list):
+            entries = []
+        entries.append({
+            "ts": datetime.datetime.now().isoformat(timespec="seconds"),
+            "stage": "evaluate",
+            "split": args.split,
+            "hypothesis": "frozen val protocol",
+            "change": {"ensemble_weight_cnn": best_w,
+                        "threshold": thr},
+            "val_auc_cnn": metrics["val_auc_cnn"],
+            "val_auc_head": metrics["val_auc_head"],
+            "val_auc_ensemble": metrics["val_auc_ensemble"],
+            "split_accuracy_ensemble": metrics["results"]["ensemble"]["accuracy"],
+            "split_auc_ensemble": metrics["results"]["ensemble"]["auc"],
+            "n": metrics["results"]["ensemble"]["n"],
+        })
+        json.dump(entries, open(lp, "w", encoding="utf-8"), indent=2)
+    except Exception as e:
+        print("loop log error", e)
     print(json.dumps({k: metrics[k] for k in
                       ("split", "threshold", "ensemble_weight_cnn",
                        "val_auc_ensemble", "val_auc_cnn", "val_auc_head",
