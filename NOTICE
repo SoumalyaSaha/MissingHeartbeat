@@ -1,0 +1,13 @@
+# Third-party attribution
+
+- **rPPG-Deepfake-Detector** (adityabh2007, MIT licence): conceptual base
+  for an rPPG-based deepfake detector. MIT licence retained in `LICENSE`.
+- **FakeCatcher** (Ciftci, Demir, Yin; arXiv:1901.02212): PPG-map idea.
+- **DeepFakesON-Phys / CAN** (Haliassos et al., "Lips Don't Lie"):
+  the CAN (raw + difference frames, attention) idea is reimplemented here
+  in our own PyTorch code, with citation only. No code or weights copied.
+- **MediaPipe** (Apache 2.0): face landmarker.
+- **RTFS-10k** (kontur-ai, CC BY-SA 4.0): dataset.
+- **FaceForensics++**, **Celeb-DF v2**: research datasets under their own
+  terms; never redistributed here.
+- **pyVHR** is GPL-3.0 and is not vendored or copied.

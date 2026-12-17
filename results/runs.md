@@ -13,3 +13,4 @@
 ## Runs
 
 - (training runs appended by train.py)
+- run epochs=5 mode=cpu lr=0.001 batch=32 patience=2 val_auc=0.5372881355932204 val_acc=0.40404040404040403

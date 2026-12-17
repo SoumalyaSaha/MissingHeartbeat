@@ -63,12 +63,11 @@ def build_samples(manifest, cache_dir):
 
 
 def class_weight_tensor(y):
-    classes = np.unique(y)
-    w = {}
-    for c in classes:
-        idx = np.where(y == c)[0]
-        w[c] = len(y) / (len(classes) * len(idx))
-    return torch.tensor([w[c] for c in y], dtype=torch.float32)
+    """pos_weight for BCEWithLogitsLoss: n_negative / n_positive."""
+    y = np.asarray(y)
+    n_pos = max(int(np.sum(y == 1)), 1)
+    n_neg = max(int(np.sum(y == 0)), 1)
+    return torch.tensor(float(n_neg) / float(n_pos), dtype=torch.float32)
 
 
 def roc_auc(y_true, probs):
@@ -79,6 +78,24 @@ def roc_auc(y_true, probs):
         return float(roc_auc_score(y_true, probs))
     except Exception:
         return None
+
+
+def augment_maps(x, rng):
+    """Augment a batch of PPG maps (B, 128, 64): noise, time shift, band drop."""
+    out = x.copy()
+    for i in range(out.shape[0]):
+        m = out[i]
+        if rng.random() < 0.5:
+            m = m + rng.normal(0, 0.05 * (m.std() + 1e-6), m.shape).astype(np.float32)
+        if rng.random() < 0.5:
+            m = np.roll(m, int(rng.integers(-8, 9)), axis=0)
+        if rng.random() < 0.3:
+            f0 = int(rng.integers(0, 56))
+            m[:, f0:f0 + 8] = 0.0
+        if rng.random() < 0.3:
+            m = m * float(rng.uniform(0.8, 1.2))
+        out[i] = m
+    return out
 
 
 def main():
@@ -95,6 +112,9 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--log", default="D:\\heartbeat\\results\\runs.md")
     ap.add_argument("--note", default="")
+    ap.add_argument("--augment", action="store_true")
+    ap.add_argument("--ema", type=float, default=0.0,
+                    help="EMA decay for weights (0 disables)")
     args = ap.parse_args()
 
     set_seed(args.seed)
@@ -107,7 +127,7 @@ def main():
 
     model = PPGCNN(mode=args.mode, dropout=args.dropout, sigmoid=False)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
-    crit = nn.BCEWithLogitsLoss(weight=class_weight_tensor(train_y))
+    crit = nn.BCEWithLogitsLoss(pos_weight=class_weight_tensor(train_y))
 
     device = "cpu"
     model.to(device)
@@ -115,26 +135,38 @@ def main():
     best_auc = None
     epochs_no_improve = 0
     epoch = 0
+    ema_state = None
+    if args.ema > 0:
+        ema_state = {k: v.detach().clone() for k, v in model.state_dict().items() if v.dtype.is_floating_point}
+    aug_rng = np.random.default_rng(args.seed)
     for epoch in range(1, args.epochs + 1):
         model.train()
         order = np.random.permutation(len(train_x))
         total_loss = 0.0
         for i in range(0, len(order), args.batch):
             b = order[i:i + args.batch]
-            xb = torch.tensor(train_x[b], dtype=torch.float32)
+            xb = train_x[b]
+            if args.augment:
+                xb = augment_maps(xb, aug_rng)
+            xb = torch.tensor(xb, dtype=torch.float32).unsqueeze(1)
             yb = torch.tensor(train_y[b], dtype=torch.float32)
             opt.zero_grad()
             logits = model(xb)
             loss = crit(logits, yb)
             loss.backward()
             opt.step()
-            total_loss += float(loss) * len(b)
+            if ema_state is not None:
+                with torch.no_grad():
+                    for k, v in model.state_dict().items():
+                        if k in ema_state:
+                            ema_state[k].mul_(args.ema).add_(v.detach(), alpha=1 - args.ema)
+            total_loss += float(loss.detach()) * len(b)
         # validation AUC / accuracy
         model.eval()
         with torch.no_grad():
             probs = []
             for i in range(len(val_x)):
-                x = torch.tensor(val_x[i:i + 1], dtype=torch.float32)
+                x = torch.tensor(val_x[i:i + 1], dtype=torch.float32).unsqueeze(1)
                 logits = model(x)
                 probs.append(float(torch.sigmoid(logits[0]).item()))
         probs = np.asarray(probs)

@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "ts": "2026-12-18T03:10:22",
+    "note": "smoke run on partial caches",
+    "change": {
+      "mode": "cpu",
+      "lr": 0.001,
+      "batch": 32,
+      "dropout": 0.5,
+      "epochs": 5,
+      "patience": 2,
+      "seed": 42
+    },
+    "val_auc": 0.5372881355932204,
+    "val_acc": 0.40404040404040403,
+    "train_samples": 1845,
+    "val_samples": 396
+  }
+]
