@@ -161,4 +161,4 @@ def live(window: int = 0, video: str = ""):
 
 frontend_dir = os.path.join(ROOT, "frontend")
 if os.path.isdir(frontend_dir):
-    app.mount("/", StaticFiles(directory=frontend_dir), name="frontend")
+    app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")

@@ -250,5 +250,51 @@
     "split_accuracy_ensemble": 0.5344129554655871,
     "split_auc_ensemble": 0.5924391847468771,
     "n": 247
+  },
+  {
+    "ts": "2026-12-18T04:31:02",
+    "stage": "can_train",
+    "note": "CAN smoke on partial frame cache",
+    "change": {
+      "manifest": "D:\\heartbeat\\data\\manifest.csv",
+      "frames": "D:\\heartbeat\\cache\\frames",
+      "out": "D:\\heartbeat\\model\\can_best.pt",
+      "epochs": 5,
+      "batch": 32,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "dropout": 0.5,
+      "patience": 2,
+      "max_gap": 0.2,
+      "seed": 42,
+      "note": "CAN smoke on partial frame cache"
+    },
+    "val_auc": 0.6419294990723562,
+    "val_acc": 0.518796992481203,
+    "train_auc": 0.8417393109173932,
+    "gap": 0.24711964486915572
+  },
+  {
+    "ts": "2026-12-18T04:33:05",
+    "stage": "can_train",
+    "note": "CAN full frame cache, 25 epochs",
+    "change": {
+      "manifest": "D:\\heartbeat\\data\\manifest.csv",
+      "frames": "D:\\heartbeat\\cache\\frames",
+      "out": "D:\\heartbeat\\model\\can_best.pt",
+      "epochs": 25,
+      "batch": 32,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "dropout": 0.5,
+      "patience": 6,
+      "max_gap": 0.2,
+      "seed": 42,
+      "note": "CAN full frame cache, 25 epochs"
+    },
+    "val_auc": 0.47319504310344823,
+    "val_acc": 0.4344262295081967,
+    "train_auc": 0.6684323564569732,
+    "gap": 0.25605358490524904
   }
 ]

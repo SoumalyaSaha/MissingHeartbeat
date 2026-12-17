@@ -60,9 +60,6 @@ def augment(clip, rng):
     if rng.random() < 0.5:
         clip = clip[:, :, :, ::-1]
     if rng.random() < 0.5:
-        start = int(rng.integers(0, 4))
-        clip = clip[start:start + 12]
-    if rng.random() < 0.5:
         clip = clip + rng.normal(0, 0.02, clip.shape).astype(np.float32)
     return clip
 
@@ -111,6 +108,9 @@ def main():
         for i in range(0, len(order), args.batch):
             b = order[i:i + args.batch]
             xb = torch.tensor(np.stack([augment(tx[j], rng) for j in b]))
+            if rng.random() < 0.5:  # temporal crop, same for the batch
+                start = int(rng.integers(0, 4))
+                xb = xb[:, start:start + 12]
             yb = torch.tensor(ty[b], dtype=torch.float32)
             opt.zero_grad()
             loss = crit(model(xb), yb)

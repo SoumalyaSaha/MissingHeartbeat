@@ -33,3 +33,10 @@
 - Cause: no separable cardiac signal in the maps (mean maps real vs fake
   visually identical; coherence real 0.19 vs fake 0.21). Reported honestly,
   target 90% not reached.
+
+## CAN (raw + difference frames, attention) - auxiliary experiment
+
+- Frames: 16 per video at 64x64, 1600/1600 cached.
+- Smoke (partial cache): best val AUC 0.642 at epoch 4, gap 0.18 -> overfitting.
+- Full cache (1104 train / 244 val): val AUC 0.474 best, stopped on gap 0.256.
+- Conclusion: no better than the PPG-map CNN; not used in the deployed model.
