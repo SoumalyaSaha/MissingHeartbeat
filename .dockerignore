@@ -1,0 +1,16 @@
+.git
+cache
+dataset
+packages
+probe
+models
+ffdownload
+ffpp
+celeb_df
+venv
+**/__pycache__
+*.mp4
+*.jpg
+*.npy
+*.npz
+*.log
