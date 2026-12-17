@@ -15,5 +15,77 @@
     "val_acc": 0.40404040404040403,
     "train_samples": 1845,
     "val_samples": 396
+  },
+  {
+    "ts": "2026-12-18T03:26:54",
+    "note": "v1 partial-cache smoke: chrom256 maps, CPU CNN, augmentation",
+    "change": {
+      "mode": "cpu",
+      "lr": 0.001,
+      "batch": 32,
+      "dropout": 0.5,
+      "epochs": 20,
+      "patience": 5,
+      "seed": 42
+    },
+    "val_auc": 0.5817479191438764,
+    "val_acc": 0.6666666666666666,
+    "train_samples": 292,
+    "val_samples": 87
+  },
+  {
+    "ts": "2026-12-18T03:32:10",
+    "note": "v2 guards: light aug, wd 1e-4, gap stop, partial cache",
+    "change": {
+      "mode": "cpu",
+      "lr": 0.001,
+      "batch": 32,
+      "dropout": 0.5,
+      "epochs": 20,
+      "patience": 5,
+      "seed": 42,
+      "weight_decay": 0.0001,
+      "augment": true,
+      "ema": 0.0,
+      "max_per_class": 200
+    },
+    "val_auc": 0.648138832997988,
+    "val_acc": 0.48031496062992124,
+    "train_auc": 0.5976250000000001,
+    "gap": 0.11020045271629786,
+    "train_samples": 400,
+    "val_samples": 127
+  },
+  {
+    "ts": "2026-12-18T03:33:05",
+    "stage": "evaluate",
+    "split": "val",
+    "hypothesis": "frozen val protocol",
+    "change": {
+      "ensemble_weight_cnn": 0.0,
+      "threshold": NaN
+    },
+    "val_auc_cnn": null,
+    "val_auc_head": 0.6026785714285714,
+    "val_auc_ensemble": null,
+    "split_accuracy_ensemble": 0.6111111111111112,
+    "split_auc_ensemble": null,
+    "n": 144
+  },
+  {
+    "ts": "2026-12-18T03:34:24",
+    "stage": "evaluate",
+    "split": "val",
+    "hypothesis": "frozen val protocol",
+    "change": {
+      "ensemble_weight_cnn": 0.0,
+      "threshold": 0.5
+    },
+    "val_auc_cnn": null,
+    "val_auc_head": 0.5953608247422681,
+    "val_auc_ensemble": null,
+    "split_accuracy_ensemble": 0.0,
+    "split_auc_ensemble": null,
+    "n": 0
   }
 ]

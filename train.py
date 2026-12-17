@@ -80,8 +80,11 @@ def roc_auc(y_true, probs):
         return None
 
 
-def augment_maps(x, rng):
-    """Augment a batch of PPG maps (B, 128, 64): noise, time shift, band drop."""
+def augment_maps(x, rng, heavy=False):
+    """Light augmentation: gaussian noise + time shift.
+
+    heavy=True adds frequency-band dropout and amplitude scaling.
+    """
     out = x.copy()
     for i in range(out.shape[0]):
         m = out[i]
@@ -89,11 +92,12 @@ def augment_maps(x, rng):
             m = m + rng.normal(0, 0.05 * (m.std() + 1e-6), m.shape).astype(np.float32)
         if rng.random() < 0.5:
             m = np.roll(m, int(rng.integers(-8, 9)), axis=0)
-        if rng.random() < 0.3:
-            f0 = int(rng.integers(0, 56))
-            m[:, f0:f0 + 8] = 0.0
-        if rng.random() < 0.3:
-            m = m * float(rng.uniform(0.8, 1.2))
+        if heavy:
+            if rng.random() < 0.3:
+                f0 = int(rng.integers(0, 56))
+                m[:, f0:f0 + 8] = 0.0
+            if rng.random() < 0.3:
+                m = m * float(rng.uniform(0.8, 1.2))
         out[i] = m
     return out
 
@@ -117,6 +121,9 @@ def main():
                     help="EMA decay for weights (0 disables)")
     ap.add_argument("--max-per-class", type=int, default=0,
                     help="cap training samples per class (0 = all)")
+    ap.add_argument("--weight-decay", type=float, default=1e-4)
+    ap.add_argument("--max-gap", type=float, default=0.15,
+                    help="stop when train-val AUC gap exceeds this for 2 epochs")
     args = ap.parse_args()
 
     set_seed(args.seed)
@@ -140,7 +147,8 @@ def main():
         print(f"capped: train={len(train_x)} (max_per_class={args.max_per_class})")
 
     model = PPGCNN(mode=args.mode, dropout=args.dropout, sigmoid=False)
-    opt = torch.optim.Adam(model.parameters(), lr=args.lr)
+    opt = torch.optim.Adam(model.parameters(), lr=args.lr,
+                           weight_decay=args.weight_decay)
     crit = nn.BCEWithLogitsLoss(pos_weight=class_weight_tensor(train_y))
 
     device = "cpu"
@@ -148,6 +156,7 @@ def main():
 
     best_auc = None
     epochs_no_improve = 0
+    epochs_overfit = 0
     epoch = 0
     ema_state = None
     if args.ema > 0:
@@ -175,7 +184,7 @@ def main():
                         if k in ema_state:
                             ema_state[k].mul_(args.ema).add_(v.detach(), alpha=1 - args.ema)
             total_loss += float(loss.detach()) * len(b)
-        # validation AUC / accuracy
+        # validation + train AUC / accuracy
         model.eval()
         with torch.no_grad():
             probs = []
@@ -183,12 +192,26 @@ def main():
                 x = torch.tensor(val_x[i:i + 1], dtype=torch.float32).unsqueeze(1)
                 logits = model(x)
                 probs.append(float(torch.sigmoid(logits[0]).item()))
+            tr_probs = []
+            for i in range(0, len(train_x), 64):
+                xb = torch.tensor(train_x[i:i + 64], dtype=torch.float32).unsqueeze(1)
+                tr_probs.extend(torch.sigmoid(model(xb)).tolist())
         probs = np.asarray(probs)
         yv = val_y
         auc = roc_auc(yv, probs)
         acc = float(np.mean((probs >= 0.5).astype(int) == yv))
+        train_auc = roc_auc(train_y, np.asarray(tr_probs))
+        gap = (train_auc - auc) if (train_auc is not None and auc is not None) else None
         print(f"epoch {epoch} loss {total_loss/len(order):.4f} "
-              f"val_auc {auc} val_acc {acc}")
+              f"train_auc {train_auc} val_auc {auc} val_acc {acc} gap {gap}")
+
+        if gap is not None and gap > args.max_gap:
+            epochs_overfit += 1
+        else:
+            epochs_overfit = 0
+        if epochs_overfit >= 2:
+            print(f"stop: overfit gap {gap} > {args.max_gap} for 2 epochs")
+            break
 
         if auc is not None and (best_auc is None or auc > best_auc):
             best_auc = auc
@@ -207,7 +230,9 @@ def main():
                             "config": {"mode": args.mode, "lr": args.lr,
                                        "batch": args.batch, "dropout": args.dropout,
                                        "seed": args.seed, "val_auc": auc,
-                                       "val_acc": acc}}
+                                       "val_acc": acc, "train_auc": train_auc,
+                                       "gap": gap,
+                                       "weight_decay": args.weight_decay}}
                 os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
                 torch.save(best_cfg, args.out)
         else:
@@ -223,7 +248,9 @@ def main():
         with open(args.log, "a", encoding="utf-8") as f:
             f.write(f"- run epochs={args.epochs} mode={args.mode} lr={args.lr} "
                     f"batch={args.batch} patience={args.patience} "
-                    f"val_auc={best_auc} val_acc={acc}\n")
+                    f"wd={args.weight_decay} augment={args.augment} "
+                    f"train_auc={train_auc} val_auc={best_auc} val_acc={acc} "
+                    f"gap={gap}\n")
     except Exception as e:
         print("log error", e)
 
@@ -243,9 +270,14 @@ def main():
             "note": args.note,
             "change": {"mode": args.mode, "lr": args.lr, "batch": args.batch,
                         "dropout": args.dropout, "epochs": args.epochs,
-                        "patience": args.patience, "seed": args.seed},
+                        "patience": args.patience, "seed": args.seed,
+                        "weight_decay": args.weight_decay,
+                        "augment": args.augment, "ema": args.ema,
+                        "max_per_class": args.max_per_class},
             "val_auc": best_auc,
             "val_acc": acc,
+            "train_auc": train_auc,
+            "gap": gap,
             "train_samples": int(len(train_x)),
             "val_samples": int(len(val_x)),
         })

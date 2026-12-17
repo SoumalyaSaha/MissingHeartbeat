@@ -1,0 +1,75 @@
+{
+  "split": "val",
+  "threshold": 0.5,
+  "ensemble_weight_cnn": 0.0,
+  "val_auc_ensemble": null,
+  "val_auc_cnn": null,
+  "val_auc_head": 0.5953608247422681,
+  "split_sizes": {
+    "train": 740,
+    "val": 153,
+    "test": 172
+  },
+  "results": {
+    "cnn": null,
+    "head": {
+      "name": "head",
+      "n": 153,
+      "accuracy": 0.5490196078431373,
+      "auc": 0.5953608247422681,
+      "f1": 0.4888888888888889,
+      "confusion_matrix": [
+        [
+          51,
+          46
+        ],
+        [
+          23,
+          33
+        ]
+      ],
+      "per_manipulation": {
+        "original": {
+          "correct": 51,
+          "total": 97
+        },
+        "ffpp-deepfakes": {
+          "correct": 8,
+          "total": 14
+        },
+        "ffpp-face2face": {
+          "correct": 13,
+          "total": 14
+        },
+        "ffpp-faceswap": {
+          "correct": 6,
+          "total": 14
+        },
+        "ffpp-neuraltextures": {
+          "correct": 6,
+          "total": 14
+        }
+      }
+    },
+    "ensemble": {
+      "name": "ensemble",
+      "n": 0,
+      "accuracy": 0.0,
+      "auc": null,
+      "f1": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "per_manipulation": {}
+    }
+  },
+  "checkpoint": "D:\\heartbeat\\model\\best.pt",
+  "cache": "D:\\heartbeat\\cache\\ppg\\chrom256-v1"
+}

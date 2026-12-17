@@ -144,16 +144,18 @@ def main():
         best_w = 0.0
 
     ens = best_w * cnn + (1 - best_w) * head_all
-    thr = choose_threshold(y[va], ens[va]) if va.any() else 0.5
+    va_ok = va & np.isfinite(ens)
+    thr = choose_threshold(y[va_ok], ens[va_ok]) if va_ok.any() else 0.5
 
     def report(mask, name, s):
         from sklearn.metrics import f1_score
+        mask = mask & np.isfinite(s)
         yy = y[mask]
         ss = s[mask]
         pred = (ss >= thr).astype(int)
-        acc = float(np.mean(pred == yy))
+        acc = float(np.mean(pred == yy)) if len(yy) else 0.0
         a = auc_score(yy, ss)
-        f1 = float(f1_score(yy, pred, zero_division=0))
+        f1 = float(f1_score(yy, pred, zero_division=0)) if len(yy) else 0.0
         cm = np.zeros((2, 2), dtype=int)
         for t, p in zip(yy, pred):
             cm[t, p] += 1

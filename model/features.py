@@ -46,7 +46,14 @@ def map_features(maps):
     q = np.abs(m).ravel()
     q = q / (q.sum() + 1e-12)
     ent = float(-(q * np.log(q + 1e-12)).sum())
-    return [float(m.mean()), float(m.std()), float(m.max()), ent]
+    # average over time -> frequency profile
+    prof = np.abs(m).mean(0)
+    prof = prof / (prof.sum() + 1e-12)
+    peak_ratio = float(prof.max())
+    centroid = float((prof * np.arange(len(prof))).sum() / (prof.sum() + 1e-12))
+    top5 = float(np.sort(prof)[-5:].sum())
+    return [float(m.mean()), float(m.std()), float(m.max()), ent,
+            peak_ratio, centroid, top5]
 
 
 def video_features(cache, fps=None):
@@ -56,12 +63,21 @@ def video_features(cache, fps=None):
     feats = [float(cache["coherence"])]
     rc = cache.get("roi_coherence")
     if rc is not None:
-        feats.extend([float(x) for x in np.ravel(rc)[:3]])
+        rc = np.ravel(rc)[:3]
+        feats.extend([float(x) for x in rc])
+        feats.extend([float(rc.min()), float(rc.std())] if len(rc) else [0.0, 0.0])
     else:
-        feats.extend([0.0, 0.0, 0.0])
+        feats.extend([0.0, 0.0, 0.0, 0.0, 0.0])
     feats.append(float(cache.get("right_cheek_coherence", 0.0) or 0.0))
+    peak_hz = []
     for i in range(min(3, wf.shape[0])):
-        feats.extend(waveform_features(wf[i], fps))
+        wf_feats = waveform_features(wf[i], fps)
+        peak_hz.append(wf_feats[1])
+        feats.extend(wf_feats)
+    if len(peak_hz) == 3:
+        feats.extend([float(np.std(peak_hz)), float(max(peak_hz) - min(peak_hz))])
+    else:
+        feats.extend([0.0, 0.0])
     feats.extend(map_features(cache["maps"]))
     vf = float(cache.get("valid_frames", 0) or 0)
     feats.append(vf / max(1.0, fps * 10.0))
@@ -70,10 +86,13 @@ def video_features(cache, fps=None):
 
 def feature_names():
     names = ["coherence", "roi_coh_fh", "roi_coh_lc", "roi_coh_rc",
-             "right_cheek_coh"]
+             "roi_coh_min", "roi_coh_std", "right_cheek_coh"]
     for roi in ("forehead", "left", "right"):
         names += [roi + "_snr", roi + "_peak_hz", roi + "_sharp", roi + "_ent"]
-    names += ["map_mean", "map_std", "map_max", "map_ent", "valid_ratio"]
+    names += ["peak_hz_std", "peak_hz_range"]
+    names += ["map_mean", "map_std", "map_max", "map_ent", "map_peak_ratio",
+              "map_centroid", "map_top5"]
+    names += ["valid_ratio"]
     return names
 
 
