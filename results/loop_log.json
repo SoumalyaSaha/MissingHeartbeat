@@ -87,5 +87,168 @@
     "split_accuracy_ensemble": 0.0,
     "split_auc_ensemble": null,
     "n": 0
+  },
+  {
+    "ts": "2026-12-18T03:44:31",
+    "note": "v3 full cache: dropout 0.5, light aug, wd 1e-4",
+    "change": {
+      "mode": "cpu",
+      "lr": 0.001,
+      "batch": 32,
+      "dropout": 0.5,
+      "epochs": 40,
+      "patience": 6,
+      "seed": 42,
+      "weight_decay": 0.0001,
+      "augment": true,
+      "ema": 0.0,
+      "max_per_class": 0
+    },
+    "val_auc": 0.46706931262582685,
+    "val_acc": 0.5,
+    "train_auc": 0.5872503489745518,
+    "gap": 0.13089429490495158,
+    "train_samples": 1092,
+    "val_samples": 236
+  },
+  {
+    "ts": "2026-12-18T03:46:05",
+    "stage": "evaluate",
+    "split": "val",
+    "hypothesis": "frozen val protocol",
+    "change": {
+      "ensemble_weight_cnn": 0.0,
+      "threshold": 0.5
+    },
+    "val_auc_cnn": null,
+    "val_auc_head": 0.5245901639344263,
+    "val_auc_ensemble": null,
+    "split_accuracy_ensemble": 0.0,
+    "split_auc_ensemble": null,
+    "n": 0
+  },
+  {
+    "ts": "2026-12-18T03:47:14",
+    "note": "v4: dropout 0.2, lr 3e-4, no aug",
+    "change": {
+      "mode": "cpu",
+      "lr": 0.0003,
+      "batch": 32,
+      "dropout": 0.2,
+      "epochs": 40,
+      "patience": 8,
+      "seed": 42,
+      "weight_decay": 0.0001,
+      "augment": false,
+      "ema": 0.0,
+      "max_per_class": 0
+    },
+    "val_auc": 0.4626833477135462,
+    "val_acc": 0.4406779661016949,
+    "train_auc": 0.5987967089015355,
+    "gap": 0.15006216763032465,
+    "train_samples": 1092,
+    "val_samples": 236
+  },
+  {
+    "ts": "2026-12-18T03:48:55",
+    "stage": "evaluate",
+    "split": "val",
+    "hypothesis": "frozen val protocol",
+    "change": {
+      "ensemble_weight_cnn": 0.9500000000000001,
+      "threshold": 0.5352793274834646
+    },
+    "val_auc_cnn": 0.5312769628990509,
+    "val_auc_head": 0.5245901639344263,
+    "val_auc_ensemble": 0.5349439171699742,
+    "split_accuracy_ensemble": 0.5635593220338984,
+    "split_auc_ensemble": 0.5349439171699742,
+    "n": 236
+  },
+  {
+    "ts": "2026-12-18T03:50:23",
+    "note": "v5 seed sweep seed=1",
+    "change": {
+      "mode": "cpu",
+      "lr": 0.001,
+      "batch": 32,
+      "dropout": 0.5,
+      "epochs": 40,
+      "patience": 8,
+      "seed": 1,
+      "weight_decay": 0.0001,
+      "augment": true,
+      "ema": 0.0,
+      "max_per_class": 0
+    },
+    "val_auc": 0.5047454702329595,
+    "val_acc": 0.4661016949152542,
+    "train_auc": 0.5852303232041233,
+    "gap": 0.10780725734274849,
+    "train_samples": 1092,
+    "val_samples": 236
+  },
+  {
+    "ts": "2026-12-18T03:51:00",
+    "note": "v5 seed sweep seed=2",
+    "change": {
+      "mode": "cpu",
+      "lr": 0.001,
+      "batch": 32,
+      "dropout": 0.5,
+      "epochs": 40,
+      "patience": 8,
+      "seed": 2,
+      "weight_decay": 0.0001,
+      "augment": true,
+      "ema": 0.0,
+      "max_per_class": 0
+    },
+    "val_auc": 0.4859792924935289,
+    "val_acc": 0.5127118644067796,
+    "train_auc": 0.5860020938473103,
+    "gap": 0.10692530351081325,
+    "train_samples": 1092,
+    "val_samples": 236
+  },
+  {
+    "ts": "2026-12-18T03:51:35",
+    "note": "v5 seed sweep seed=3",
+    "change": {
+      "mode": "cpu",
+      "lr": 0.001,
+      "batch": 32,
+      "dropout": 0.5,
+      "epochs": 40,
+      "patience": 8,
+      "seed": 3,
+      "weight_decay": 0.0001,
+      "augment": true,
+      "ema": 0.0,
+      "max_per_class": 0
+    },
+    "val_auc": 0.49798677020419907,
+    "val_acc": 0.5338983050847458,
+    "train_auc": 0.5853108557929776,
+    "gap": 0.117882037846472,
+    "train_samples": 1092,
+    "val_samples": 236
+  },
+  {
+    "ts": "2026-12-18T03:52:25",
+    "stage": "evaluate",
+    "split": "test",
+    "hypothesis": "frozen val protocol",
+    "change": {
+      "ensemble_weight_cnn": 0.9500000000000001,
+      "threshold": 0.5352793274834646
+    },
+    "val_auc_cnn": 0.5312769628990509,
+    "val_auc_head": 0.5245901639344263,
+    "val_auc_ensemble": 0.5349439171699742,
+    "split_accuracy_ensemble": 0.5344129554655871,
+    "split_auc_ensemble": 0.5924391847468771,
+    "n": 247
   }
 ]

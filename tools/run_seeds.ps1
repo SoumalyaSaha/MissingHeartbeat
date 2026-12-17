@@ -1,0 +1,1 @@
+﻿foreach ($s in 1,2,3) { python.exe D:\heartbeat\train.py --manifest D:\heartbeat\data\manifest.csv --cache D:\heartbeat\cache\ppg\chrom256-v1 --out D:\heartbeat\model\best.pt --epochs 40 --patience 8 --augment --weight-decay 1e-4 --seed $s --note "v5 seed sweep seed=$s" } > D:\heartbeat\results\train_v5_seeds.log 2>&1

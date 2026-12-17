@@ -1,0 +1,158 @@
+{
+  "split": "val",
+  "threshold": 0.5352793274834646,
+  "ensemble_weight_cnn": 0.9500000000000001,
+  "val_auc_ensemble": 0.5349439171699742,
+  "val_auc_cnn": 0.5312769628990509,
+  "val_auc_head": 0.5245901639344263,
+  "split_sizes": {
+    "train": 1092,
+    "val": 236,
+    "test": 247
+  },
+  "results": {
+    "cnn": {
+      "name": "cnn",
+      "n": 236,
+      "accuracy": 0.5127118644067796,
+      "auc": 0.5312769628990509,
+      "f1": 0.6778711484593838,
+      "confusion_matrix": [
+        [
+          0,
+          114
+        ],
+        [
+          1,
+          121
+        ]
+      ],
+      "per_manipulation": {
+        "original": {
+          "correct": 0,
+          "total": 114
+        },
+        "ffpp-deepfakes": {
+          "correct": 14,
+          "total": 14
+        },
+        "ffpp-face2face": {
+          "correct": 14,
+          "total": 14
+        },
+        "ffpp-faceswap": {
+          "correct": 14,
+          "total": 14
+        },
+        "ffpp-neuraltextures": {
+          "correct": 14,
+          "total": 14
+        },
+        "inswapper": {
+          "correct": 32,
+          "total": 33
+        },
+        "uniface": {
+          "correct": 33,
+          "total": 33
+        }
+      }
+    },
+    "head": {
+      "name": "head",
+      "n": 236,
+      "accuracy": 0.5,
+      "auc": 0.5245901639344263,
+      "f1": 0.4778761061946903,
+      "confusion_matrix": [
+        [
+          64,
+          50
+        ],
+        [
+          68,
+          54
+        ]
+      ],
+      "per_manipulation": {
+        "original": {
+          "correct": 64,
+          "total": 114
+        },
+        "ffpp-deepfakes": {
+          "correct": 9,
+          "total": 14
+        },
+        "ffpp-face2face": {
+          "correct": 10,
+          "total": 14
+        },
+        "ffpp-faceswap": {
+          "correct": 2,
+          "total": 14
+        },
+        "ffpp-neuraltextures": {
+          "correct": 6,
+          "total": 14
+        },
+        "inswapper": {
+          "correct": 15,
+          "total": 33
+        },
+        "uniface": {
+          "correct": 12,
+          "total": 33
+        }
+      }
+    },
+    "ensemble": {
+      "name": "ensemble",
+      "n": 236,
+      "accuracy": 0.5635593220338984,
+      "auc": 0.5349439171699742,
+      "f1": 0.6666666666666666,
+      "confusion_matrix": [
+        [
+          30,
+          84
+        ],
+        [
+          19,
+          103
+        ]
+      ],
+      "per_manipulation": {
+        "original": {
+          "correct": 30,
+          "total": 114
+        },
+        "ffpp-deepfakes": {
+          "correct": 13,
+          "total": 14
+        },
+        "ffpp-face2face": {
+          "correct": 14,
+          "total": 14
+        },
+        "ffpp-faceswap": {
+          "correct": 11,
+          "total": 14
+        },
+        "ffpp-neuraltextures": {
+          "correct": 13,
+          "total": 14
+        },
+        "inswapper": {
+          "correct": 30,
+          "total": 33
+        },
+        "uniface": {
+          "correct": 22,
+          "total": 33
+        }
+      }
+    }
+  },
+  "checkpoint": "D:\\heartbeat\\model\\best.pt",
+  "cache": "D:\\heartbeat\\cache\\ppg\\chrom256-v1"
+}

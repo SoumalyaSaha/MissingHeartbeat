@@ -4,50 +4,58 @@
   "ensemble_weight_cnn": 0.0,
   "val_auc_ensemble": null,
   "val_auc_cnn": null,
-  "val_auc_head": 0.5953608247422681,
+  "val_auc_head": 0.5245901639344263,
   "split_sizes": {
-    "train": 740,
-    "val": 153,
-    "test": 172
+    "train": 1092,
+    "val": 236,
+    "test": 247
   },
   "results": {
     "cnn": null,
     "head": {
       "name": "head",
-      "n": 153,
-      "accuracy": 0.5490196078431373,
-      "auc": 0.5953608247422681,
-      "f1": 0.4888888888888889,
+      "n": 236,
+      "accuracy": 0.5,
+      "auc": 0.5245901639344263,
+      "f1": 0.5241935483870968,
       "confusion_matrix": [
         [
-          51,
-          46
+          53,
+          61
         ],
         [
-          23,
-          33
+          57,
+          65
         ]
       ],
       "per_manipulation": {
         "original": {
-          "correct": 51,
-          "total": 97
+          "correct": 53,
+          "total": 114
         },
         "ffpp-deepfakes": {
-          "correct": 8,
+          "correct": 12,
           "total": 14
         },
         "ffpp-face2face": {
-          "correct": 13,
+          "correct": 11,
           "total": 14
         },
         "ffpp-faceswap": {
-          "correct": 6,
+          "correct": 3,
           "total": 14
         },
         "ffpp-neuraltextures": {
           "correct": 6,
           "total": 14
+        },
+        "inswapper": {
+          "correct": 18,
+          "total": 33
+        },
+        "uniface": {
+          "correct": 15,
+          "total": 33
         }
       }
     },
