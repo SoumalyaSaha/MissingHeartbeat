@@ -20,7 +20,7 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from model.cnn import PPGCNN, load_cache, CoherenceBaseline, baseline_features  # noqa: E402
+from model.cnn import PPGCNN, load_cache, CoherenceBaseline, baseline_features, normalize_map  # noqa: E402
 
 
 def load_manifest(path):
@@ -33,8 +33,11 @@ def load_checkpoint(path):
 
 
 def fit_baseline(manifest, cache_dir):
+    """Fit the coherence baseline on TRAIN rows only (no leakage)."""
     X, y = [], []
     for row in manifest:
+        if row["split"] != "train":
+            continue
         cf = os.path.join(cache_dir, row["video_id"] + ".npz")
         if not os.path.exists(cf):
             continue
@@ -62,7 +65,7 @@ def video_scores(manifest, cache_dir, model, baseline):
         probs = []
         with torch.no_grad():
             for s in range(maps.shape[0]):
-                x = torch.tensor(maps[s, 0].astype(np.float32).reshape(1, 1, 128, 64),
+                x = torch.tensor(normalize_map(maps[s, 0]).reshape(1, 1, 128, 64),
                                   dtype=torch.float32)
                 p = model(x)
                 probs.append(float(torch.sigmoid(p[0]).item()))

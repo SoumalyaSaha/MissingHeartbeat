@@ -1,78 +1,181 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>MissingHeartbeat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MissingHeartbeat — deepfake heartbeat detector</title>
 <style>
-body{font-family:sans-serif;background:#111;color:#eee;margin:0}
-.tabs{padding:0 1em; display:flex; gap:1em}
-.tab{padding:1em; cursor:pointer; background:#222}
-.content{padding:1em}
-video{max-width:100%}
+:root{--bg:#0b1020;--card:#141a2e;--ink:#e8ecf8;--muted:#8b95b5;--accent:#5eead4;--fake:#fb7185;--real:#4ade80}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,Segoe UI,sans-serif;background:radial-gradient(1200px 600px at 70% -10%,#1b2450,var(--bg));color:var(--ink);min-height:100vh}
+header{padding:28px 32px 8px}
+h1{margin:0;font-size:26px;letter-spacing:.5px}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin-top:6px}
+.tabs{display:flex;gap:8px;padding:16px 32px}
+.tab{padding:10px 18px;border-radius:10px;background:#1b2440;cursor:pointer;border:1px solid #263152;user-select:none}
+.tab.active{background:var(--accent);color:#06211c;font-weight:600;border-color:var(--accent)}
+main{padding:8px 32px 48px;display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px}
+.card{background:var(--card);border:1px solid #222c4a;border-radius:16px;padding:18px}
+.drop{border:1.5px dashed #33406b;border-radius:12px;padding:26px;text-align:center;color:var(--muted);cursor:pointer}
+.drop:hover{border-color:var(--accent);color:var(--ink)}
+input[type=file]{display:none}
+button{background:var(--accent);color:#06211c;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.5;cursor:default}
+#gauge{display:flex;align-items:center;gap:18px;margin-top:8px}
+#verdict{font-size:34px;font-weight:800}
+#prob{color:var(--muted)}
+.meter{height:12px;background:#263152;border-radius:8px;overflow:hidden;flex:1}
+.meter>div{height:100%;width:0;background:linear-gradient(90deg,var(--real),var(--fake));transition:width .5s}
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#0e1428}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222c4a;color:var(--muted)}
+.stat b{color:var(--ink)}
+.spin{display:none;color:var(--accent);margin-top:10px}
+.spin.on{display:block}
+video{width:100%;border-radius:10px;background:#000}
+@media(max-width:900px){main{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<h1>MissingHeartbeat demo</h1>
+<header>
+  <h1>Missing<span>Heartbeat</span></h1>
+  <div class="sub">AI can fake a face. It cannot fake a consistent heartbeat. — rPPG deepfake detection</div>
+</header>
 <div class="tabs">
-<div class="tab" onclick="showTab('upload')">Upload</div>
-<div class="tab" onclick="showTab('webcam')">Webcam</div>
+  <div class="tab active" data-tab="upload" onclick="showTab('upload')">Upload video</div>
+  <div class="tab" data-tab="webcam" onclick="showTab('webcam')">Webcam</div>
 </div>
-<div class="content" id="upload">
-<input type="file" id="file" accept="video/*"><br>
-<button onclick="upload()">Analyze</button>
-<div id="uploadResult"></div>
-</div>
-<div class="content" id="webcam" style="display:none">
-<video id="cam" width="320" height="240"></video><br>
-<button onclick="startCam()">Start</button>
-<div id="camResult"></div>
-</div>
+<main>
+  <section>
+    <div class="card">
+      <div id="uploadPane">
+        <label class="drop" for="file">Click to choose a video (mp4/webm/mov)</label>
+        <input type="file" id="file" accept="video/*">
+        <div id="fileName" class="sub"></div>
+        <button id="go" onclick="analyzeFile()" disabled>Analyze</button>
+      </div>
+      <div id="webcamPane" style="display:none">
+        <video id="cam" autoplay muted playsinline></video>
+        <button onclick="startCam()">Start camera</button>
+        <button id="recBtn" onclick="recordAndAnalyze()" disabled>Record 5 s &amp; analyze</button>
+      </div>
+      <div class="spin" id="spin">Extracting rPPG and running the CNN…</div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="grid2">
+        <div class="stat"><span>Coherence</span><b id="coh">–</b></div>
+        <div class="stat"><span>Windows</span><b id="win">–</b></div>
+        <div class="stat"><span>Face frame</span><b id="fps">–</b></div>
+        <div class="stat"><span>Latency</span><b id="lat">–</b></div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="card">
+      <div id="gauge">
+        <div id="verdict">–</div>
+        <div class="meter"><div id="meterFill"></div></div>
+      </div>
+      <div id="prob">Upload a video to get a verdict.</div>
+    </div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="card">
+        <div class="sub" style="margin-bottom:8px">ROI overlay (first frame)</div>
+        <img id="roiImg" style="width:100%;border-radius:10px;display:none">
+      </div>
+      <div class="card">
+        <div class="sub" style="margin-bottom:8px">PPG spectral map</div>
+        <img id="mapImg" style="width:100%;border-radius:10px;image-rendering:pixelated;display:none">
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="sub" style="margin-bottom:8px">rPPG waveforms (forehead / left cheek / right cheek)</div>
+      <canvas id="wave" width="900" height="260"></canvas>
+    </div>
+  </section>
+</main>
 <script>
-function showTab(t){document.getElementById('upload').style.display = t==='upload'?'block':'none';document.getElementById('webcam').style.display = t==='webcam'?'block':'none';}
-async function upload(){
-  const f = document.getElementById('file').files[0];
-  if(!f) return;
-  const fd = new FormData();
-  fd.append('file', f);
-  const r = await fetch('/analyze', {method:'POST', body:fd});
-  const j = await r.json();
-  showResult(j);
+function showTab(t){
+  document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.dataset.tab===t));
+  document.getElementById('uploadPane').style.display = t==='upload'?'block':'none';
+  document.getElementById('webcamPane').style.display = t==='webcam'?'block':'none';
 }
-let stream=null;
-function startCam(){
-  navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}).then(s=>{
-    stream=s.getTracks();
-    const v=document.getElementById('cam');
-    v.srcObject=s; v.play();
-  });
-}
-async function analyzeCam(){
-  // capture a short clip from the webcam and send it
-  const tracks=stream.getVideoTracks();
-  const v=document.getElementById('cam');
-  const w=v.videoWidth, h=v.videoHeight;
-  const canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
-  const ctx=canvas.getContext('2d');
-  const chunks=[];
-  const rec=new MediaRecorder(stream);
-  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  const done=rec.start();
-  await new Promise(r=>{setTimeout(r,5000); rec.stop();});
-  const blob=new Blob(chunks,{type:'video/webm'});
-  const fd=new FormData();
-  fd.append('file', new File([blob],'cam.webm',{type:'video/webm'}));
+const fileInput=document.getElementById('file');
+fileInput.addEventListener('change',()=>{
+  document.getElementById('fileName').textContent=fileInput.files[0]?.name||'';
+  document.getElementById('go').disabled=!fileInput.files[0];
+});
+function setSpin(on){document.getElementById('spin').classList.toggle('on',on);}
+async function postAnalyze(blob,name){
+  const fd=new FormData(); fd.append('file',new File([blob],name));
+  const t0=performance.now();
   const r=await fetch('/analyze',{method:'POST',body:fd});
   const j=await r.json();
-  showResult(j);
+  j._latency=(performance.now()-t0)/1000;
+  render(j);
 }
-function showResult(j){
-  const d=document.getElementById('uploadResult');
-  d.innerHTML = 'label: '+j.label+'<br>prob_fake: '+j.prob_fake.toFixed(3)+'<br>coherence: '+j.coherence.toFixed(3)+'<br>n_windows: '+j.n_windows+'<br><img src="data:image/png;base64,'+j.ppg_map_png_base64+'">';
-  if(j.waveforms){
-    let s='';
-    for(const k in j.waveforms){s+=k+': '+j.waveforms[k].length+' samples<br>';}
-    d.innerHTML += s;
-  }
+async function analyzeFile(){
+  const f=fileInput.files[0]; if(!f)return;
+  setSpin(true);
+  try{await postAnalyze(f,f.name);}finally{setSpin(false);}
+}
+let stream=null,recorder=null,chunks=[];
+async function startCam(){
+  stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});
+  document.getElementById('cam').srcObject=stream;
+  document.getElementById('recBtn').disabled=false;
+}
+function recordAndAnalyze(){
+  if(!stream)return;
+  chunks=[];
+  const mime=['video/webm;codecs=vp8','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=async()=>{
+    const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+    setSpin(true);
+    try{await postAnalyze(blob,'webcam.webm');}finally{setSpin(false);}
+  };
+  recorder.start();
+  document.getElementById('recBtn').textContent='Recording…';
+  setTimeout(()=>{recorder.stop();document.getElementById('recBtn').textContent='Record 5 s & analyze';},5000);
+}
+function render(j){
+  const fake=!!j.prob_fake&&j.prob_fake>=0.5;
+  const v=document.getElementById('verdict');
+  v.textContent=j.label||'–';
+  v.style.color=j.label==='FAKE'?'var(--fake)':'var(--real)';
+  document.getElementById('meterFill').style.width=Math.round((j.prob_fake||0)*100)+'%';
+  document.getElementById('prob').textContent='P(fake) = '+(j.prob_fake??0).toFixed(3);
+  document.getElementById('coh').textContent=(j.coherence??0).toFixed(3);
+  document.getElementById('win').textContent=j.n_windows??'–';
+  document.getElementById('fps').textContent='30 fps';
+  document.getElementById('lat').textContent=(j._latency||0).toFixed(1)+' s';
+  if(j.frame_png_base64){const i=document.getElementById('roiImg');i.src='data:image/png;base64,'+j.frame_png_base64;i.style.display='block';}
+  if(j.ppg_map_png_base64){const i=document.getElementById('mapImg');i.src='data:image/png;base64,'+j.ppg_map_png_base64;i.style.display='block';}
+  drawWave(j.waveforms);
+}
+function drawWave(wf){
+  const c=document.getElementById('wave'),ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  if(!wf)return;
+  const series=[[wf.forehead,'#5eead4'],[wf.left_cheek,'#fbbf24'],[wf.right_cheek,'#fb7185']];
+  const all=series.flatMap(s=>s[0]||[]);
+  const lo=Math.min(...all,0),hi=Math.max(...all,1);
+  const pad=10,h=(c.height-2*pad)/3;
+  series.forEach(([data,color],k)=>{
+    const y0=pad+k*h+h/2;
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();
+    (data||[]).forEach((val,i)=>{
+      const x=pad+i*(c.width-2*pad)/Math.max(1,(data.length-1));
+      const y=y0-((val-(lo+hi)/2)/((hi-lo)/2||1))*(h/2-4);
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    });
+    ctx.stroke();
+  });
+  ctx.fillStyle='#8b95b5';ctx.font='12px monospace';
+  ['forehead','left cheek','right cheek'].forEach((n,k)=>ctx.fillText(n,pad,pad+k*h+14));
 }
 </script>
 </body>

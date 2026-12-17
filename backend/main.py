@@ -1,26 +1,27 @@
-"""FastAPI backend: POST /analyze (upload), live-window endpoint,
+"""FastAPI backend: POST /analyze (upload), GET /live (live-window),
 GET /health; serves the frontend."""
 
 import base64
+import io
 import os
 import sys
+import tempfile
 
 import numpy as np
 import torch
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from starlette.datastructures import UploadFile as StUploadFile
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from model.cnn import PPGCNN, load_cache  # noqa: E402
+from model.cnn import PPGCNN, load_cache, normalize_map  # noqa: E402
 from ppg.extract import extract_ppg  # noqa: E402
 
 app = FastAPI(title="MissingHeartbeat")
 
-# load model lazily
 _model = None
 
 
@@ -44,24 +45,78 @@ def cache_dir():
     return os.path.join(ROOT, "cache")
 
 
-def analyze_video_file(path):
+def png_base64(map_img):
+    """Render a 128x64 map to a base64 PNG."""
+    arr = np.asarray(map_img, dtype=np.float32)
+    lo, hi = float(arr.min()), float(arr.max())
+    if hi - lo < 1e-8:
+        arr = np.zeros_like(arr)
+    else:
+        arr = (arr - lo) / (hi - lo) * 255.0
+    buf = io.BytesIO()
+    Image.fromarray(arr.astype(np.uint8)).save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def frame_png_base64(path):
+    """First frame with ROI overlay, as a base64 PNG (best effort)."""
+    try:
+        import cv2
+        from ppg import landmarks
+        cap = cv2.VideoCapture(path)
+        ok, frame = cap.read()
+        cap.release()
+        if not ok:
+            return ""
+        h, w = frame.shape[:2]
+        if w > 640:
+            sc = 640.0 / w
+            frame = cv2.resize(frame, (640, int(round(h * sc))))
+            h, w = frame.shape[:2]
+        bboxes, pts_list = landmarks.track_faces([frame], fps=30.0)
+        pts = pts_list[0] if pts_list else None
+        bbox = bboxes[0] if bboxes else None
+        masks = None
+        if pts is not None:
+            masks = landmarks.roi_masks_from_landmarks(pts, w, h)
+        elif bbox is not None:
+            masks = landmarks.roi_masks(bbox, w, h)
+        colors = {"forehead": (0, 255, 0), "left_cheek": (255, 128, 0),
+                  "right_cheek": (0, 128, 255), "mid_face": (255, 0, 255)}
+        if masks:
+            for k, m in masks.items():
+                ys, xs = np.where(m)
+                if len(xs) == 0:
+                    continue
+                cv2.rectangle(frame, (int(xs.min()), int(ys.min())),
+                               (int(xs.max()), int(ys.max())), colors[k], 2)
+        ok, buf = cv2.imencode(".png", frame)
+        return base64.b64encode(buf.tobytes()).decode() if ok else ""
+    except Exception:
+        return ""
+
+
+def analyze_video_file(path, vid=None):
     """Extract PPG from a video file and return the analysis dict."""
-    vid = os.path.splitext(os.path.basename(path))[0]
+    if vid is None:
+        import hashlib
+        h = hashlib.md5()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        vid = "api_" + h.hexdigest()[:12]
     res = extract_ppg(path, video_id=vid, cache_dir=cache_dir())
-    # run model on all segment maps
     model = get_model()
     probs = []
     maps = res["maps"]
     with torch.no_grad():
         for s in range(maps.shape[0]):
-            x = torch.tensor(maps[s, 0].astype(np.float32).reshape(1, 1, 128, 64),
-                              dtype=torch.float32)
-            p = model(x)
-            probs.append(float(torch.sigmoid(p[0]).item()))
-    prob_fake = float(np.mean(probs)) if len(probs) else 0.5
-    label = "FAKE" if prob_fake >= 0.5 else "REAL"
+            x = torch.tensor(normalize_map(maps[s, 0]).reshape(1, 1, 128, 64),
+                             dtype=torch.float32)
+            probs.append(float(model(x)[0].item()))
+    prob_fake = float(np.mean(probs)) if probs else 0.5
     return {
-        "label": label,
+        "label": "FAKE" if prob_fake >= 0.5 else "REAL",
         "prob_fake": prob_fake,
         "coherence": float(res["coherence"]),
         "n_windows": int(res["n_segments"]),
@@ -70,21 +125,9 @@ def analyze_video_file(path):
             "left_cheek": res["waveforms"][1].tolist(),
             "right_cheek": res["waveforms"][2].tolist(),
         },
-        "ppg_maps": [m.shape for m in maps] if hasattr(maps, "shape") else None,
-        "_maps": maps,
+        "ppg_map_png_base64": png_base64(maps[0, 0]) if len(maps) else "",
+        "frame_png_base64": frame_png_base64(path),
     }
-
-
-def png_base64(map_img):
-    """Render a 128x64 map to a base64 PNG."""
-    import io
-    from PIL import Image
-    arr = np.asarray(map_img, dtype=np.float32)
-    # normalize to 0-255
-    img = Image.fromarray((arr - arr.min()) / max(1e-8, arr.max() - arr.min()) * 255).astype(np.uint8)
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return base64.b64encode(buf.getvalue()).decode()
 
 
 @app.get("/health")
@@ -97,19 +140,14 @@ async def analyze(file: UploadFile = File(None)):
     if file is None:
         raise HTTPException(status_code=400, detail="no file")
     content = await file.read()
-    import tempfile
-    with tempfile.NamedTemporaryFile(suffix=os.path.splitext(file.filename or "x.mp4")[1] or ".mp4", delete=False) as f:
+    suffix = os.path.splitext(file.filename or "x.mp4")[1] or ".mp4"
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as f:
         f.write(content)
         path = f.name
     try:
-        res = analyze_video_file(path)
+        return JSONResponse(content=analyze_video_file(path))
     finally:
         os.unlink(path)
-    maps = res.pop("_maps", None)
-    if maps is not None:
-        # add base64 of the first map
-        res["ppg_map_png_base64"] = png_base64(maps[0, 0])
-    return JSONResponse(content=res)
 
 
 @app.get("/live")
@@ -118,14 +156,9 @@ def live(window: int = 0, video: str = ""):
         raise HTTPException(status_code=400, detail="video required")
     if not os.path.exists(video):
         raise HTTPException(status_code=404, detail="video not found")
-    res = analyze_video_file(video)
-    maps = res.pop("_maps", None)
-    if maps is not None:
-        res["ppg_map_png_base64"] = png_base64(maps[window % maps.shape[0], 0])
-    return JSONResponse(content=res)
+    return JSONResponse(content=analyze_video_file(video))
 
 
-# serve frontend
 frontend_dir = os.path.join(ROOT, "frontend")
 if os.path.isdir(frontend_dir):
     app.mount("/", StaticFiles(directory=frontend_dir), name="frontend")

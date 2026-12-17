@@ -75,6 +75,16 @@ def load_cache(path):
     }
 
 
+def normalize_map(x):
+    """Per-map standardization to zero mean / unit std."""
+    x = np.asarray(x, dtype=np.float32)
+    m = float(x.mean())
+    s = float(x.std())
+    if s > 1e-6:
+        return (x - m) / s
+    return x - m
+
+
 def waveform_correlations(wf):
     """Pairwise correlations of the three waveforms (0,1),(0,2),(1,2)."""
     def corr(a, b):

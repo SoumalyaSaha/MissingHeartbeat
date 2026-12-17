@@ -22,7 +22,7 @@ import torch.nn as nn
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from model.cnn import PPGCNN, load_cache  # noqa: E402
+from model.cnn import PPGCNN, load_cache, normalize_map  # noqa: E402
 
 
 def set_seed(seed):
@@ -51,7 +51,7 @@ def build_samples(manifest, cache_dir):
         label = int(row["label"])
         split = row["split"]
         for s in range(maps.shape[0]):
-            x = maps[s, 0].astype(np.float32)  # (128, 64)
+            x = normalize_map(maps[s, 0])  # (128, 64)
             if split == "train":
                 train_x.append(x)
                 train_y.append(label)
@@ -94,6 +94,7 @@ def main():
     ap.add_argument("--patience", type=int, default=5)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--log", default="D:\\heartbeat\\results\\runs.md")
+    ap.add_argument("--note", default="")
     args = ap.parse_args()
 
     set_seed(args.seed)
@@ -146,13 +147,23 @@ def main():
         if auc is not None and (best_auc is None or auc > best_auc):
             best_auc = auc
             epochs_no_improve = 0
-            best_cfg = {"epoch": epoch, "model_state": model.state_dict(),
-                        "config": {"mode": args.mode, "lr": args.lr,
-                                   "batch": args.batch, "dropout": args.dropout,
-                                   "seed": args.seed, "val_auc": auc,
-                                   "val_acc": acc}}
-            os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
-            torch.save(best_cfg, args.out)
+            # never overwrite a better checkpoint
+            prev_auc = -1.0
+            if os.path.exists(args.out):
+                try:
+                    prev = torch.load(args.out, map_location="cpu",
+                                      weights_only=False)
+                    prev_auc = float(prev.get("config", {}).get("val_auc") or -1.0)
+                except Exception:
+                    prev_auc = -1.0
+            if auc > prev_auc:
+                best_cfg = {"epoch": epoch, "model_state": model.state_dict(),
+                            "config": {"mode": args.mode, "lr": args.lr,
+                                       "batch": args.batch, "dropout": args.dropout,
+                                       "seed": args.seed, "val_auc": auc,
+                                       "val_acc": acc}}
+                os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+                torch.save(best_cfg, args.out)
         else:
             epochs_no_improve += 1
             if epochs_no_improve >= args.patience:
@@ -169,6 +180,32 @@ def main():
                     f"val_auc={best_auc} val_acc={acc}\n")
     except Exception as e:
         print("log error", e)
+
+    # append structured loop log
+    try:
+        import json
+        import datetime
+        lp = os.path.join(os.path.dirname(args.log), "loop_log.json")
+        entries = []
+        if os.path.exists(lp):
+            try:
+                entries = json.load(open(lp, encoding="utf-8"))
+            except Exception:
+                entries = []
+        entries.append({
+            "ts": datetime.datetime.now().isoformat(timespec="seconds"),
+            "note": args.note,
+            "change": {"mode": args.mode, "lr": args.lr, "batch": args.batch,
+                        "dropout": args.dropout, "epochs": args.epochs,
+                        "patience": args.patience, "seed": args.seed},
+            "val_auc": best_auc,
+            "val_acc": acc,
+            "train_samples": int(len(train_x)),
+            "val_samples": int(len(val_x)),
+        })
+        json.dump(entries, open(lp, "w", encoding="utf-8"), indent=2)
+    except Exception as e:
+        print("loop log error", e)
 
 
 if __name__ == "__main__":
