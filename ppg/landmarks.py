@@ -1,13 +1,4 @@
-"""Face landmark tracking and ROI definition.
-
-Primary: MediaPipe Tasks FaceLandmarker (VIDEO running mode) with
-models/face_landmarker.task.
-Fallbacks: dlib HOG + 68-point predictor, then Haar cascade bbox with
-temporal smoothing.
-
-ROIs (forehead, left cheek, right cheek, mid_face) are pixel masks built
-from an ~32 subregion grid inside the face bounding box.
-"""
+"""VIDEO face tracking with smoothed image-left and image-right ROIs."""
 
 import os
 
@@ -16,8 +7,11 @@ import numpy as np
 
 ROIS = ("forehead", "left_cheek", "right_cheek", "mid_face")
 
-_MODEL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                      "models", "face_landmarker.task")
+_MODEL = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "models",
+    "face_landmarker.task",
+)
 
 
 def make_landmarker(model_path=None):
@@ -46,13 +40,13 @@ def make_landmarker(model_path=None):
 def _mp_detect(landmarker, frame, timestamp_ms):
     """Run FaceLandmarker on a BGR frame. Returns (pts Nx3 or None, bbox)."""
     import mediapipe as mp
+
     rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     img = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
     res = landmarker.detect_for_video(img, timestamp_ms)
     if not res.face_landmarks:
         return None, None
-    pts = np.asarray([[p.x, p.y, p.z] for p in res.face_landmarks[0]],
-                     dtype=np.float32)
+    pts = np.asarray([[p.x, p.y, p.z] for p in res.face_landmarks[0]], dtype=np.float32)
     h, w = frame.shape[:2]
     xs = np.clip(pts[:, 0], 0, 1) * w
     ys = np.clip(pts[:, 1], 0, 1) * h
@@ -60,191 +54,161 @@ def _mp_detect(landmarker, frame, timestamp_ms):
     return pts, bbox
 
 
-def _dlib_detect(frame, detector=None, predictor=None):
-    try:
-        import dlib
-    except Exception:
-        return None, None
-    try:
-        if detector is None:
-            detector = dlib.get_frontal_face_detector()
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        faces = detector(gray, 0)
-        if not faces:
-            return None, None
-        r = max(faces, key=lambda f: f.width() * f.height())
-        return None, (r.left(), r.top(), r.right(), r.bottom())
-    except Exception:
-        return None, None
+def track_faces(
+    frames, detect_every=2, fps=30.0, model_path=None, stats=None, *, rectangles=False
+):
+    """Interpolate geometry between detections. Never mix landmark layouts."""
+    from functools import lru_cache
+    from scipy.ndimage import gaussian_filter1d
 
-
-def _haar_detect(frame, cascade=None):
-    try:
-        if cascade is None:
-            cascade = cv2.CascadeClassifier(
-                cv2.data.haarcascades.replace("\\", "/") +
-                "/haarcascade_frontalface_default.xml")
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        faces = cascade.detectMultiScale(gray, 1.1, 5)
-        if len(faces) == 0:
-            return None
-        x, y, w, h = max(faces, key=lambda r: r[2] * r[3])
-        return (int(x), int(y), int(x + w), int(y + h))
-    except Exception:
-        return None
-
-
-def _smooth_bboxes(bboxes, alpha=0.3):
-    """Temporal smoothing; interpolate gaps linearly."""
-    out = []
-    last = None
-    for b in bboxes:
-        if b is None:
-            out.append(last)
-            continue
-        b = np.asarray(b, dtype=np.float64)
-        if last is None:
-            last = b
-        else:
-            last = alpha * b + (1 - alpha) * last
-        out.append(tuple(int(round(v)) for v in last))
-    # forward fill leading gaps
-    first = next((b for b in out if b is not None), None)
-    out = [b if b is not None else first for b in out]
-    return out
-
-
-def track_faces(frames, detect_every=3, fps=30.0, model_path=None):
-    """Track the face over a list of BGR frames.
-
-    Returns (bboxes, pts_list):
-      bboxes: (x0,y0,x1,y1) or None per frame (temporally smoothed)
-      pts_list: Nx3 normalized landmarks or None per frame
-    """
-    n = len(frames)
-    bboxes = [None] * n
-    pts_list = [None] * n
-    landmarks = {}
-    landmarker = make_landmarker(model_path)
-    if landmarker is not None:
+    @lru_cache(None)
+    def dlib_models():
+        path = os.getenv(
+            "DLIB_68_MODEL",
+            os.path.join(
+                os.path.dirname(_MODEL), "shape_predictor_68_face_landmarks.dat"
+            ),
+        )
         try:
-            for i in range(n):
-                if i % detect_every != 0 and i > 0 and bboxes[i - 1] is not None:
-                    bboxes[i] = bboxes[i - 1]
-                    pts_list[i] = pts_list[i - 1]
-                    continue
-                ts = int(i * 1000.0 / max(fps, 1.0))
-                pts, bbox = _mp_detect(landmarker, frames[i], ts)
-                if pts is not None:
-                    landmarks[i] = pts
-                bboxes[i] = bbox
-                pts_list[i] = pts
-        finally:
-            try:
-                landmarker.close()
-            except Exception:
-                pass
-        if any(b is not None for b in bboxes):
-            return _smooth_bboxes(bboxes), pts_list
+            import dlib
 
-    # fallback: dlib then Haar
-    for i in range(0, n, detect_every):
-        _, bbox = _dlib_detect(frames[i])
-        if bbox is None:
-            bbox = _haar_detect(frames[i])
-        bboxes[i] = bbox
-    # fill gaps between detections
-    last = None
-    for i in range(n):
-        if bboxes[i] is None:
-            bboxes[i] = last
-        else:
-            last = bboxes[i]
-    return _smooth_bboxes(bboxes), pts_list
+            return dlib.get_frontal_face_detector(), dlib.shape_predictor(path)
+        except (ImportError, RuntimeError, OSError):
+            return None
+
+    @lru_cache(None)
+    def haar():
+        return cv2.CascadeClassifier(
+            os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_default.xml")
+        )
+
+    def fallback(frame):
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        models = dlib_models()
+        if models:
+            detector, predictor = models
+            faces = detector(gray, 0)
+            if faces:
+                face = max(faces, key=lambda r: r.area())
+                pts = np.array([(p.x, p.y) for p in predictor(gray, face).parts()])
+                if len(pts) == 68:
+                    return "dlib", pts
+        cascade = haar()
+        if not cascade.empty():
+            faces = cascade.detectMultiScale(gray, 1.1, 5)
+            if len(faces):
+                x, y, w, h = max(faces, key=lambda r: r[2] * r[3])
+                return "haar", np.array([[x, y], [x + w, y + h]])
+        return "missing", None
+
+    tracker = make_landmarker(model_path)
+    samples = []
+    boxes, landmarks = [], []
+    try:
+        for i in range(0, len(frames), detect_every):
+            frame = frames[i]
+            pts = None
+            if tracker is not None:
+                try:
+                    pts, _ = _mp_detect(tracker, frame, round(i * 1000 / fps))
+                except (RuntimeError, ValueError):
+                    tracker.close()
+                    tracker = None
+            if pts is None:
+                kind, points = fallback(frame)
+            else:
+                kind, points = "mediapipe", pts[:, :2] * frame.shape[1::-1]
+            if stats is not None:
+                stats[kind] = stats.get(kind, 0) + 1
+            if rectangles:
+                samples.append(None if points is None else geometry(points))
+            else:
+                # Preserve the preview API used by the backend.
+                box = normalized = None
+                if points is not None:
+                    box = tuple(np.r_[points.min(0), points.max(0)].round().astype(int))
+                    if kind != "haar":
+                        normalized = (
+                            pts if pts is not None else points / frame.shape[1::-1]
+                        )
+                count = min(detect_every, len(frames) - i)
+                boxes.extend([box] * count)
+                landmarks.extend([normalized] * count)
+    finally:
+        if tracker is not None:
+            tracker.close()
+    if not rectangles:
+        return boxes, landmarks
+    valid = [i for i, x in enumerate(samples) if x is not None]
+    if not valid:
+        return [None] * len(frames)
+    times = np.array(valid) * detect_every
+    t = np.arange(len(frames))
+    values = np.stack([samples[i] for i in valid]).reshape(len(valid), -1)
+    rects = np.stack([np.interp(t, times, col) for col in values.T], axis=1)
+    rects = gaussian_filter1d(rects, max(0.7, fps * 0.04), axis=0)
+    near = np.searchsorted(times, t)
+    dist = np.minimum(
+        abs(times[near - 1] - t), abs(times[near.clip(max=len(times) - 1)] - t)
+    )
+    return [
+        r if d <= fps * 0.2 else None for r, d in zip(rects.reshape(-1, 3, 4), dist)
+    ]
 
 
-def roi_masks(bbox, w, h, n_subregions=32):
-    """Boolean masks for the ROIs, built from a subregion grid."""
-    x0, y0, x1, y1 = bbox
-    x0 = max(0, min(x0, w - 1))
-    y0 = max(0, min(y0, h - 1))
-    x1 = max(x0 + 1, min(x1, w - 1))
-    y1 = max(y0 + 1, min(y1, h - 1))
-    bw = float(x1 - x0 + 1)
-    bh = float(y1 - y0 + 1)
-    masks = {k: np.zeros((h, w), dtype=bool) for k in ROIS}
-    xs = np.linspace(x0, x1, n_subregions + 1)
-    ys = np.linspace(y0, y1, n_subregions + 1)
-    for i in range(n_subregions):
-        xa = max(0, min(int(round(xs[i])), w - 1))
-        xb = max(xa, min(int(round(xs[i + 1])), w - 1))
-        ya = max(0, min(int(round(ys[i])), h - 1))
-        yb = max(ya, min(int(round(ys[i + 1])), h - 1))
-        sub = np.zeros((h, w), dtype=bool)
-        if yb > ya:
-            sub[ya:yb + 1, xa:xb + 1] = True
-        cx = ((xs[i] + xs[i + 1]) / 2 - x0) / bw
-        cy = ((ys[i] + ys[i + 1]) / 2 - y0) / bh
-        if cy < 0.35:
-            name = "forehead"
-        elif cx < 0.5:
-            name = "left_cheek"
-        elif cx > 0.5:
-            name = "right_cheek"
-        else:
-            name = "mid_face"
-        masks[name] |= sub
+def geometry(p):
+    """Return pixel rectangles for forehead and both cheeks."""
+    x, y = p.T
+    if len(p) == 2:
+        a, b = p[0]
+        w, h = p[1] - p[0]
+        return np.array(
+            [
+                [0.24, 0.10, 0.76, 0.29],
+                [0.12, 0.53, 0.38, 0.74],
+                [0.62, 0.53, 0.88, 0.74],
+            ]
+        ) * [w, h, w, h] + [a, b, a, b]
+    if len(p) == 68:
+        left, right, nose = x[1], x[15], x[30]
+        brow = y[17:27].mean()
+        top = brow - 0.36 * (y[8] - brow)
+        eyes, mouth = y[36:48].max(), y[[48, 54]].mean()
+    else:
+        left, right, nose = x[234], x[454], x[1]
+        top, brow = y[10], y[[107, 336, 66, 296]].mean()
+        eyes, mouth = y[[145, 374]].max(), y[[61, 291]].mean()
+    w = right - left
+    a, b = eyes + 0.10 * (mouth - eyes), mouth - 0.16 * (mouth - eyes)
+    # Limit margins to the visible half-face during yaw.
+    lw = min(w, 2.8 * (nose - left))
+    rw = min(w, 2.8 * (right - nose))
+    return np.array(
+        [
+            [
+                left + 0.23 * w,
+                top + 0.17 * (brow - top),
+                right - 0.23 * w,
+                brow - 0.13 * (brow - top),
+            ],
+            [left + 0.10 * lw, a, nose - 0.13 * lw, b],
+            [nose + 0.13 * rw, a, right - 0.10 * rw, b],
+        ]
+    )
+
+
+def _masks(rects, w, h):
+    masks = {}
+    for name, (x, y, u, v) in zip(ROIS, np.maximum(0, rects.round().astype(int))):
+        mask = np.zeros((h, w), dtype=bool)
+        mask[y:v, x:u] = True
+        masks[name] = mask
     return masks
+
+
+def roi_masks(bbox, w, h):
+    return _masks(geometry(np.asarray(bbox).reshape(2, 2)), w, h)
 
 
 def roi_masks_from_landmarks(pts, w, h):
-    """ROI masks from FaceLandmarker points (normalized x, y).
-
-    Uses canonical FaceMesh indices for face geometry:
-      10 top of forehead, 152 chin, 234 left edge, 454 right edge,
-      brows 107/336/66/296, eyes 159/386, lips 13/14, nose 1.
-    Falls back to roi_masks(bbox) if the point count is too small.
-    """
-    if pts is None or len(pts) < 468:
-        if pts is not None:
-            xs = np.clip(pts[:, 0], 0, 1) * w
-            ys = np.clip(pts[:, 1], 0, 1) * h
-            return roi_masks((int(xs.min()), int(ys.min()),
-                              int(xs.max()), int(ys.max())), w, h)
-        return None
-    p = pts[:, :2] * np.array([w, h], dtype=np.float32)
-
-    def P(i):
-        return p[i]
-
-    top_y = P(10)[1]
-    chin_y = P(152)[1]
-    lx = P(234)[0]
-    rx = P(454)[0]
-    brow_y = float(np.mean([P(107)[1], P(336)[1], P(66)[1], P(296)[1]]))
-    eye_y = float(np.mean([P(159)[1], P(386)[1]]))
-    mouth_y = float(np.mean([P(13)[1], P(14)[1]]))
-    nose_x = float(P(1)[0])
-    fh = max(chin_y - top_y, 1.0)
-    fw = max(rx - lx, 1.0)
-
-    masks = {k: np.zeros((h, w), dtype=bool) for k in ROIS}
-
-    def rect(xa, ya, xb, yb):
-        xa = max(0, min(int(xa), w - 1))
-        xb = max(xa + 1, min(int(xb), w - 1))
-        ya = max(0, min(int(ya), h - 1))
-        yb = max(ya + 1, min(int(yb), h - 1))
-        m = np.zeros((h, w), dtype=bool)
-        m[ya:yb, xa:xb] = True
-        return m
-
-    masks["forehead"] = rect(lx + 0.18 * fw, top_y + 0.06 * fh,
-                            rx - 0.18 * fw, brow_y - 0.02 * fh)
-    masks["left_cheek"] = rect(lx + 0.08 * fw, eye_y + 0.03 * fh,
-                              nose_x - 0.12 * fw, mouth_y - 0.06 * fh)
-    masks["right_cheek"] = rect(nose_x + 0.12 * fw, eye_y + 0.03 * fh,
-                               rx - 0.08 * fw, mouth_y - 0.06 * fh)
-    masks["mid_face"] = rect(nose_x - 0.10 * fw, eye_y + 0.03 * fh,
-                            nose_x + 0.10 * fw, mouth_y - 0.06 * fh)
-    return masks
+    return _masks(geometry(pts[:, :2] * [w, h]), w, h)
