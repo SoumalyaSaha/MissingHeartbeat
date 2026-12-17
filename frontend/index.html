@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>MissingHeartbeat</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#eee;margin:0}
+.tabs{padding:0 1em; display:flex; gap:1em}
+.tab{padding:1em; cursor:pointer; background:#222}
+.content{padding:1em}
+video{max-width:100%}
+</style>
+</head>
+<body>
+<h1>MissingHeartbeat demo</h1>
+<div class="tabs">
+<div class="tab" onclick="showTab('upload')">Upload</div>
+<div class="tab" onclick="showTab('webcam')">Webcam</div>
+</div>
+<div class="content" id="upload">
+<input type="file" id="file" accept="video/*"><br>
+<button onclick="upload()">Analyze</button>
+<div id="uploadResult"></div>
+</div>
+<div class="content" id="webcam" style="display:none">
+<video id="cam" width="320" height="240"></video><br>
+<button onclick="startCam()">Start</button>
+<div id="camResult"></div>
+</div>
+<script>
+function showTab(t){document.getElementById('upload').style.display = t==='upload'?'block':'none';document.getElementById('webcam').style.display = t==='webcam'?'block':'none';}
+async function upload(){
+  const f = document.getElementById('file').files[0];
+  if(!f) return;
+  const fd = new FormData();
+  fd.append('file', f);
+  const r = await fetch('/analyze', {method:'POST', body:fd});
+  const j = await r.json();
+  showResult(j);
+}
+let stream=null;
+function startCam(){
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}).then(s=>{
+    stream=s.getTracks();
+    const v=document.getElementById('cam');
+    v.srcObject=s; v.play();
+  });
+}
+async function analyzeCam(){
+  // capture a short clip from the webcam and send it
+  const tracks=stream.getVideoTracks();
+  const v=document.getElementById('cam');
+  const w=v.videoWidth, h=v.videoHeight;
+  const canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+  const ctx=canvas.getContext('2d');
+  const chunks=[];
+  const rec=new MediaRecorder(stream);
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const done=rec.start();
+  await new Promise(r=>{setTimeout(r,5000); rec.stop();});
+  const blob=new Blob(chunks,{type:'video/webm'});
+  const fd=new FormData();
+  fd.append('file', new File([blob],'cam.webm',{type:'video/webm'}));
+  const r=await fetch('/analyze',{method:'POST',body:fd});
+  const j=await r.json();
+  showResult(j);
+}
+function showResult(j){
+  const d=document.getElementById('uploadResult');
+  d.innerHTML = 'label: '+j.label+'<br>prob_fake: '+j.prob_fake.toFixed(3)+'<br>coherence: '+j.coherence.toFixed(3)+'<br>n_windows: '+j.n_windows+'<br><img src="data:image/png;base64,'+j.ppg_map_png_base64+'">';
+  if(j.waveforms){
+    let s='';
+    for(const k in j.waveforms){s+=k+': '+j.waveforms[k].length+' samples<br>';}
+    d.innerHTML += s;
+  }
+}
+</script>
+</body>
+</html>

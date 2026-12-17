@@ -1,0 +1,26 @@
+# Dataset videos, caches, downloads, virtualenvs, secrets
+dataset/
+downloads/
+cache/
+venv/
+__pycache__/
+*.mp4
+*.jpg
+.env
+
+# local downloads / private links
+ffpp/
+celeb_df/
+ffdownload/
+probe/
+packages/
+models/
+Celeb-DF-v2.zip
+
+# data/: keep manifests only
+data/*
+!data/manifest.csv
+!data/manifest_*.csv
+
+# python
+*.py[cod]
