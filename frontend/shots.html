@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>MissingHeartbeat screenshot harness</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #wrap { transform-origin: top left; }
+  iframe { border: 0; display: block; }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<script>
+  // Usage: shots.html?w=1280&h=720&scale=0.78&src=index.html%3Fmock%3Dreal
+  const p = new URLSearchParams(location.search);
+  const w = parseInt(p.get("w") || "1280", 10);
+  const h = parseInt(p.get("h") || "720", 10);
+  const scale = parseFloat(p.get("scale") || "1");
+  const src = p.get("src") || "index.html";
+  const wrap = document.getElementById("wrap");
+  wrap.style.transform = "scale(" + scale + ")";
+  const f = document.createElement("iframe");
+  f.width = w; f.height = h; f.src = src;
+  f.title = "MissingHeartbeat preview";
+  wrap.appendChild(f);
+</script>
+</body>
+</html>

@@ -1,182 +1,287 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MissingHeartbeat — deepfake heartbeat detector</title>
-<style>
-:root{--bg:#0b1020;--card:#141a2e;--ink:#e8ecf8;--muted:#8b95b5;--accent:#5eead4;--fake:#fb7185;--real:#4ade80}
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,Segoe UI,sans-serif;background:radial-gradient(1200px 600px at 70% -10%,#1b2450,var(--bg));color:var(--ink);min-height:100vh}
-header{padding:28px 32px 8px}
-h1{margin:0;font-size:26px;letter-spacing:.5px}
-h1 span{color:var(--accent)}
-.sub{color:var(--muted);margin-top:6px}
-.tabs{display:flex;gap:8px;padding:16px 32px}
-.tab{padding:10px 18px;border-radius:10px;background:#1b2440;cursor:pointer;border:1px solid #263152;user-select:none}
-.tab.active{background:var(--accent);color:#06211c;font-weight:600;border-color:var(--accent)}
-main{padding:8px 32px 48px;display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px}
-.card{background:var(--card);border:1px solid #222c4a;border-radius:16px;padding:18px}
-.drop{border:1.5px dashed #33406b;border-radius:12px;padding:26px;text-align:center;color:var(--muted);cursor:pointer}
-.drop:hover{border-color:var(--accent);color:var(--ink)}
-input[type=file]{display:none}
-button{background:var(--accent);color:#06211c;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;margin-top:12px}
-button:disabled{opacity:.5;cursor:default}
-#gauge{display:flex;align-items:center;gap:18px;margin-top:8px}
-#verdict{font-size:34px;font-weight:800}
-#prob{color:var(--muted)}
-.meter{height:12px;background:#263152;border-radius:8px;overflow:hidden;flex:1}
-.meter>div{height:100%;width:0;background:linear-gradient(90deg,var(--real),var(--fake));transition:width .5s}
-canvas{width:100%;height:auto;display:block;border-radius:10px;background:#0e1428}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222c4a;color:var(--muted)}
-.stat b{color:var(--ink)}
-.spin{display:none;color:var(--accent);margin-top:10px}
-.spin.on{display:block}
-video{width:100%;border-radius:10px;background:#000}
-@media(max-width:900px){main{grid-template-columns:1fr}}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MissingHeartbeat — rPPG deepfake detection</title>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-  <h1>Missing<span>Heartbeat</span></h1>
-  <div class="sub">AI can fake a face. It cannot fake a consistent heartbeat. — rPPG deepfake detection</div>
-</header>
-<div class="tabs">
-  <div class="tab active" data-tab="upload" onclick="showTab('upload')">Upload video</div>
-  <div class="tab" data-tab="webcam" onclick="showTab('webcam')">Webcam</div>
+<div class="page">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="16" viewBox="0 0 22 16" fill="none">
+            <path d="M1 8H5.5L7.5 3L10.5 13L13.5 5.5L15.5 8H21" stroke="#ff3b4e"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">MissingHeartbeat</span>
+          <p class="brand-tag">AI can fake a face. It cannot fake a heartbeat.</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge badge-mock" id="mockBadge" role="status" hidden>MOCK</span>
+        <span class="badge" role="status">PS-12 Deepfake Detection</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Workstation -->
+  <main class="main">
+
+    <!-- Left: input & capture -->
+    <section class="card col-input" aria-label="Input and capture">
+      <div class="tabs" role="tablist" aria-label="Capture mode">
+        <button class="tab" role="tab" id="tab-upload" aria-selected="true"
+                aria-controls="panel-upload" onclick="switchTab('upload')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Upload video</span>
+        </button>
+        <button class="tab" role="tab" id="tab-webcam" aria-selected="false"
+                aria-controls="panel-webcam" tabindex="-1" onclick="switchTab('webcam')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+          </svg>
+          <span>Live webcam</span>
+        </button>
+      </div>
+
+      <!-- Upload panel -->
+      <div class="panel" id="panel-upload" role="tabpanel" aria-labelledby="tab-upload">
+        <label class="drop" for="file" id="drop">
+          <div class="drop-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/>
+            </svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <p class="drop-title" style="margin:0;">Drop a portrait video here</p>
+            <p class="drop-sub" style="margin:0;">MP4, WebM, or MOV · Minimum 6 seconds · Clear front-lit face</p>
+          </div>
+          <span class="btn btn-secondary" aria-hidden="true">Browse files</span>
+        </label>
+        <input type="file" id="file" accept="video/*" aria-label="Choose a video file">
+        <div class="collect-label" id="fileName" aria-live="polite"></div>
+
+        <button class="btn btn-primary" id="btnAnalyze" type="button" disabled onclick="analyzeFile()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span>Analyze video</span>
+        </button>
+      </div>
+
+      <!-- Webcam panel -->
+      <div class="panel" id="panel-webcam" role="tabpanel" aria-labelledby="tab-webcam" hidden>
+        <div class="cam-frame" id="camFrame">
+          <video id="cam" autoplay muted playsinline aria-label="Webcam preview"></video>
+          <canvas id="camCanvas" width="480" height="360" aria-hidden="true"></canvas>
+          <svg class="cam-overlay" viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <!-- face guide oval -->
+            <ellipse id="faceOval" cx="240" cy="175" rx="105" ry="135" fill="none"
+                     stroke="#5b5f64" stroke-width="2" stroke-dasharray="8 6"/>
+            <!-- ROI boxes: forehead, left cheek, right cheek -->
+            <rect id="roiForehead" x="195" y="78" width="90" height="34" rx="4"
+                  fill="none" stroke="#43bea1" stroke-width="2"/>
+            <rect id="roiLeft" x="150" y="178" width="48" height="40" rx="4"
+                  fill="none" stroke="#60a5fa" stroke-width="2"/>
+            <rect id="roiRight" x="282" y="178" width="48" height="40" rx="4"
+                  fill="none" stroke="#ff8889" stroke-width="2"/>
+          </svg>
+          <span class="cam-status" id="camStatus">Camera standby</span>
+        </div>
+
+        <div class="collect-ring" id="collectRing" hidden>
+          <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Frame collection progress">
+            <circle cx="22" cy="22" r="18" fill="none" stroke="#22272d" stroke-width="4"/>
+            <circle id="ringProgress" cx="22" cy="22" r="18" fill="none" stroke="#ff3b4e"
+                    stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1"
+                    stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/>
+          </svg>
+          <div class="collect-label">
+            <b id="collectCount">0 / 128 frames</b><br>
+            <span id="collectHint">Hold still · bright front light</span>
+          </div>
+        </div>
+
+        <p class="cam-guide">Bright front light · Face large in frame · Stay still</p>
+
+        <button class="btn btn-primary" id="btnCam" type="button" onclick="startScan()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span id="btnCamLabel">Start scan</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Right: diagnostic output -->
+    <section class="output col-output" aria-label="Diagnostic output">
+
+      <!-- Verdict card -->
+      <article class="verdict-card" id="verdictCard" aria-live="polite" aria-atomic="true">
+        <div class="verdict-top">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <span class="verdict-badge neutral" id="verdictBadge">Standby</span>
+            <h1 class="verdict-title" id="verdictTitle">AWAITING SIGNAL</h1>
+          </div>
+          <div class="windows">
+            <span class="windows-label" id="windowsLabel">Windows analyzed</span>
+            <span class="windows-value muted" id="windowsValue" aria-live="off">0 / 18</span>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-head">
+              <span class="metric-label" id="fakeLabel">Fake probability</span>
+              <span class="metric-value" id="fakeValue">— %</span>
+            </div>
+            <div class="bar" role="meter" aria-labelledby="fakeLabel" aria-valuemin="0"
+                 aria-valuemax="100" aria-valuenow="0" id="fakeMeter">
+              <span id="fakeBar"></span>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="metric-head">
+              <span class="metric-label" id="cohLabel">Pulse coherence</span>
+              <span class="metric-value" id="cohValue">—</span>
+            </div>
+            <div class="bar" role="meter" aria-labelledby="cohLabel" aria-valuemin="0"
+                 aria-valuemax="1" aria-valuenow="0" id="cohMeter">
+              <span id="cohBar"></span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Error fixes -->
+      <div class="fixes" id="fixes" hidden>
+        <h2>Common capture issues &amp; plain-language fixes</h2>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="fix" id="fixNoFace">
+            <div class="fix-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff5451"
+                   stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/>
+                <path d="M8 10h.01M16 10h.01M8 16c1.5-1 6.5-1 8 0"/></svg>
+            </div>
+            <div>
+              <div class="fix-title">No face detected</div>
+              <p class="fix-body">Center one face inside the oval guide, remove sunglasses or
+                masks, and use bright front lighting.</p>
+            </div>
+          </div>
+          <div class="fix" id="fixShort">
+            <div class="fix-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffb95f"
+                   stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/>
+                <path d="M12 9v4l2 2M9 2h6"/></svg>
+            </div>
+            <div>
+              <div class="fix-title">Video too short (under 6 seconds)</div>
+              <p class="fix-body">Upload a clip that is at least 6 seconds long (180+ frames)
+                so multiple cardiac cycles can be measured.</p>
+            </div>
+          </div>
+          <div class="fix" id="fixCam">
+            <div class="fix-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff3b4e"
+                   stroke-width="2" stroke-linecap="round"><path d="M16 16v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/>
+                <line x1="1" y1="1" x2="23" y2="23"/><polygon points="23 7 16 12 23 17 23 7"/></svg>
+            </div>
+            <div>
+              <div class="fix-title">Webcam access denied</div>
+              <p class="fix-body">Allow camera permission in your browser address bar, or
+                switch to the "Upload video" tab to test a saved file.</p>
+            </div>
+          </div>
+          <div class="fix" id="fixBackend">
+            <div class="fix-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff5451"
+                   stroke-width="2" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <div>
+              <div class="fix-title">Backend unreachable</div>
+              <p class="fix-body">Start the local server (<code>docker compose up</code> or
+                <code>uvicorn backend.main:app</code>) and reload this page.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts">
+        <article class="chart-card chart-wave">
+          <div class="chart-head">
+            <h2 class="chart-title">rPPG pulse waveform</h2>
+            <div class="legend">
+              <span class="legend-item" style="color:#43bea1"><span class="dot forehead"></span>Forehead</span>
+              <span class="legend-item" style="color:#60a5fa"><span class="dot left"></span>L. cheek</span>
+              <span class="legend-item" style="color:#ff8889"><span class="dot right"></span>R. cheek</span>
+            </div>
+          </div>
+          <div class="wave-box">
+            <svg viewBox="0 0 360 100" preserveAspectRatio="none" aria-hidden="true"
+                 style="position:absolute;inset:0;width:100%;height:100%">
+              <line x1="0" y1="25" x2="360" y2="25" stroke="#2d3135" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="0" y1="50" x2="360" y2="50" stroke="#2d3135" stroke-width="1"/>
+              <line x1="0" y1="75" x2="360" y2="75" stroke="#2d3135" stroke-width="1" stroke-dasharray="3 3"/>
+            </svg>
+            <canvas id="waveCanvas" width="720" height="200" role="img"
+                    aria-label="rPPG waveform for forehead, left cheek and right cheek"></canvas>
+            <div class="wave-empty" id="waveEmpty">Upload a video or start webcam scan</div>
+          </div>
+          <p class="chart-note">Real faces: pulse lines move together. Deepfakes: they disagree.</p>
+        </article>
+
+        <article class="chart-card chart-map">
+          <div class="chart-head">
+            <h2 class="chart-title">Spectral PPG map</h2>
+            <span class="map-freq" id="mapFreq">0.7–3.5 Hz</span>
+          </div>
+          <div class="map-box" id="mapBox" aria-label="Spectral PPG map heatmap">
+            <img id="mapImg" alt="Spectral PPG map heatmap">
+            <!-- 8x4 placeholder tiles -->
+          </div>
+          <p class="chart-note" id="mapNote">Frequency power across cardiac bands appears after scan.</p>
+        </article>
+      </div>
+
+      <!-- How it works strip -->
+      <div class="how" aria-label="How it works">
+        <div class="how-step"><span class="how-num">01</span><span class="how-label">Face regions →</span></div>
+        <div class="how-step"><span class="how-num">02</span><span class="how-label">Blood-flow signal →</span></div>
+        <div class="how-step"><span class="how-num">03</span><span class="how-label">Coherence check →</span></div>
+        <div class="how-step"><span class="how-num">04</span><span class="how-label">CNN verdict</span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-left">
+      <span class="footer-mono" id="footerAccuracy">Accuracy: metrics pending</span>
+      <span>Datasets: FaceForensics++ (c23), RTFS-10k &amp; Celeb-DF v2</span>
+      <span>Team: MissingHeartbeat · PS-12</span>
+    </div>
+    <span class="footer-right">Limitations: Requires ≥6s front-lit portrait; heavy compression lowers reliability.</span>
+  </footer>
 </div>
-<main>
-  <section>
-    <div class="card">
-      <div id="uploadPane">
-        <label class="drop" for="file">Click to choose a video (mp4/webm/mov)</label>
-        <input type="file" id="file" accept="video/*">
-        <div id="fileName" class="sub"></div>
-        <button id="go" onclick="analyzeFile()" disabled>Analyze</button>
-      </div>
-      <div id="webcamPane" style="display:none">
-        <video id="cam" autoplay muted playsinline></video>
-        <button onclick="startCam()">Start camera</button>
-        <button id="recBtn" onclick="recordAndAnalyze()" disabled>Record 5 s &amp; analyze</button>
-      </div>
-      <div class="spin" id="spin">Extracting rPPG and running the CNN…</div>
-    </div>
-    <div class="card" style="margin-top:20px">
-      <div class="grid2">
-        <div class="stat"><span>Coherence</span><b id="coh">–</b></div>
-        <div class="stat"><span>Windows</span><b id="win">–</b></div>
-        <div class="stat"><span>Face frame</span><b id="fps">–</b></div>
-        <div class="stat"><span>Latency</span><b id="lat">–</b></div>
-      </div>
-    </div>
-  </section>
-  <section>
-    <div class="card">
-      <div id="gauge">
-        <div id="verdict">–</div>
-        <div class="meter"><div id="meterFill"></div></div>
-      </div>
-      <div id="prob">Upload a video to get a verdict.</div>
-    </div>
-    <div class="grid2" style="margin-top:20px">
-      <div class="card">
-        <div class="sub" style="margin-bottom:8px">ROI overlay (first frame)</div>
-        <img id="roiImg" style="width:100%;border-radius:10px;display:none">
-      </div>
-      <div class="card">
-        <div class="sub" style="margin-bottom:8px">PPG spectral map</div>
-        <img id="mapImg" style="width:100%;border-radius:10px;image-rendering:pixelated;display:none">
-      </div>
-    </div>
-    <div class="card" style="margin-top:20px">
-      <div class="sub" style="margin-bottom:8px">rPPG waveforms (forehead / left cheek / right cheek)</div>
-      <canvas id="wave" width="900" height="260"></canvas>
-    </div>
-  </section>
-</main>
-<script>
-function showTab(t){
-  document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.dataset.tab===t));
-  document.getElementById('uploadPane').style.display = t==='upload'?'block':'none';
-  document.getElementById('webcamPane').style.display = t==='webcam'?'block':'none';
-}
-const fileInput=document.getElementById('file');
-fileInput.addEventListener('change',()=>{
-  document.getElementById('fileName').textContent=fileInput.files[0]?.name||'';
-  document.getElementById('go').disabled=!fileInput.files[0];
-});
-function setSpin(on){document.getElementById('spin').classList.toggle('on',on);}
-async function postAnalyze(blob,name){
-  const fd=new FormData(); fd.append('file',new File([blob],name));
-  const t0=performance.now();
-  const r=await fetch('/analyze',{method:'POST',body:fd});
-  const j=await r.json();
-  j._latency=(performance.now()-t0)/1000;
-  render(j);
-}
-async function analyzeFile(){
-  const f=fileInput.files[0]; if(!f)return;
-  setSpin(true);
-  try{await postAnalyze(f,f.name);}finally{setSpin(false);}
-}
-let stream=null,recorder=null,chunks=[];
-async function startCam(){
-  stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});
-  document.getElementById('cam').srcObject=stream;
-  document.getElementById('recBtn').disabled=false;
-}
-function recordAndAnalyze(){
-  if(!stream)return;
-  chunks=[];
-  const mime=['video/webm;codecs=vp8','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
-  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  recorder.onstop=async()=>{
-    const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
-    setSpin(true);
-    try{await postAnalyze(blob,'webcam.webm');}finally{setSpin(false);}
-  };
-  recorder.start();
-  document.getElementById('recBtn').textContent='Recording…';
-  setTimeout(()=>{recorder.stop();document.getElementById('recBtn').textContent='Record 5 s & analyze';},5000);
-}
-function render(j){
-  const fake=!!j.prob_fake&&j.prob_fake>=0.5;
-  const v=document.getElementById('verdict');
-  v.textContent=j.label||'–';
-  v.style.color=j.label==='FAKE'?'var(--fake)':'var(--real)';
-  document.getElementById('meterFill').style.width=Math.round((j.prob_fake||0)*100)+'%';
-  document.getElementById('prob').textContent='P(fake) = '+(j.prob_fake??0).toFixed(3);
-  document.getElementById('coh').textContent=(j.coherence??0).toFixed(3);
-  document.getElementById('win').textContent=j.n_windows??'–';
-  document.getElementById('fps').textContent='30 fps';
-  document.getElementById('lat').textContent=(j._latency||0).toFixed(1)+' s';
-  if(j.frame_png_base64){const i=document.getElementById('roiImg');i.src='data:image/png;base64,'+j.frame_png_base64;i.style.display='block';}
-  if(j.ppg_map_png_base64){const i=document.getElementById('mapImg');i.src='data:image/png;base64,'+j.ppg_map_png_base64;i.style.display='block';}
-  drawWave(j.waveforms);
-}
-function drawWave(wf){
-  const c=document.getElementById('wave'),ctx=c.getContext('2d');
-  ctx.clearRect(0,0,c.width,c.height);
-  if(!wf)return;
-  const series=[[wf.forehead,'#5eead4'],[wf.left_cheek,'#fbbf24'],[wf.right_cheek,'#fb7185']];
-  const all=series.flatMap(s=>s[0]||[]);
-  const lo=Math.min(...all,0),hi=Math.max(...all,1);
-  const pad=10,h=(c.height-2*pad)/3;
-  series.forEach(([data,color],k)=>{
-    const y0=pad+k*h+h/2;
-    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();
-    (data||[]).forEach((val,i)=>{
-      const x=pad+i*(c.width-2*pad)/Math.max(1,(data.length-1));
-      const y=y0-((val-(lo+hi)/2)/((hi-lo)/2||1))*(h/2-4);
-      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
-    });
-    ctx.stroke();
-  });
-  ctx.fillStyle='#8b95b5';ctx.font='12px monospace';
-  ['forehead','left cheek','right cheek'].forEach((n,k)=>ctx.fillText(n,pad,pad+k*h+14));
-}
-</script>
+
+<script src="mock.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
