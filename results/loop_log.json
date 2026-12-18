@@ -340,5 +340,33 @@
     "held_out_accuracy": 0.0,
     "all10_auc": 0.6000000000000001,
     "loo_dev_accuracy": 0.375
+  },
+  {
+    "ts": "2026-12-18T14:09:45",
+    "stage": "camera_head_finetune",
+    "hypothesis": "head-only fine-tune on 6 camera clips improves camera verdicts",
+    "change": {
+      "lrs": [
+        0.0001,
+        3e-05
+      ],
+      "weight_decay": 0.01,
+      "loco": {
+        "0.0001": {
+          "loco_acc": 0.5,
+          "margin": 0.06483960151672363,
+          "epochs": 8
+        },
+        "3e-05": {
+          "loco_acc": 0.5,
+          "margin": 0.09169442454973857,
+          "epochs": 11
+        }
+      }
+    },
+    "held_out_correct": 2,
+    "dataset_val_auc": 0.5281852171412137,
+    "dataset_val_auc_baseline": 0.5312769628990509,
+    "accepted": false
   }
 ]

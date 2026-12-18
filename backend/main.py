@@ -49,9 +49,11 @@ def get_calibration():
 
 
 def calibrated_verdict(prob_fake, coherence):
-    """Primary verdict from the camera calibration.
+    """Informational camera-calibration score.
 
-    Returns dict(label, score) or None when no calibration is available.
+    The calibration failed its held-out check (0/2, LOO 37.5%), so it is
+    NOT the primary verdict - it is only reported as an extra field.
+    Returns dict(score) or None when no calibration is available.
     """
     cal = get_calibration()
     if not cal:
@@ -62,16 +64,7 @@ def calibrated_verdict(prob_fake, coherence):
     b = float(cal["intercept"])
     z = (np.asarray([prob_fake, coherence], dtype=np.float64) - mu) / sd
     score = float(1.0 / (1.0 + np.exp(-(z @ coef + b))))
-    lo, hi = cal.get("low_band", [0.4, 0.6])
-    min_coh = float(cal.get("min_coherence", 0.08))
-    thr = float(cal.get("threshold", 0.5))
-    if lo <= score <= hi or coherence < min_coh:
-        label = "LOW CONFIDENCE"
-    elif score >= thr:
-        label = "FAKE"
-    else:
-        label = "REAL"
-    return {"label": label, "score": score}
+    return {"score": score}
 
 
 def get_model():
@@ -168,21 +161,18 @@ def analyze_video_file(path, vid=None):
             probs.append(float(model(x)[0].item()))
     prob_fake = float(np.mean(probs)) if probs else 0.5
     coherence = float(res["coherence"])
-    cal = calibrated_verdict(prob_fake, coherence)
-    if cal is not None:
-        label = cal["label"]
-        verdict_score = cal["score"]
-        basis = "camera-calibration"
+    # primary verdict: model probability + LOW CONFIDENCE band
+    if 0.4 <= prob_fake <= 0.6 or coherence < 0.08:
+        label = "LOW CONFIDENCE"
     else:
-        label = "LOW CONFIDENCE" if 0.4 <= prob_fake <= 0.6 or coherence < 0.08 \
-            else ("FAKE" if prob_fake >= 0.5 else "REAL")
-        verdict_score = prob_fake
-        basis = "cnn-probability"
+        label = "FAKE" if prob_fake >= 0.5 else "REAL"
+    cal = calibrated_verdict(prob_fake, coherence)
     return {
         "label": label,
         "prob_fake": prob_fake,
-        "verdict_score": verdict_score,
-        "verdict_basis": basis,
+        "verdict_score": prob_fake,
+        "verdict_basis": "cnn-probability",
+        "camera_calibration_score": cal["score"] if cal else None,
         "coherence": coherence,
         "n_windows": int(res["n_segments"]),
         "waveforms": {

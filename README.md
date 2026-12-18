@@ -126,10 +126,18 @@ does not generalise. WhatsApp clips (real_3/4) are heavily compressed and
 were both left at LOW CONFIDENCE (no false FAKE). Reported as measured;
 the camera path is not reliable yet.
 
-The demo backend uses this calibrated score as its primary verdict
-(`verdict_basis: camera-calibration`), with LOW CONFIDENCE when the score
-is in 0.4-0.6 or coherence is below 0.08, falling back to the raw CNN
-probability if no calibration file is present.
+**Rollback:** because the calibration failed its held-out check, it is no
+longer the primary verdict. The demo verdict is the model probability with
+a LOW CONFIDENCE band (0.4-0.6, or coherence < 0.08); the calibrated score
+is returned only as an informational `camera_calibration_score` field.
+
+**Head-only fine-tune experiment:** the CNN backbone was frozen and the
+head trained on real_1-3 + fake_1-3 only, with LR chosen by
+leave-one-clip-out (both 1e-4 and 3e-5 reached LOCO accuracy 0.50 at
+epochs 8 and 11). On the untouched held-out clips it scored 2/4
+(real_4 and real_5 judged FAKE, fake_4/5 correct) with dataset validation
+AUC 0.528 (baseline 0.531, drop 0.003). The held-out criterion (>= 3/4)
+failed, so the fine-tuned head was discarded and the baseline model kept.
 
 
 ## Limitations
