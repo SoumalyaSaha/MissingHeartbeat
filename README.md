@@ -22,23 +22,9 @@ demo uses the DFDC-adapted 50/50 appearance model.
 MediaPipe tracks pulse regions and YuNet supplies the appearance crops.
 Source groups were separate, but the audit below found reused donor photos.*
 
-```
-data/       manifest builders, subset selection, download scripts
-ppg/        landmarks.py  face tracking (MediaPipe Tasks FaceLandmarker)
-            extract.py    ROIs, CHROM/POS, 0.7-3 Hz bandpass, 256-frame
-                          window -> 128x64 spectral map, versioned npz cache
-model/      cnn.py        small CNN on PPG maps (286k-618k params)
-            features.py   rPPG features + logistic head
-            can.py        CAN-style raw+difference attention net (ours)
-train.py    Adam + weight decay, BCEWithLogits, early stop on val AUC,
-            overfit-gap stop, best-val checkpoint only
-evaluate.py video-level acc/AUC/F1/confusion, threshold + ensemble weight
-            from validation only
-backend/    FastAPI: POST /analyze, GET /live, GET /health; serves frontend
-frontend/   plain HTML/JS, no build step: upload-only interface
-sandbox/    frozen encoders, preprocessing, experiments and deployment setup
-Dockerfile  python:3.11-slim, CPU-only inference
-```
+[![MissingHeartbeat repository structure](docs/gitdiagram.png)](https://gitdiagram.com/SoumalyaSaha/MissingHeartbeat)
+
+*Click the diagram for the interactive version (zoom/pan).*
 
 Uploads use the mean of the X-CLIP logistic and MoonViT MLP scores.
 The API returns this raw score in `verdict_score` and `prob_fake`.
