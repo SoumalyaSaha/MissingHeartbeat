@@ -72,7 +72,7 @@ function draw(now){
   const t=(now-t0)/1000;
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
-  const cx=W*0.44, cy=H*0.47, R=Math.min(W,H)*0.40, rx=R*0.70, ry=R;
+  const small=W<560, cx=W*(small?0.47:0.44), cy=H*0.47, R=Math.min(W,H)*(small?0.34:0.40), rx=R*0.70, ry=R;
   const beat=pulse(t);
 
   /* dotted orbit rings, slow counter-rotation */
@@ -143,7 +143,7 @@ function draw(now){
   });
 
   /* RGB channel panels, right */
-  const px0=W-Math.min(150,W*0.20), pw=Math.min(128,W*0.17);
+  const pw=small?54:Math.min(128,W*0.17), px0=W-pw-14;
   ctx.fillStyle=`rgba(${LAV},0.6)`;ctx.fillText("RGB CHANNEL",px0,cy-ry*0.72);
   ["R","G","B"].forEach((ch,i)=>{
     const y0=cy-ry*0.60+i*ry*0.42, amp=10+i*3;
@@ -157,10 +157,10 @@ function draw(now){
   ctx.fillText("SAMPLE",px0,cy+ry*0.78);ctx.fillText((t*30|0)+" F",px0,cy+ry*0.78+14);
 
   /* top corners */
-  ctx.fillStyle=`rgba(${WHT},0.8)`;ctx.fillText("MEDICAL SCAN",16,20);
+  ctx.fillStyle=`rgba(${WHT},0.8)`;if(!small){ctx.fillText("MEDICAL SCAN",16,20);
   ctx.fillStyle=`rgba(${LAV},0.5)`;ctx.fillText("FACE // FRONT VIEW",16,34);
   const st="SCAN STATUS  ·  STABLE";ctx.fillText(st,W-ctx.measureText(st).width-16,20);
-  ctx.fillText("ALIGNMENT LOCKED",W-ctx.measureText("ALIGNMENT LOCKED").width-16,34);
+  ctx.fillText("ALIGNMENT LOCKED",W-ctx.measureText("ALIGNMENT LOCKED").width-16,34);}
 
   /* bottom pulse waveform + coherence */
   const by=H-42,bx0=W*0.16,bx1=W*0.84;
