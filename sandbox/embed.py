@@ -8,14 +8,14 @@ from crops import CACHE, rows
 
 
 @torch.inference_mode()
-def main():
+def main(data=None, output=None, transform=None):
     model = XCLIPModel.from_pretrained(CACHE, local_files_only=True).eval()
     model.requires_grad_(False).half().cuda()
     config = json.loads((CACHE / "preprocessor_config.json").read_text())
     mean, sd = [torch.tensor(config[k], device="cuda") for k in ("image_mean", "image_std")]
-    for i, r in enumerate(rows(), 1):
+    for i, r in enumerate(rows() if data is None else data, 1):
         src = CACHE / (r["video_id"] + ".npy")
-        out = src.with_suffix(".npz")
+        out = (output or CACHE) / (r["video_id"] + ".npz")
         if out.exists():
             continue
         for _ in range(300):
@@ -26,6 +26,8 @@ def main():
                 time.sleep(1)
         else:
             raise RuntimeError(src)
+        if transform is not None:
+            clips = transform(clips)
         if len(clips) == 0:
             np.savez(out, count=0)
             continue

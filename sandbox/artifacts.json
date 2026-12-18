@@ -1,0 +1,11 @@
+{
+  "overlapping_photo_ids": 14,
+  "train_removed": 14,
+  "shared_normalized_stacks": 0,
+  "ff_before": 0.5245157384987893,
+  "ff_after": 0.49455205811138014,
+  "rtfs_before": 0.7161306042884991,
+  "rtfs_after": 0.63182261208577,
+  "cdf_before": 0.5751799015275849,
+  "cdf_after": 0.519252619618735
+}

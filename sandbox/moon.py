@@ -25,7 +25,7 @@ def per_frame(q, k, v, **kwargs):
 
 
 @torch.inference_mode()
-def main():
+def main(data=None, output=None, transform=None):
     with open(MOON / "model.safetensors", "rb") as f:
         assert hashlib.file_digest(f, "sha256").hexdigest() == (
             "a375216ea19430d70c8f68d4d205fae011f1b2ad9a124238bcd7006324e1fdde")
@@ -34,11 +34,13 @@ def main():
     model.requires_grad_(False).eval().cuda()
     VL_VISION_ATTENTION_FUNCTIONS["sdpa"] = per_frame
     start = time.monotonic()
-    for i, r in enumerate(rows(), 1):
-        out = MOON / (r["video_id"] + ".npz")
+    for i, r in enumerate(rows() if data is None else data, 1):
+        out = (output or MOON) / (r["video_id"] + ".npz")
         if out.exists():
             continue
         clips = np.load(CACHE / (r["video_id"] + ".npy"))
+        if transform is not None:
+            clips = transform(clips)
         if not len(clips):
             np.savez(out, count=0)
             continue
