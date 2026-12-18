@@ -270,6 +270,10 @@ aside{position:sticky;top:0;height:100vh;overflow:hidden}
 .side-stats b{font-size:17px;font-weight:300;color:#F4F4F6}
 .side-card{margin-top:14px}
 @media(max-width:1180px){.side-stats{display:none}}
+
+/* v21: uploaded video in same portrait frame as scan animation */
+.stage video{inset:64px auto auto 50%;transform:translateX(-50%);width:min(560px,calc(100% - 44px));height:calc(100% - 300px);object-fit:cover;border-radius:16px}
+@media(max-width:680px){.stage video{height:calc(100% - 320px)}}
 </style>
 </head>
 <body>
