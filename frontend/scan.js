@@ -16,12 +16,12 @@ let seed=1234567; const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return 
 /* ---- face point cloud (normalized coords, face box -1..1) ---- */
 const pts=[];
 (function buildFace(){
-  for(let y=-1;y<=1;y+=0.022){
+  for(let y=-1;y<=1;y+=0.031){
     /* jaw narrows below cheek line, forehead slightly narrower at top */
     let half=1;
     if(y>0.25) half=1-0.30*Math.pow((y-0.25)/0.75,1.6);
     if(y<-0.72) half=1-0.30*Math.pow((-y-0.72)/0.28,2);
-    for(let x=-1;x<=1;x+=0.022){
+    for(let x=-1;x<=1;x+=0.031){
       const nx=x/half; if(nx*nx+y*y>1) continue;
       /* facial relief: eye sockets dark, nose bridge/tip bright, lips, brow */
       let b=0.10+0.20*Math.sqrt(Math.max(0,1-nx*nx-y*y));      // spherical shading
@@ -62,7 +62,7 @@ function grow(x,y,ang,len,w,depth){
   grow(0.55,0.55,Math.PI+0.6,0.34,1.2,3);
 })();
 
-function resize(){const r=stage.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
+function resize(){const r=stage.getBoundingClientRect(),d=Math.min(1.25,devicePixelRatio||1);
   W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
 const pulse=(t)=>{const p=(t%1.05)/1.05;return Math.exp(-Math.pow((p-0.14)/0.055,2))+0.45*Math.exp(-Math.pow((p-0.34)/0.07,2));};
 const wave=(x,t,amp)=>pulse(t-x*0.55)*amp;
@@ -110,7 +110,7 @@ function draw(now){
     const reveal=Math.min(1,Math.max(0,(t-0.4-v.ph*1.6)/1.8));
     if(reveal<=0) continue;
     const n=Math.max(2,Math.floor(v.seg.length*reveal));
-    for(const pass of [[3.2,0.10],[1,0.75]]){
+    for(const pass of [[1,0.75]]){
       ctx.beginPath();
       for(let i=0;i<n;i++){const px=cx+v.seg[i][0]*rx,py=cy+v.seg[i][1]*ry;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
       ctx.strokeStyle=`rgba(${IND},${pass[1]*(0.7+0.5*beat)})`;
@@ -150,7 +150,7 @@ function draw(now){
     ctx.fillStyle=`rgba(${LAV},0.7)`;ctx.fillText(ch,px0-16,y0);
     ctx.strokeStyle=`rgba(${LAV},0.18)`;ctx.strokeRect(px0,y0-20,pw,40);
     ctx.beginPath();
-    for(let x=0;x<=pw;x+=2){const y=y0+8-wave(x/pw*1.4,t-i*0.06,amp);x?ctx.lineTo(px0+x,y):ctx.moveTo(px0+x,y);}
+    for(let x=0;x<=pw;x+=3){const y=y0+8-wave(x/pw*1.4,t-i*0.06,amp);x?ctx.lineTo(px0+x,y):ctx.moveTo(px0+x,y);}
     ctx.strokeStyle=`rgba(${i===1?WHT:LAV},0.9)`;ctx.lineWidth=1.2;ctx.stroke();
   });
   ctx.fillStyle=`rgba(${LAV},0.55)`;
@@ -165,7 +165,7 @@ function draw(now){
   /* bottom pulse waveform + coherence */
   const by=H-42,bx0=W*0.16,bx1=W*0.84;
   ctx.beginPath();
-  for(let x=bx0;x<=bx1;x+=2){const u=(x-bx0)/(bx1-bx0);const y=by-wave(u*3.2,t,20);x===bx0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  for(let x=bx0;x<=bx1;x+=3){const u=(x-bx0)/(bx1-bx0);const y=by-wave(u*3.2,t,20);x===bx0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
   ctx.strokeStyle=`rgba(${LAV},0.9)`;ctx.lineWidth=1.3;ctx.stroke();
   const label="PULSE COHERENCE  ·  "+(0.90+beat*0.06).toFixed(3)+"  ·  "+(68+Math.round(beat*4))+" BPM";
   ctx.fillStyle=`rgba(${LAV},0.75)`;ctx.fillText(label,(W-ctx.measureText(label).width)/2,H-16);

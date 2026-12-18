@@ -247,6 +247,13 @@ footer,.foot{flex-wrap:wrap;gap:8px 24px}
 .face-guide,.roi{display:none!important}
 .drop{padding-top:150px}
 @media(max-width:680px){.drop{padding-top:140px}}
+
+/* v18: uploaded video contained in its own box, never under text */
+.stage video{inset:64px 22px auto 22px;width:calc(100% - 44px);height:calc(100% - 300px);object-fit:contain;background:#000;border:1px solid var(--line);border-radius:14px}
+.stage.has-video .drop{display:none}
+.file-chip{bottom:196px;left:22px;max-width:calc(100% - 44px);background:rgba(10,10,14,.92)}
+.stage-bottom{background:linear-gradient(180deg,transparent,#060608 38%);padding-top:26px;bottom:0;left:0;right:0;padding-left:22px;padding-right:22px;padding-bottom:20px}
+@media(max-width:680px){.stage video{height:calc(100% - 320px)}.file-chip{bottom:216px}}
 </style>
 </head>
 <body>
