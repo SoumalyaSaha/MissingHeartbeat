@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "MissingHeartbeat: Deepfake Detection via rPPG Heartbeat Signals and a Frozen Vision-Encoder Ensemble"
+authors:
+  - family-names: Saha
+    given-names: Soumalya
+  - family-names: Haque
+    given-names: Syed Wahidhul
+  - family-names: Ghosh
+    given-names: Aditya Kumar
+year: 2026
+url: "https://github.com/SoumalyaSaha/MissingHeartbeat"
+license: MIT
+type: software
+keywords:
+  - deepfake detection
+  - rPPG
+  - remote photoplethysmography
+  - FaceForensics++
+  - Celeb-DF
+  - DOOMSNIGHT
+  - PS-12

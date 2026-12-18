@@ -219,8 +219,29 @@ caches, encoder weights, fitted heads and gated links out of Git.
 ## Team
 
 - Soumalya Saha - GitHub [@SoumalyaSaha](https://github.com/SoumalyaSaha)
-- Syed Wahidhul Haque -GitHub [@Ayandev](https://github.com/ayandevofficial)
-- Aditya Kumar Ghosh -GitHub [@AdityaKumarGhosh](https://github.com/nonchalant-akg)
+- Syed Wahidhul Haque - GitHub [@ayandevofficial](https://github.com/ayandevofficial)
+- Aditya Kumar Ghosh - GitHub [@nonchalant-akg](https://github.com/nonchalant-akg)
+
+## Acknowledgements
+
+- **Microsoft** for X-CLIP ([microsoft/xclip-base-patch32](https://huggingface.co/microsoft/xclip-base-patch32), MIT) - the video-encoder half of our appearance ensemble, and a generous open release of a strong video-language backbone.
+- **Moonshot AI** for MoonViT-SO-400M (MIT) - a compact, surprisingly capable vision encoder ([technical report](https://arxiv.org/pdf/2504.07491)) that gave us a second, independent view of the same faces.
+- **Meta** for the DFDC dataset - the diverse, adversarially generated fakes that taught us how quickly a detector can be fooled and how much honesty a benchmark demands.
+- **The FakeCatcher authors** (Ciftci, Demir and Yin, [arXiv 1901.02212](https://arxiv.org/abs/1901.02212)) for the rPPG idea - the beautiful, stubborn premise that a heartbeat is harder to fake than a face.
+- **The FaceForensics++, Celeb-DF v2 and RTFS-10k creators** - for carefully built, licensed benchmarks that let small teams like ours measure something real instead of guessing.
+
+## Citation
+
+```bibtex
+@software{missingheartbeat2026,
+  author = {Saha, Soumalya and Haque, Syed Wahidhul and Ghosh, Aditya Kumar},
+  title = {MissingHeartbeat: Deepfake Detection via rPPG Heartbeat
+           Signals and a Frozen Vision-Encoder Ensemble},
+  year = {2026},
+  url = {https://github.com/SoumalyaSaha/MissingHeartbeat},
+  note = {DOOMSNIGHT, GDG on Campus NSEC, PS-12}
+}
+```
 
 ## Licence
 
