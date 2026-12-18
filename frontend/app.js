@@ -77,7 +77,7 @@
       (view === "real" ? " state-real" : view === "fake" ? " state-fake" :
        view === "low" ? " state-low" : "");
     const [btext, bkind] = BADGES[view];
-    els.verdictBadge.textContent = d && d.verdict_basis === "no-face" ? "No face detected" : btext;
+    els.verdictBadge.textContent = d && d.message ? d.message : btext;
     els.verdictBadge.className = "verdict-badge " + bkind;
 
     // kicker (inserted before title if missing)
@@ -94,8 +94,8 @@
     // windows / metrics
     const n = d && typeof d.n_windows === "number" ? d.n_windows : 0;
     if (view === "real" || view === "fake" || view === "low") {
-      els.windowsLabel.textContent = "Windows analyzed";
-      els.windowsValue.textContent = n + " / " + n;
+      els.windowsLabel.textContent = "Face windows";
+      els.windowsValue.textContent = d.attempted_windows ? n + " / " + d.attempted_windows : String(n);
       els.windowsValue.className = "windows-value" + (view === "low" ? " warn" : "");
     } else if (view === "collecting") {
       els.windowsLabel.textContent = "Windows buffered";
@@ -103,11 +103,11 @@
       els.windowsValue.className = "windows-value";
     } else if (view === "analyzing") {
       els.windowsLabel.textContent = "Windows analyzed";
-      els.windowsValue.textContent = (d && d.done ? d.done : 0) + " / " + (d && d.total ? d.total : TOTAL_WINDOWS);
+      els.windowsValue.textContent = "…";
       els.windowsValue.className = "windows-value";
     } else {
       els.windowsLabel.textContent = "Windows analyzed";
-      els.windowsValue.textContent = "0 / " + TOTAL_WINDOWS;
+      els.windowsValue.textContent = "—";
       els.windowsValue.className = "windows-value muted";
     }
 
@@ -122,7 +122,7 @@
     els.fakeBar.className = cls;
     els.fakeMeter.setAttribute("aria-valuenow", has ? Math.round(p * 100) : 0);
 
-    els.cohValue.textContent = coh !== null ? coh.toFixed(2) : "—";
+    els.cohValue.textContent = coh !== null ? coh.toFixed(2) : view === "low" ? "N/A" : "—";
     els.cohValue.className = "metric-value " + cls;
     els.cohBar.style.width = coh !== null ? Math.round(Math.max(0, Math.min(1, coh)) * 100) + "%" : "0%";
     els.cohBar.className = cls;

@@ -10,7 +10,8 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "sandbox"))
-from crops import CACHE, face_crops
+from crops import CACHE
+from backend.windows import sample
 from normalized import normalize
 from rescue_fit import scores
 from transfer import KEYS
@@ -75,18 +76,30 @@ def vectors(clips):
 def analyze(path):
     if not ready():
         raise RuntimeError("Run sandbox/prepare_demo.py before serving uploads")
-    clips = face_crops(path)
-    if not len(clips):
+    windows, attempted = sample(path)
+    if not windows:
         return dict(label="LOW CONFIDENCE", prob_fake=None, verdict_score=None,
-                    verdict_basis="no-face")
+                    verdict_basis="no-face", n_windows=0, attempted_windows=attempted,
+                    message="No usable face. Upload a readable video with a clear, visible face.")
     recipe = json.loads((HEADS / "recipe.json").read_text())
-    parts = {}
-    for name, vector in zip(("xclip", "moon"), vectors(normalize(clips))):
-        with np.load(HEADS / (name+".npz")) as head:
-            parts[name] = float(scores(head, vector[None])[0])
     w, t = recipe["xclip_weight"], recipe["threshold"]
-    p = w * parts["xclip"] + (1-w)*parts["moon"]
+    with np.load(HEADS / "xclip.npz") as hx, np.load(HEADS / "moon.npz") as hm:
+        def predict(clip):
+            x, m = vectors(clip[None])
+            return np.array([scores(hx, x[None])[0], scores(hm, m[None])[0]])
+
+        views = []
+        details = []
+        for center, clip in windows:
+            normal = normalize(clip[None])[0]
+            pair = np.stack([predict(normal), predict(normal[:, :, ::-1].copy())])
+            views.append(pair)
+            raw, flipped = pair @ [w, 1-w]
+            details.append(dict(frame=int(center), original=raw, flipped=flipped, mean=(raw+flipped)/2))
+    parts = np.mean(views, axis=(0, 1))
+    p = float(parts @ [w, 1-w])
     if not np.isfinite(p):
         raise ValueError("Nonfinite appearance score")
     return dict(label=verdict(p, t), prob_fake=p, verdict_score=p, verdict_basis="xclip-moonvit",
-                appearance=parts, threshold=t, abstention=[t-.1, t+.1])
+                n_windows=len(windows), attempted_windows=attempted, windows=details,
+                appearance=dict(xclip=parts[0], moon=parts[1]), threshold=t, abstention=[t-.1, t+.1])
