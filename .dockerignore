@@ -8,6 +8,8 @@ ffdownload
 ffpp
 celeb_df
 venv
+sandbox/cache
+sandbox/screenshots
 **/__pycache__
 *.mp4
 *.jpg

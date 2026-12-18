@@ -7,6 +7,10 @@
   the CAN (raw + difference frames, attention) idea is reimplemented here
   in our own PyTorch code, with citation only. No code or weights copied.
 - **MediaPipe** (Apache 2.0): face landmarker.
+- **X-CLIP** (Microsoft, MIT; Ni et al. 2022) and **MoonViT-SO-400M**
+  (Moonshot AI, MIT; Kimi-VL): frozen appearance encoders used only in the
+  sandbox experiment. Details and licence texts in `sandbox/ATTRIBUTION.md`.
+- **YuNet** face detector from OpenCV Zoo (MIT), used by the sandbox.
 - **RTFS-10k** (kontur-ai, CC BY-SA 4.0): dataset.
 - **FaceForensics++**, **Celeb-DF v2**: research datasets under their own
   terms; never redistributed here.

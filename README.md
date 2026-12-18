@@ -125,6 +125,23 @@ head fine-tune on 3 real + 3 fake clips failed their held-out checks and
 were discarded. The demo therefore abstains with LOW CONFIDENCE rather
 than claiming a verdict.
 
+**Raw amplitude features:** the extraction normalizes away amplitude
+(DC removal at `ppg/extract.py` and a per-ROI z-score), and the original
+cache held none of it. Raw per-ROI std/range/pulse-band power were added to
+the `chrom256-v2` cache and to the feature head: validation AUC 0.508 with
+them vs 0.494 without (same cache). The +0.014 does not clearly beat 0.535,
+so they were not accepted.
+
+**Appearance sandbox** (merged branch `sandbox/frozen-appearance`,
+`sandbox/ATTRIBUTION.md`): frozen X-CLIP + MoonViT embeddings with linear
+heads reached dataset validation AUC **0.9652** (X-CLIP 0.955, MoonViT 0.915,
+55/45 ensemble with the rPPG head). On the 10 camera clips the same X-CLIP
+head scored AUC 0.84 (55/45 ensemble 0.76), labelling 5/5 real correctly but
+only 1/5 fakes. Because the camera results are not sane, the 55/45 ensemble
+was **not** wired as the primary verdict; the demo keeps the rPPG verdict
+with the LOW CONFIDENCE band. The sandbox weights are not shipped in the
+Docker image.
+
 
 Everything is logged in `results/loop_log.json` and `results/runs.md`.
 

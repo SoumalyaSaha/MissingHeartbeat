@@ -368,5 +368,37 @@
     "dataset_val_auc": 0.5281852171412137,
     "dataset_val_auc_baseline": 0.5312769628990509,
     "accepted": false
+  },
+  {
+    "ts": "2026-12-18T15:11:21",
+    "stage": "evaluate",
+    "split": "val",
+    "hypothesis": "frozen val protocol",
+    "change": {
+      "ensemble_weight_cnn": 0.0,
+      "threshold": 0.5
+    },
+    "val_auc_cnn": null,
+    "val_auc_head": 0.5082686223756112,
+    "val_auc_ensemble": null,
+    "split_accuracy_ensemble": 0.0,
+    "split_auc_ensemble": null,
+    "n": 0
+  },
+  {
+    "ts": "2026-12-18T15:11:45",
+    "stage": "evaluate",
+    "split": "val",
+    "hypothesis": "frozen val protocol",
+    "change": {
+      "ensemble_weight_cnn": 0.0,
+      "threshold": 0.5
+    },
+    "val_auc_cnn": null,
+    "val_auc_head": 0.4942479148691401,
+    "val_auc_ensemble": null,
+    "split_accuracy_ensemble": 0.0,
+    "split_auc_ensemble": null,
+    "n": 0
   }
 ]
