@@ -1,5 +1,6 @@
 """Frozen X-CLIP descriptors, one file per video. Can run alongside crops.py."""
 import time
+from functools import lru_cache
 import json
 import numpy as np
 import torch
@@ -7,10 +8,16 @@ from transformers import XCLIPModel
 from crops import CACHE, rows
 
 
-@torch.inference_mode()
-def main(data=None, output=None, transform=None):
+@lru_cache(maxsize=1)
+def load_encoder():
     model = XCLIPModel.from_pretrained(CACHE, local_files_only=True).eval()
     model.requires_grad_(False).half().cuda()
+    return model
+
+
+@torch.inference_mode()
+def main(data=None, output=None, transform=None):
+    model = load_encoder()
     config = json.loads((CACHE / "preprocessor_config.json").read_text())
     mean, sd = [torch.tensor(config[k], device="cuda") for k in ("image_mean", "image_std")]
     for i, r in enumerate(rows() if data is None else data, 1):
@@ -18,14 +25,17 @@ def main(data=None, output=None, transform=None):
         out = (output or CACHE) / (r["video_id"] + ".npz")
         if out.exists():
             continue
-        for _ in range(300):
-            try:
-                clips = np.load(src)
-                break
-            except (OSError, ValueError, EOFError):
-                time.sleep(1)
+        if "crops" in r:
+            clips = r["crops"]
         else:
-            raise RuntimeError(src)
+            for _ in range(300):
+                try:
+                    clips = np.load(src)
+                    break
+                except (OSError, ValueError, EOFError):
+                    time.sleep(1)
+            else:
+                raise RuntimeError(src)
         if transform is not None:
             clips = transform(clips)
         if len(clips) == 0:

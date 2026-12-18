@@ -124,13 +124,44 @@ selection result. The 89-90% accuracy target remains unverified.
 difference: the classes share the same 1/f-shaped spectrum with no cardiac
 ridge separating them - the root cause of the rPPG results.*
 
-### DFDC evaluation status
+### DFDC transfer and adaptation
 
-**0 of 5 training chunks processed.** The Kaggle competition CLI listed
-the sample and returned HTTP 404 for each requested training archive
-(01, 13, 25, 37 and 49). No mirror or substitute sample was used. There
-is no DFDC test AUC or DFDC-trained model to report. The upload demo
-retains the validated 50/50 heads above.
+**The deployed 50/50 upload model stays in place.** Its ROC AUC on
+the separate [official Kaggle sample results](sandbox/dfdc_interim.json)
+was **0.7198** (77 real, 323 fake). The sample was used only to measure
+transfer. The full training archive came from a manual download of
+chunk 01 after the competition CLI returned 404 for the chunk ZIPs.
+
+| Evaluation | Deployed heads | DFDC candidate |
+|---|---:|---:|
+| Chunk 01 held-out AUC, 22 original groups | 0.7314 | **0.9814** |
+| Celeb-DF validation AUC | 0.9419 | 0.9316 |
+| FF++ and RTFS validation AUC | 0.9079 | 0.8950 |
+| Combined validation AUC, 422 videos | 0.9060 | 0.8948 |
+| Ten clips, binary decisions (fakes / reals correct) | 4/5 and 4/5 | **3/5 and 4/5** |
+| Ten clips, with abstention (fakes / reals correct) | 3/5 and 3/5 | 3/5 and 3/5 |
+
+Chunk 01 contained only 108 real originals and 1,591 fakes. We paired
+each original with one randomly selected fake (seed 42). The split kept
+both members of each pair together. Of 86 training pairs, one fake lacked
+usable face crops. The new heads used 171 additional videos and 1,578
+from the prior training set. All 22 held-out pairs had usable crops.
+The sample and chunk had no shared filenames, original groups, exact
+video hashes or normalized crop stacks.
+
+We scored the deployed heads first, then refit the same logistic and MLP
+heads on frozen embeddings. The original 422 validation videos selected
+equal weights and a Youden threshold of 0.499635. We reused the same
+held-out vectors for one before/after comparison. This small, single-chunk
+holdout informed the deployment decision. It cannot establish performance
+on the full DFDC benchmark.
+
+The candidate passed the DFDC improvement and Celeb-DF 0.90 requirements.
+It failed the four-per-class demo requirement even before abstention.
+Its one offline check used saved normalized embeddings for the ten files.
+With the 0.20-wide uncertainty band, three clips received LOW CONFIDENCE
+and real 1 remained a false positive. No model was retuned on these files.
+See [candidate scores and validation grid](sandbox/dfdc_results.json).
 
 ## Limitations
 

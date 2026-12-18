@@ -1,6 +1,7 @@
 """Mean-pool MoonViT over patches, then over all the same cropped frames."""
 import hashlib
 import time
+from functools import lru_cache
 import numpy as np
 import torch
 from torch.nn.functional import scaled_dot_product_attention
@@ -24,8 +25,8 @@ def per_frame(q, k, v, **kwargs):
     return out.transpose(1, 2).reshape(len(q), -1)
 
 
-@torch.inference_mode()
-def main(data=None, output=None, transform=None):
+@lru_cache(maxsize=1)
+def load_encoder():
     with open(MOON / "model.safetensors", "rb") as f:
         assert hashlib.file_digest(f, "sha256").hexdigest() == (
             "a375216ea19430d70c8f68d4d205fae011f1b2ad9a124238bcd7006324e1fdde")
@@ -33,12 +34,18 @@ def main(data=None, output=None, transform=None):
         MOON, local_files_only=True, dtype=torch.bfloat16, attn_implementation="sdpa")
     model.requires_grad_(False).eval().cuda()
     VL_VISION_ATTENTION_FUNCTIONS["sdpa"] = per_frame
+    return model
+
+
+@torch.inference_mode()
+def main(data=None, output=None, transform=None):
+    model = load_encoder()
     start = time.monotonic()
     for i, r in enumerate(rows() if data is None else data, 1):
         out = (output or MOON) / (r["video_id"] + ".npz")
         if out.exists():
             continue
-        clips = np.load(CACHE / (r["video_id"] + ".npy"))
+        clips = r["crops"] if "crops" in r else np.load(CACHE / (r["video_id"] + ".npy"))
         if transform is not None:
             clips = transform(clips)
         if not len(clips):
