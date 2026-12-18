@@ -8,6 +8,16 @@ face, but it cannot fake a consistent heartbeat. We track the face, extract
 remote photoplethysmography (rPPG) from subtle skin-colour changes and
 classify the resulting spectral PPG maps as REAL or FAKE.
 
+![MissingHeartbeat UI served by the Docker demo](frontend/screenshots/docker_ui.png)
+
+*The demo UI as served by the Docker container (idle state, no mock badge).*
+
+![LOW CONFIDENCE state](frontend/screenshots/desktop_low.png)
+
+*The LOW CONFIDENCE state, rendered in mock mode with the documented
+`?mock=low` response - it shows the UI behaviour, not a measured
+classification.*
+
 ## Architecture
 
 ```
@@ -102,6 +112,20 @@ motion/illumination, not cardiac pulsation, and waveform coherence does not
 separate the classes (real 0.19 vs fake 0.21 on the cached subset).
 Coherence baseline AUC was 0.566 in Gate 1.
 
+![Mean spectral PPG maps, REAL vs FAKE](results/gate_mean_maps.png)
+
+*Averaged spectral PPG maps over the cached dataset (787 real / 788 fake
+videos) and their difference: the two classes share the same 1/f-shaped
+spectrum, with no cardiac ridge separating them.*
+
+**Camera check:** 5 real + 5 fake clips (friends' WhatsApp-compressed clips
+included), coherence real mean 0.318 vs fake 0.357 - no separation - and
+CNN `p_fake` ~0.54 for every clip. Both the coherence calibration and the
+head fine-tune on 3 real + 3 fake clips failed their held-out checks and
+were discarded. The demo therefore abstains with LOW CONFIDENCE rather
+than claiming a verdict.
+
+
 Everything is logged in `results/loop_log.json` and `results/runs.md`.
 
 ### Camera check (10 clips: 5 real, 5 screen-replay fake)
@@ -154,7 +178,11 @@ failed, so the fine-tuned head was discarded and the baseline model kept.
 
 ## Team
 
-- MissingHeartbeat team (contacts to be added) · PS-12.
+- Soumalya Saha - GitHub [@SoumalyaSaha](https://github.com/SoumalyaSaha)
+- Teammate 2 - contact to be confirmed
+- Teammate 3 - contact to be confirmed
+
+· PS-12, DOOMSNIGHT (GDG on Campus NSEC).
 
 ## Licence
 
