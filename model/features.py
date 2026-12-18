@@ -87,7 +87,7 @@ def map_features(maps):
             peak_ratio, centroid, top5, ridge_std, flux]
 
 
-def video_features(cache, fps=None):
+def video_features(cache, fps=None, use_raw=True):
     """Feature vector for one loaded cache dict."""
     wf = np.asarray(cache["waveforms"], dtype=np.float64)
     fps = float(fps or cache.get("fps", 30.0) or 30.0)
@@ -122,6 +122,15 @@ def video_features(cache, fps=None):
     hrv = _hrv(wf[0], fps) if wf.shape[0] else [0.0, 0.0]
     feats.extend(hrv)
     feats.extend(map_features(cache["maps"]))
+    # raw amplitude features (present with cache version chrom256-v2+)
+    for key in ("raw_std", "raw_range", "raw_pulse_power"):
+        v = cache.get(key) if use_raw else None
+        if v is None:
+            feats.extend([0.0, 0.0, 0.0])
+        else:
+            v = np.ravel(v)[:3]
+            v = np.pad(v, (0, 3 - len(v)))
+            feats.extend([float(x) for x in v])
     vf = float(cache.get("valid_frames", 0) or 0)
     feats.append(vf / max(1.0, fps * 10.0))
     return np.asarray(feats, dtype=np.float64)
@@ -138,6 +147,9 @@ def feature_names():
     names += ["hrv_std", "hrv_mean"]
     names += ["map_mean", "map_std", "map_max", "map_ent", "map_peak_ratio",
               "map_centroid", "map_top5", "map_ridge_std", "map_flux"]
+    names += ["raw_std_fh", "raw_std_lc", "raw_std_rc",
+              "raw_range_fh", "raw_range_lc", "raw_range_rc",
+              "raw_power_fh", "raw_power_lc", "raw_power_rc"]
     names += ["valid_ratio"]
     return names
 

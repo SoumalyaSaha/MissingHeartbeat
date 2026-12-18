@@ -1,0 +1,50 @@
+"""Frozen X-CLIP descriptors, one file per video. Can run alongside crops.py."""
+import time
+import json
+import numpy as np
+import torch
+from transformers import XCLIPModel
+from crops import CACHE, rows
+
+
+@torch.inference_mode()
+def main():
+    model = XCLIPModel.from_pretrained(CACHE, local_files_only=True).eval()
+    model.requires_grad_(False).half().cuda()
+    config = json.loads((CACHE / "preprocessor_config.json").read_text())
+    mean, sd = [torch.tensor(config[k], device="cuda") for k in ("image_mean", "image_std")]
+    for i, r in enumerate(rows(), 1):
+        src = CACHE / (r["video_id"] + ".npy")
+        out = src.with_suffix(".npz")
+        if out.exists():
+            continue
+        for _ in range(300):
+            try:
+                clips = np.load(src)
+                break
+            except (OSError, ValueError, EOFError):
+                time.sleep(1)
+        else:
+            raise RuntimeError(src)
+        if len(clips) == 0:
+            np.savez(out, count=0)
+            continue
+        x = ((torch.from_numpy(clips).cuda()/255 - mean)/sd).half()
+        v = model.vision_model(x.flatten(0, 1).permute(0, 3, 1, 2), output_hidden_states=True)
+        projected = model.visual_projection(v.pooler_output).reshape(len(x), 8, -1)
+        video = model.mit(projected, return_dict=True).pooler_output.float()
+        features = {"video": torch.nn.functional.normalize(video).mean(0),
+                    "motion": projected.float().std(1).mean(0)}
+        for layer in (3, 6, 9):
+            patches = v.hidden_states[layer][:, 1:].float()
+            features[f"mean{layer}"] = patches.mean((0, 1))
+            features[f"std{layer}"] = patches.std(1).mean(0)
+        assert all(torch.isfinite(z).all() for z in features.values())
+        np.savez(out, count=len(x), **{k: z.cpu().numpy() for k, z in features.items()})
+        if i == 1 or i % 100 == 0:
+            print(i, {k: len(z) for k, z in features.items()})
+    print("complete")
+
+
+if __name__ == "__main__":
+    main()

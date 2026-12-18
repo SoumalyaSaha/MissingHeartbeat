@@ -66,13 +66,19 @@ class PPGCNN(nn.Module):
 
 
 def load_cache(path):
-    """Load a ppg cache npz -> dict with maps, waveforms, coherence."""
+    """Load a ppg cache npz -> dict with maps, waveforms, coherence (+ extras)."""
     d = np.load(path, allow_pickle=True)
-    return {
+    out = {
         "maps": d["maps"],
         "waveforms": d["waveforms"],
         "coherence": float(d["coherence"]),
     }
+    for k in ("raw_std", "raw_range", "raw_pulse_power", "roi_coherence",
+              "right_cheek_coherence", "valid_frames", "fps", "method"):
+        if k in d.files:
+            v = d[k]
+            out[k] = v.item() if v.ndim == 0 else v
+    return out
 
 
 def normalize_map(x):

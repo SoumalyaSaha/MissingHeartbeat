@@ -51,14 +51,14 @@ def cnn_scores(rows, cache_dir, model):
     return np.asarray(out, dtype=np.float64)
 
 
-def feature_matrix(rows, cache_dir):
+def feature_matrix(rows, cache_dir, use_raw=True):
     X = []
     for r in rows:
         cf = os.path.join(cache_dir, r["video_id"] + ".npz")
         if not os.path.exists(cf):
             X.append(None)
             continue
-        X.append(video_features(load_cache(cf)))
+        X.append(video_features(load_cache(cf), use_raw=use_raw))
     return X
 
 
@@ -99,6 +99,8 @@ def main():
     ap.add_argument("--split", default="val")
     ap.add_argument("--out", default="D:\\heartbeat\\results\\metrics_val.json")
     ap.add_argument("--no-cnn", action="store_true")
+    ap.add_argument("--no-raw", action="store_true",
+                    help="ablation: drop raw amplitude features")
     args = ap.parse_args()
 
     rows = [r for r in load_manifest(args.manifest)
@@ -120,7 +122,7 @@ def main():
         model.load_state_dict(ckpt["model_state"])
         cnn = cnn_scores(rows, args.cache, model)
 
-    feats = feature_matrix(rows, args.cache)
+    feats = feature_matrix(rows, args.cache, use_raw=not args.no_raw)
     have = np.asarray([f is not None for f in feats])
     X = np.stack([f for f in feats if f is not None])
 

@@ -15,7 +15,7 @@ METHODS = ("GREEN", "CHROM", "POS")
 
 
 DEFAULT = "CHROM"
-CACHE_VERSION = "chrom256-v1"
+CACHE_VERSION = "chrom256-v2"
 
 
 def collect(path, first=False, adaptive=False):
@@ -91,6 +91,13 @@ def signals(rgb, fps):
         for channel in roi.T:
             channel[:] = np.interp(t, good, channel[good])
     data = np.pad(data, ((0, 0), (0, SEG - n), (0, 0)), mode="reflect")
+    # raw amplitude statistics of the un-normalized masked-mean RGB traces
+    raw = signal.detrend(data, axis=1)
+    raw_power = np.zeros(data.shape[0], dtype=np.float64)
+    for k in range(data.shape[0]):
+        raw_power[k] = float(np.mean(np.abs(raw[k]) ** 2))
+    raw_std = data.std(axis=1).mean(axis=1)
+    raw_range = (data.max(axis=1) - data.min(axis=1)).mean(axis=1)
     normalized = data / data.mean(axis=1, keepdims=True) - 1
     sos = signal.butter(3, BAND, btype="bandpass", fs=fps, output="sos")
     r, g, b = signal.sosfiltfilt(
@@ -113,7 +120,11 @@ def signals(rgb, fps):
         if np.any(sd < 1e-9):
             raise ValueError("Constant projection")
         result[name] = ((x - x.mean(1, keepdims=True)) / sd).astype(np.float32)
-    return result
+    return result, {
+        "raw_std": raw_std.astype(np.float32),
+        "raw_range": raw_range.astype(np.float32),
+        "raw_pulse_power": raw_power.astype(np.float32),
+    }
 
 
 def coherence(waves):
@@ -142,13 +153,13 @@ def analyze(path):
     for first, adaptive in [(False, False), (False, True), (True, True)]:
         try:
             rgb, fps, stats = collect(path, first=first, adaptive=adaptive)
-            waves = signals(rgb, fps)
+            waves, raw = signals(rgb, fps)
         except ValueError:
             if first:
                 raise
             continue
         stats["first_window"] = int(first)
-        return waves, fps, rgb.shape[1], stats
+        return waves, fps, rgb.shape[1], stats, raw
 
 
 def extract_ppg(path, video_id=None, cache_dir=None, force=False):
@@ -163,7 +174,7 @@ def extract_ppg(path, video_id=None, cache_dir=None, force=False):
                     for k in saved.files
                     if k != "version"
                 }
-    waves, fps, n, stats = analyze(path)
+    waves, fps, n, stats, raw = analyze(path)
     w = waves[DEFAULT]
     c = coherence(w[:, :n])
     result = dict(
@@ -176,7 +187,8 @@ def extract_ppg(path, video_id=None, cache_dir=None, force=False):
         valid_frames=n,
         fps=fps,
         method=DEFAULT,
-        **stats
+        **stats,
+        **raw,
     )
     if cache:
         cache.parent.mkdir(parents=True, exist_ok=True)

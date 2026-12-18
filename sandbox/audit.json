@@ -1,0 +1,14 @@
+{
+  "shared_crop_stacks": 0,
+  "shared_ffpp_ids": 0,
+  "groups": 107,
+  "mixed_groups": 17,
+  "mixed_videos": 154,
+  "mixed_real": 26,
+  "xclip": {
+    "val": 0.9547413793103448,
+    "mixed": 0.9314903846153847,
+    "ffpp_mixed": 0.8494897959183673,
+    "rtfs_mixed": 0.9895833333333334
+  }
+}
