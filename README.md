@@ -9,8 +9,7 @@ DOOMSNIGHT, GDG on Campus NSEC.
 
 Uploaded videos are classified by two frozen appearance encoders with
 locally trained heads. The app also estimates pulse through remote
-photoplethysmography (rPPG). Webcam mode shows supporting pulse evidence
-when available and always reports **LOW CONFIDENCE**.
+photoplethysmography (rPPG). The demo accepts uploaded files only.
 
 ---
 
@@ -19,7 +18,7 @@ when available and always reports **LOW CONFIDENCE**.
 ![MissingHeartbeat system architecture showing rPPG, X-CLIP and MoonViT](docs/MissingHeartbeat%20architecture%20final.jpg)
 
 *The diagram shows the original 55/45 validation experiment. The upload
-demo uses the retrained 50/50 appearance model.
+demo uses the DFDC-adapted 50/50 appearance model.
 MediaPipe tracks pulse regions and YuNet supplies the appearance crops.
 Source groups were separate, but the audit below found reused donor photos.*
 
@@ -36,26 +35,26 @@ train.py    Adam + weight decay, BCEWithLogits, early stop on val AUC,
 evaluate.py video-level acc/AUC/F1/confusion, threshold + ensemble weight
             from validation only
 backend/    FastAPI: POST /analyze, GET /live, GET /health; serves frontend
-frontend/   plain HTML/JS, no build step: upload + webcam, all states
+frontend/   plain HTML/JS, no build step: upload-only interface
 sandbox/    frozen encoders, preprocessing, experiments and deployment setup
 Dockerfile  python:3.11-slim, CPU-only inference
 ```
 
 Uploads use the mean of the X-CLIP logistic and MoonViT MLP scores.
 The API returns this raw score in `verdict_score` and `prob_fake`.
-The validation Youden cutoff is 0.420839. Centering the original
-0.20-wide uncertainty band on that cutoff gives **REAL below 0.320839**,
-**FAKE above 0.520839** and **LOW CONFIDENCE** in between or without
+The validation Youden cutoff is 0.499635. Centering the original
+0.20-wide uncertainty band on that cutoff gives **REAL below 0.399635**,
+**FAKE above 0.599635** and **LOW CONFIDENCE** in between or without
 a usable face. Scores are model outputs, not calibrated probabilities.
 The rPPG CNN score, coherence, pulse traces and maps are supporting
-evidence only. Webcam requests use `source=webcam` and skip both encoders.
+evidence only.
 
 ## Results (all measured)
 
-**Demo scope.** The upload model was approved for demonstration despite
-one confident false positive in an earlier ten-file check. The same
-validation cutoff was independently reproduced on 422 videos. No
-threshold or weights were fitted to the ten demonstration files.
+**Current deployment.** The DFDC-adapted model is enabled for uploads
+by explicit demo override. Its results fell short of the earlier release
+criteria. See [DFDC transfer and adaptation](#dfdc-transfer-and-adaptation)
+for the current results. The following table covers the earlier models.
 
 | Experiment | Result |
 |---|---|
@@ -88,7 +87,7 @@ Format metadata alone scored 1.0000 on RTFS and 0.9253 on pooled validation.
 The encoders only receive pixels, so these probes show a confound without
 proving how much the models used it. Cross-source transfer was asymmetric.
 
-### Retrained appearance model
+### Earlier appearance model before DFDC
 
 We excluded the official Celeb-DF test list and all nine identities in
 the five reserved fakes from adaptation. We matched each synthetic video
@@ -126,14 +125,14 @@ ridge separating them - the root cause of the rPPG results.*
 
 ### DFDC transfer and adaptation
 
-**The deployed 50/50 upload model stays in place.** Its ROC AUC on
-the separate [official Kaggle sample results](sandbox/dfdc_interim.json)
-was **0.7198** (77 real, 323 fake). The sample was used only to measure
-transfer. The full training archive came from a manual download of
-chunk 01 after the competition CLI returned 404 for the chunk ZIPs.
+**The DFDC heads are live.** The separate official Kaggle training sample
+has 77 real and 323 fake videos. Neither model trained on those files.
+The new model improved sample AUC by 0.0511 but missed the earlier 0.80
+target. Its combined validation AUC dropped by 0.0113.
 
-| Evaluation | Deployed heads | DFDC candidate |
+| Evaluation | Earlier heads | Deployed DFDC heads |
 |---|---:|---:|
+| Kaggle sample AUC, 400 videos | 0.7198 | **0.7709** |
 | Chunk 01 held-out AUC, 22 original groups | 0.7314 | **0.9814** |
 | Celeb-DF validation AUC | 0.9419 | 0.9316 |
 | FF++ and RTFS validation AUC | 0.9079 | 0.8950 |
@@ -149,19 +148,37 @@ from the prior training set. All 22 held-out pairs had usable crops.
 The sample and chunk had no shared filenames, original groups, exact
 video hashes or normalized crop stacks.
 
-We scored the deployed heads first, then refit the same logistic and MLP
+We scored the earlier heads first, then refit the same logistic and MLP
 heads on frozen embeddings. The original 422 validation videos selected
 equal weights and a Youden threshold of 0.499635. We reused the same
 held-out vectors for one before/after comparison. This small, single-chunk
 holdout informed the deployment decision. It cannot establish performance
 on the full DFDC benchmark.
 
-The candidate passed the DFDC improvement and Celeb-DF 0.90 requirements.
+The DFDC model passed the DFDC improvement and Celeb-DF 0.90 requirements.
 It failed the four-per-class demo requirement even before abstention.
 Its one offline check used saved normalized embeddings for the ten files.
 With the 0.20-wide uncertainty band, three clips received LOW CONFIDENCE
 and real 1 remained a false positive. No model was retuned on these files.
-See [candidate scores and validation grid](sandbox/dfdc_results.json).
+See [offline scores and validation grid](sandbox/dfdc_results.json).
+
+### Live Docker upload check
+
+Chrome submitted only five original synthetic files and five real phone
+files through the upload form. No screen recordings were used. The
+strongest correct examples were **source_fake_5** (0.9933 fake score)
+and **real_2** (0.0018 fake score). These examples were selected after
+scoring. They illustrate the UI and do not estimate general accuracy.
+
+| File number | Original fake score | Verdict | Real phone score | Verdict |
+|---|---:|---|---:|---|
+| 1 | 0.8902 | FAKE | 0.8863 | FAKE (incorrect) |
+| 2 | 0.4367 | LOW CONFIDENCE | 0.0018 | REAL |
+| 3 | 0.6182 | FAKE | 0.0156 | REAL |
+| 4 | 0.4044 | LOW CONFIDENCE | 0.0305 | REAL |
+| 5 | 0.9933 | FAKE | 0.4312 | LOW CONFIDENCE |
+
+[Docker measurements](sandbox/dfdc_uploads.json) include supporting pulse scores.
 
 ## Limitations
 
@@ -171,8 +188,7 @@ See [candidate scores and validation grid](sandbox/dfdc_results.json).
 - rPPG is fragile under video-call compression and motion.
 - Only 12 identities contribute to Celeb-DF validation. The retrained
   model can misclassify genuine files. No replay accuracy is claimed.
-- Webcam verdicts stay LOW CONFIDENCE; live screen-replay accuracy is not
-  claimed.
+- The upload demo has no live capture mode or screen-replay accuracy claim.
 
 ## Setup
 
@@ -189,15 +205,14 @@ upload. A cold upload can take tens of seconds.
    cards and downloads X-CLIP, MoonViT and YuNet into `sandbox/cache`
    (about 1.62 GB). It verifies pinned weight and code hashes and reuses
    existing files. The Docker build downloads the MediaPipe landmarker.
-2. Supply the two private fitted heads `xclip_lr1.npz` and `moon_mlp.npz`
-   in `sandbox/cache/rescue/`. They are not included in Git or downloaded
-   by fetch.py. To regenerate them, follow the [training and audit
-   protocol](sandbox/TRANSFER.md) with authorized local data and CUDA.
-3. Run `python sandbox/prepare_demo.py` to assemble the isolated runtime
-   files in `models/appearance`. Add `--check-validation` when the local
-   validation embeddings are present. The script hard-links encoder
-   weights where possible, otherwise copies them. Compose mounts this
-   directory read-only. Crops and training data are excluded from the image.
+2. Obtain the private DFDC bundle containing `xclip.npz`, `moon.npz` and
+   `recipe.json`. Git excludes these assets. The original experiment used
+   `D:/dfdc_subset/candidate`. The head fitting procedure is in
+   [dfdc_compare.py](sandbox/dfdc_compare.py).
+3. Run `python sandbox/prepare_demo.py --dfdc D:/dfdc_subset/candidate`
+   with your bundle path. The script assembles `models/appearance` and
+   hard-links encoder weights where possible. Compose mounts it read-only.
+   Omitting the DFDC option installs the older heads.
 4. Run `docker compose up -d --build`. Runtime uses local assets only.
    If the heads are absent, uploads report HTTP 503. The existing rPPG
    checkpoint is used for supporting evidence.

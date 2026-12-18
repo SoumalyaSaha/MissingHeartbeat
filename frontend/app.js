@@ -1,4 +1,4 @@
-/* MissingHeartbeat frontend logic: state machine, API wiring, webcam capture,
+/* MissingHeartbeat frontend logic: state machine, API wiring, upload,
    waveform/heatmap rendering, mock mode. Plain vanilla JS. */
 
 (function () {
@@ -17,13 +17,7 @@
 
   const els = {
     mockBadge: $("mockBadge"),
-    tabUpload: $("tab-upload"), tabWebcam: $("tab-webcam"),
-    panelUpload: $("panel-upload"), panelWebcam: $("panel-webcam"),
     file: $("file"), fileName: $("fileName"), btnAnalyze: $("btnAnalyze"),
-    camFrame: $("camFrame"), cam: $("cam"), camStatus: $("camStatus"),
-    collectRing: $("collectRing"), ringProgress: $("ringProgress"),
-    collectCount: $("collectCount"), collectHint: $("collectHint"),
-    btnCam: $("btnCam"), btnCamLabel: $("btnCamLabel"),
     verdictCard: $("verdictCard"), verdictBadge: $("verdictBadge"),
     verdictTitle: $("verdictTitle"), windowsLabel: $("windowsLabel"),
     windowsValue: $("windowsValue"), fakeValue: $("fakeValue"),
@@ -36,22 +30,7 @@
 
   const state = {
     view: "idle",            // idle | collecting | analyzing | real | fake | low | error
-    data: null,
-    stream: null,
-    recorder: null,
-    chunks: [],
     collecting: false,
-  };
-
-  /* ---------------- tabs ---------------- */
-  window.switchTab = function (mode) {
-    const isUpload = mode === "upload";
-    els.tabUpload.setAttribute("aria-selected", String(isUpload));
-    els.tabWebcam.setAttribute("aria-selected", String(!isUpload));
-    els.tabUpload.tabIndex = isUpload ? 0 : -1;
-    els.tabWebcam.tabIndex = isUpload ? -1 : 0;
-    els.panelUpload.hidden = !isUpload;
-    els.panelWebcam.hidden = isUpload;
   };
 
   /* ---------------- verdict rendering ---------------- */
@@ -98,8 +77,7 @@
       (view === "real" ? " state-real" : view === "fake" ? " state-fake" :
        view === "low" ? " state-low" : "");
     const [btext, bkind] = BADGES[view];
-    els.verdictBadge.textContent = d && d.verdict_basis === "webcam-abstain"
-      ? "Webcam · pulse only" : d && d.verdict_basis === "no-face" ? "No face detected" : btext;
+    els.verdictBadge.textContent = d && d.verdict_basis === "no-face" ? "No face detected" : btext;
     els.verdictBadge.className = "verdict-badge " + bkind;
 
     // kicker (inserted before title if missing)
@@ -247,151 +225,20 @@
     }
   };
 
-  /* ---------------- webcam ---------------- */
-  window.startScan = async function () {
-    if (state.collecting) { stopScan(); return; }
-    if (MOCK) {
-      runMockCollect();
-      return;
-    }
-    try {
-      state.stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: 640, height: 480, facingMode: "user" },
-        audio: false,
-      });
-    } catch (e) {
-      showError("cam");
-      return;
-    }
-    els.cam.srcObject = state.stream;
-    els.camFrame.classList.add("on", "active");
-    els.camStatus.textContent = "Camera live";
-    els.btnCamLabel.textContent = "Stop scan";
-    collectWindow();
-  };
-
-  function stopScan() {
-    state.collecting = false;
-    if (state.recorder && state.recorder.state !== "inactive") state.recorder.stop();
-    if (state.stream) state.stream.getTracks().forEach((t) => t.stop());
-    state.stream = null;
-    els.camFrame.classList.remove("on", "active");
-    els.camStatus.textContent = "Camera standby";
-    els.collectRing.hidden = true;
-    els.btnCamLabel.textContent = "Start scan";
-  }
-
-  async function collectWindow() {
-    state.collecting = true;
-    setVerdict("collecting", { buffered: 0 });
-    els.collectRing.hidden = false;
-    els.collectHint.textContent = "Hold still · bright front light";
-
-    state.chunks = [];
-    const mime = ["video/webm;codecs=vp8", "video/webm", "video/mp4"]
-      .find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
-    try {
-      state.recorder = new MediaRecorder(state.stream,
-        mime ? { mimeType: mime } : undefined);
-      state.recorder.ondataavailable = (e) => { if (e.data.size) state.chunks.push(e.data); };
-      state.recorder.start();
-    } catch (e) {
-      state.recorder = null;
-    }
-
-    let frames = 0;
-    const tick = () => {
-      if (!state.collecting) return;
-      frames = Math.min(COLLECT_FRAMES, frames + 1);
-      els.collectCount.textContent = frames + " / " + COLLECT_FRAMES + " frames";
-      const frac = frames / COLLECT_FRAMES;
-      els.ringProgress.style.strokeDashoffset = String(113.1 * (1 - frac));
-      if (frames >= COLLECT_FRAMES) {
-        finishWindow();
-      } else {
-        requestAnimationFrame(tick);
-      }
-    };
-    requestAnimationFrame(tick);
-  }
-
-  function finishWindow() {
-    state.collecting = false;
-    els.collectHint.textContent = "Window captured";
-    if (state.recorder && state.recorder.state !== "inactive") state.recorder.stop();
-    const blobPromise = new Promise((resolve) => {
-      if (!state.recorder) { resolve(new Blob(state.chunks, { type: "video/webm" })); return; }
-      state.recorder.onstop = () => resolve(new Blob(state.chunks, { type: state.recorder.mimeType || "video/webm" }));
-    });
-    blobPromise.then(async (blob) => {
-      setVerdict("analyzing", { done: 0, total: 1 });
-      try {
-        const fd = new FormData();
-        fd.append("file", blob, "webcam.webm");
-        fd.append("source", "webcam");
-        const r = await fetch("/analyze", { method: "POST", body: fd });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        const j = await r.json();
-        setVerdict(classify(j).view, j);
-      } catch (e) {
-        showError("backend");
-        stopScan();
-      }
-      // continue collecting the next window while the camera is live
-      if (state.stream) setTimeout(collectWindow, 600);
-    });
-  }
-
-  async function runMockCollect() {
-    els.camFrame.classList.add("active");
-    els.camStatus.textContent = "Camera live (mock)";
-    els.collectRing.hidden = false;
-    els.btnCamLabel.textContent = "Stop scan";
-    state.collecting = true;
-    setVerdict("collecting", { buffered: 0 });
-    for (let f = 1; f <= COLLECT_FRAMES; f++) {
-      if (!state.collecting) break;
-      els.collectCount.textContent = f + " / " + COLLECT_FRAMES + " frames";
-      els.ringProgress.style.strokeDashoffset = String(113.1 * (1 - f / COLLECT_FRAMES));
-      await sleep(12);
-    }
-    els.collectHint.textContent = "Window captured";
-    await sleep(250);
-    setVerdict("analyzing", { done: 0, total: 1 });
-    await sleep(600);
-    els.collectRing.hidden = true;
-    state.collecting = false;
-    els.btnCamLabel.textContent = "Start scan";
-    els.camStatus.textContent = "Camera standby (mock)";
-    els.camFrame.classList.remove("active");
-    setVerdict(classify(MOCK).view, MOCK);
-  }
-
   /* ---------------- errors ---------------- */
   function showError(kind) {
     setVerdict("error", {});
-    ["fixNoFace", "fixShort", "fixCam", "fixBackend"].forEach((id) => {
+    ["fixNoFace", "fixShort", "fixBackend"].forEach((id) => {
       $(id).classList.remove("active");
     });
-    if (kind === "cam") $("fixCam").classList.add("active");
-    else if (kind === "backend") $("fixBackend").classList.add("active");
+    if (kind === "backend") $("fixBackend").classList.add("active");
     else if (kind === "face") $("fixNoFace").classList.add("active");
     else if (kind === "short") $("fixShort").classList.add("active");
   }
 
   /* ---------------- footer metrics ---------------- */
-  async function loadMetrics() {
-    try {
-      const r = await fetch("metrics.json", { cache: "no-store" });
-      if (!r.ok) throw new Error("no metrics");
-      const m = await r.json();
-      const parts = [];
-      if (typeof m.accuracy === "number") parts.push("Accuracy: " + (m.accuracy * 100).toFixed(1) + "%");
-      if (typeof m.auc === "number") parts.push("AUC " + m.auc.toFixed(3));
-      els.footerAccuracy.textContent = parts.length ? parts.join(" · ") : "Accuracy: metrics pending";
-    } catch (e) {
-      els.footerAccuracy.textContent = "Accuracy: metrics pending";
-    }
+  function loadMetrics() {
+    els.footerAccuracy.textContent = "DFDC model | Validation AUC 0.895";
   }
 
   /* ---------------- map placeholder tiles ---------------- */
@@ -413,15 +260,7 @@
   loadMetrics();
   setVerdict("idle", null);
 
-  if (FORCED_STATE === "collecting") {
-    switchTab("webcam");
-    els.camFrame.classList.add("active");
-    els.camStatus.textContent = "Camera live (mock)";
-    setVerdict("collecting", { buffered: 9 });
-    els.collectRing.hidden = false;
-    els.collectCount.textContent = "57 / 128 frames";
-    els.ringProgress.style.strokeDashoffset = String(113.1 * (1 - 57 / 128));
-  } else if (FORCED_STATE === "analyzing") {
+  if (FORCED_STATE === "analyzing") {
     setVerdict("analyzing", { done: 12, total: 16 });
   } else if (FORCED_STATE === "error") {
     showError("face");

@@ -14,9 +14,16 @@ def main():
     recipe = json.loads(Path("sandbox/rescue.json").read_text())["recipe"]
     parser = argparse.ArgumentParser()
     parser.add_argument("--check-validation", action="store_true")
-    if parser.parse_args().check_validation:
+    parser.add_argument("--dfdc", type=Path, help="Folder with the two fitted DFDC heads")
+    args = parser.parse_args()
+    if args.dfdc:
+        recipe = json.loads((args.dfdc / "recipe.json").read_text())
+        assert recipe == json.loads(Path("sandbox/dfdc_results.json").read_text())["recipe"]
+        for key in ("xclip", "moon"):
+            assert (args.dfdc / (key+".npz")).is_file()
+    if args.check_validation and not args.dfdc:
         verify_cutoff(recipe)
-    prepare(recipe)
+    prepare(recipe, args.dfdc)
 
 
 def verify_cutoff(recipe):
@@ -34,7 +41,7 @@ def verify_cutoff(recipe):
     print("Validation rows, Youden cutoff and abstention bounds", len(y), cutoff, cutoff-.1, cutoff+.1)
 
 
-def prepare(recipe):
+def prepare(recipe, folder=None):
     dest = Path("models/appearance")
     files = ["model.safetensors", "config.json", "preprocessor_config.json", "face.onnx",
              "moon/model.safetensors", "moon/config.json", "moon/configuration_moonvit.py",
@@ -51,7 +58,7 @@ def prepare(recipe):
             shutil.copyfile(CACHE / name, tmp)
         tmp.replace(target)
     for name in ("xclip", "moon"):
-        shutil.copyfile(WORK / (recipe[name]+".npz"), dest / (name+".npz"))
+        shutil.copyfile(folder / (name+".npz") if folder else WORK / (recipe[name]+".npz"), dest / (name+".npz"))
     (dest / "recipe.json").write_text(json.dumps(recipe))
 
 

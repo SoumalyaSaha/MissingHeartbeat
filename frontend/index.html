@@ -36,28 +36,8 @@
 
     <!-- Left: input & capture -->
     <section class="card col-input" aria-label="Input and capture">
-      <div class="tabs" role="tablist" aria-label="Capture mode">
-        <button class="tab" role="tab" id="tab-upload" aria-selected="true"
-                aria-controls="panel-upload" onclick="switchTab('upload')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-          <span>Upload video</span>
-        </button>
-        <button class="tab" role="tab" id="tab-webcam" aria-selected="false"
-                aria-controls="panel-webcam" tabindex="-1" onclick="switchTab('webcam')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>
-          </svg>
-          <span>Live webcam</span>
-        </button>
-      </div>
-
-      <!-- Upload panel -->
-      <div class="panel" id="panel-upload" role="tabpanel" aria-labelledby="tab-upload">
+      <h2 class="chart-title">Upload video</h2>
+      <div class="panel" id="panel-upload">
         <label class="drop" for="file" id="drop">
           <div class="drop-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -83,49 +63,6 @@
         </button>
       </div>
 
-      <!-- Webcam panel -->
-      <div class="panel" id="panel-webcam" role="tabpanel" aria-labelledby="tab-webcam" hidden>
-        <div class="cam-frame" id="camFrame">
-          <video id="cam" autoplay muted playsinline aria-label="Webcam preview"></video>
-          <canvas id="camCanvas" width="480" height="360" aria-hidden="true"></canvas>
-          <svg class="cam-overlay" viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <!-- face guide oval -->
-            <ellipse id="faceOval" cx="240" cy="175" rx="105" ry="135" fill="none"
-                     stroke="#5b5f64" stroke-width="2" stroke-dasharray="8 6"/>
-            <!-- ROI boxes: forehead, left cheek, right cheek -->
-            <rect id="roiForehead" x="195" y="78" width="90" height="34" rx="4"
-                  fill="none" stroke="#43bea1" stroke-width="2"/>
-            <rect id="roiLeft" x="150" y="178" width="48" height="40" rx="4"
-                  fill="none" stroke="#60a5fa" stroke-width="2"/>
-            <rect id="roiRight" x="282" y="178" width="48" height="40" rx="4"
-                  fill="none" stroke="#ff8889" stroke-width="2"/>
-          </svg>
-          <span class="cam-status" id="camStatus">Camera standby</span>
-        </div>
-
-        <div class="collect-ring" id="collectRing" hidden>
-          <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Frame collection progress">
-            <circle cx="22" cy="22" r="18" fill="none" stroke="#22272d" stroke-width="4"/>
-            <circle id="ringProgress" cx="22" cy="22" r="18" fill="none" stroke="#ff3b4e"
-                    stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1"
-                    stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/>
-          </svg>
-          <div class="collect-label">
-            <b id="collectCount">0 / 128 frames</b><br>
-            <span id="collectHint">Hold still · bright front light</span>
-          </div>
-        </div>
-
-        <p class="cam-guide">Bright front light · Face large in frame · Stay still</p>
-
-        <button class="btn btn-primary" id="btnCam" type="button" onclick="startScan()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-          </svg>
-          <span id="btnCamLabel">Start scan</span>
-        </button>
-      </div>
     </section>
 
     <!-- Right: diagnostic output -->
@@ -196,18 +133,6 @@
                 so multiple cardiac cycles can be measured.</p>
             </div>
           </div>
-          <div class="fix" id="fixCam">
-            <div class="fix-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff3b4e"
-                   stroke-width="2" stroke-linecap="round"><path d="M16 16v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/>
-                <line x1="1" y1="1" x2="23" y2="23"/><polygon points="23 7 16 12 23 17 23 7"/></svg>
-            </div>
-            <div>
-              <div class="fix-title">Webcam access denied</div>
-              <p class="fix-body">Allow camera permission in your browser address bar, or
-                switch to the "Upload video" tab to test a saved file.</p>
-            </div>
-          </div>
           <div class="fix" id="fixBackend">
             <div class="fix-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff5451"
@@ -242,9 +167,9 @@
             </svg>
             <canvas id="waveCanvas" width="720" height="200" role="img"
                     aria-label="rPPG waveform for forehead, left cheek and right cheek"></canvas>
-            <div class="wave-empty" id="waveEmpty">Upload a video or start webcam scan</div>
+            <div class="wave-empty" id="waveEmpty">Upload a video</div>
           </div>
-          <p class="chart-note">Pulse signals are supporting evidence. Webcam scans always abstain.</p>
+          <p class="chart-note">Pulse signals are supporting evidence.</p>
         </article>
 
         <article class="chart-card chart-map">
@@ -256,7 +181,7 @@
             <img id="mapImg" alt="Spectral PPG map heatmap">
             <!-- 8x4 placeholder tiles -->
           </div>
-          <p class="chart-note" id="mapNote">Frequency power across cardiac bands appears after scan.</p>
+          <p class="chart-note" id="mapNote">Frequency power across cardiac bands appears after analysis.</p>
         </article>
       </div>
 

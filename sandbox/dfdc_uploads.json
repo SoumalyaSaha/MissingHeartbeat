@@ -1,0 +1,82 @@
+{
+  "source_fake_5": {
+    "label": "FAKE",
+    "verdict_basis": "xclip-moonvit",
+    "verdict_score": 0.9932653023728037,
+    "rppg_prob_fake": 0.5464787483215332,
+    "n_windows": 1,
+    "coherence": 0.24487519875802932
+  },
+  "source_fake_1": {
+    "label": "FAKE",
+    "verdict_basis": "xclip-moonvit",
+    "verdict_score": 0.8902046242677601,
+    "rppg_prob_fake": 0.5402597784996033,
+    "n_windows": 1,
+    "coherence": 0.24625396897951926
+  },
+  "source_fake_2": {
+    "label": "LOW CONFIDENCE",
+    "verdict_basis": "xclip-moonvit",
+    "verdict_score": 0.43668902683119193,
+    "rppg_prob_fake": 0.5436171889305115,
+    "n_windows": 1,
+    "coherence": -0.17635813911243506
+  },
+  "source_fake_3": {
+    "label": "FAKE",
+    "verdict_basis": "xclip-moonvit",
+    "verdict_score": 0.6182011159651488,
+    "rppg_prob_fake": 0.5433112978935242,
+    "n_windows": 1,
+    "coherence": 0.16904607159223586
+  },
+  "source_fake_4": {
+    "label": "LOW CONFIDENCE",
+    "verdict_basis": "xclip-moonvit",
+    "verdict_score": 0.40439805771299914,
+    "rppg_prob_fake": 0.543138325214386,
+    "n_windows": 1,
+    "coherence": 0.050623538266233226
+  },
+  "real_2": {
+    "label": "REAL",
+    "verdict_basis": "xclip-moonvit",
+    "verdict_score": 0.0018139556627636156,
+    "rppg_prob_fake": 0.5483626127243042,
+    "n_windows": 1,
+    "coherence": 0.08799283672974693
+  },
+  "real_1": {
+    "label": "FAKE",
+    "verdict_basis": "xclip-moonvit",
+    "verdict_score": 0.8862584407101163,
+    "rppg_prob_fake": 0.5458378791809082,
+    "n_windows": 1,
+    "coherence": 0.22829587660484094
+  },
+  "real_3": {
+    "label": "REAL",
+    "verdict_basis": "xclip-moonvit",
+    "verdict_score": 0.015585716256816214,
+    "rppg_prob_fake": 0.544336199760437,
+    "n_windows": 1,
+    "coherence": 0.3739646902740568
+  },
+  "real_4": {
+    "label": "REAL",
+    "verdict_basis": "xclip-moonvit",
+    "verdict_score": 0.030527593389381564,
+    "rppg_prob_fake": 0.5460160970687866,
+    "n_windows": 1,
+    "coherence": 0.6587193495298563
+  },
+  "real_5": {
+    "label": "LOW CONFIDENCE",
+    "verdict_basis": "xclip-moonvit",
+    "verdict_score": 0.43117980118205407,
+    "rppg_prob_fake": 0.5419983863830566,
+    "n_windows": 1,
+    "coherence": 0.2430178472845491
+  }
+}
