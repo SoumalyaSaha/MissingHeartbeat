@@ -7,10 +7,10 @@ DOOMSNIGHT, GDG on Campus NSEC.
 
 ![MissingHeartbeat UI](frontend/screenshots/docker_ui.png)
 
-rPPG (remote photoplethysmography) deepfake detection: track the face,
-measure the subtle colour changes caused by blood flow, and classify the
-resulting spectral PPG maps as REAL or FAKE. An appearance branch
-(frozen X-CLIP + MoonViT) is evaluated alongside it.
+Uploaded videos are classified by two frozen appearance encoders with
+locally trained heads. The app also estimates pulse through remote
+photoplethysmography (rPPG). Webcam mode shows supporting pulse evidence
+when available and always reports **LOW CONFIDENCE**.
 
 ---
 
@@ -18,8 +18,8 @@ resulting spectral PPG maps as REAL or FAKE. An appearance branch
 
 ![MissingHeartbeat system architecture showing rPPG, X-CLIP and MoonViT](docs/MissingHeartbeat%20architecture%20final.jpg)
 
-*The diagram shows the original 55/45 validation experiment. The demo
-uses the rPPG CNN. The later 50/50 appearance model remains offline.
+*The diagram shows the original 55/45 validation experiment. The upload
+demo uses the retrained 50/50 appearance model.
 MediaPipe tracks pulse regions and YuNet supplies the appearance crops.
 Source groups were separate, but the audit below found reused donor photos.*
 
@@ -37,20 +37,25 @@ evaluate.py video-level acc/AUC/F1/confusion, threshold + ensemble weight
             from validation only
 backend/    FastAPI: POST /analyze, GET /live, GET /health; serves frontend
 frontend/   plain HTML/JS, no build step: upload + webcam, all states
-sandbox/    appearance experiment (frozen X-CLIP / MoonViT), not shipped
+sandbox/    frozen encoders, preprocessing, experiments and deployment setup
 Dockerfile  python:3.11-slim, CPU-only inference
 ```
 
-The demo estimates pulse from facial colour changes, filters the signal
-to 0.7-3 Hz and scores spectral maps with a CNN. It reports LOW CONFIDENCE
-for probabilities from 0.4 through 0.6 or coherence below 0.08.
+Uploads use the mean of the X-CLIP logistic and MoonViT MLP scores.
+The API returns this raw score in `verdict_score` and `prob_fake`.
+The validation Youden cutoff is 0.420839. Centering the original
+0.20-wide uncertainty band on that cutoff gives **REAL below 0.320839**,
+**FAKE above 0.520839** and **LOW CONFIDENCE** in between or without
+a usable face. Scores are model outputs, not calibrated probabilities.
+The rPPG CNN score, coherence, pulse traces and maps are supporting
+evidence only. Webcam requests use `source=webcam` and skip both encoders.
 
 ## Results (all measured)
 
-**Deployment decision: keep the current demo.** The retrained appearance
-model cleared the Celeb-DF validation requirement and flagged four of five
-original fakes. It falsely flagged one of five real videos. Deployment
-required all five reals to stay REAL.
+**Demo scope.** The upload model was approved for demonstration despite
+one confident false positive in an earlier ten-file check. The same
+validation cutoff was independently reproduced on 422 videos. No
+threshold or weights were fitted to the ten demonstration files.
 
 | Experiment | Result |
 |---|---|
@@ -62,7 +67,17 @@ required all five reals to stay REAL.
 | Original blend on Celeb-DF v2 before adaptation | 0.7553 AUC |
 | Earlier X-CLIP + rPPG CNN, screen replay | 1/5 fakes flagged, 5/5 reals correct |
 | Earlier X-CLIP + rPPG CNN, original files | 0/5 fakes flagged, 5/5 reals correct |
-| Retrained X-CLIP + MoonViT, original files | **4/5 fakes flagged, 4/5 reals correct** |
+| Retrained appearance model, binary rule before abstention | **4/5 fakes flagged, 4/5 reals correct** |
+| Docker with abstention, same ten uploads | **3/5 fakes flagged, 3/5 reals correct**, 3 abstentions, 1 false positive |
+
+The CPU Docker check used the Chrome upload form once per file. Fake
+files 1, 3 and 5 were flagged. Files 2 and 4 received LOW CONFIDENCE.
+Real files 2, 3 and 4 were classified REAL. Real 5 received LOW CONFIDENCE.
+Real 1 remained a confident false positive (0.8905). A simulated Chrome
+webcam returned LOW CONFIDENCE with no appearance score. The health check
+reported both status OK and appearance assets ready. These are small
+demonstration checks. CPU scores can vary slightly from the earlier GPU
+run. See [Docker scores](sandbox/demo_check.json).
 
 **Audit verdict.** The 0.9652 AUC reflects in-distribution discrimination
 with a substantial risk of dataset shortcuts. We found no shared source
@@ -115,37 +130,37 @@ ridge separating them - the root cause of the rPPG results.*
 - First verdict after ~243 frames; short clips are resampled to 30 fps.
 - rPPG is fragile under video-call compression and motion.
 - Only 12 identities contribute to Celeb-DF validation. The retrained
-  appearance model failed the real-file gate and has no replay claim.
+  model can misclassify genuine files. No replay accuracy is claimed.
 - Webcam verdicts stay LOW CONFIDENCE; live screen-replay accuracy is not
   claimed.
 
 ## Setup
 
-Docker (one command):
+Use Python 3.11 at the repository root. The prepared submission machine
+already has the local assets. Start it with `docker compose up -d --build`
+and open http://localhost:8000. Check that `/health` reports
+`appearance_ready: true`. CPU inference loads both encoders on first
+upload. A cold upload can take tens of seconds.
 
-```bash
-docker compose up
-# or
-docker build -t missingheartbeat . && docker run -p 8000:8000 missingheartbeat
-```
+### First run on a new machine
 
-Open http://localhost:8000.
-
-Local:
-
-```bash
-pip install -r requirements.txt
-# after obtaining dataset access:
-python data/build_ffpp_manifest.py
-python data/build_manifest.py --dataset-dir dataset
-python data/combine_manifest.py
-python tools/extract_all.py --workers 6
-python train.py --augment
-python evaluate.py --split val
-```
-
-The face-landmarker model is downloaded into `models/` automatically by the
-Dockerfile.
+1. Follow the Python environment in [sandbox/RESULTS.md](sandbox/RESULTS.md).
+   Run `python sandbox/fetch.py` with network access. It checks MIT model
+   cards and downloads X-CLIP, MoonViT and YuNet into `sandbox/cache`
+   (about 1.62 GB). It verifies pinned weight and code hashes and reuses
+   existing files. The Docker build downloads the MediaPipe landmarker.
+2. Supply the two private fitted heads `xclip_lr1.npz` and `moon_mlp.npz`
+   in `sandbox/cache/rescue/`. They are not included in Git or downloaded
+   by fetch.py. To regenerate them, follow the [training and audit
+   protocol](sandbox/TRANSFER.md) with authorized local data and CUDA.
+3. Run `python sandbox/prepare_demo.py` to assemble the isolated runtime
+   files in `models/appearance`. Add `--check-validation` when the local
+   validation embeddings are present. The script hard-links encoder
+   weights where possible, otherwise copies them. Compose mounts this
+   directory read-only. Crops and training data are excluded from the image.
+4. Run `docker compose up -d --build`. Runtime uses local assets only.
+   If the heads are absent, uploads report HTTP 503. The existing rPPG
+   checkpoint is used for supporting evidence.
 
 ## Data contract
 

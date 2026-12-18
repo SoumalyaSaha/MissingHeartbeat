@@ -25,8 +25,12 @@ def extract(r):
     dest = CACHE / (r["video_id"] + ".npy")
     if dest.exists():
         return
+    np.save(dest, face_crops(ROOT / r["path"]))
+
+
+def face_crops(path):
     net = cv2.FaceDetectorYN.create(str(CACHE / "face.onnx"), "", (320, 320), 0.65)
-    cap = cv2.VideoCapture(str(ROOT / r["path"]), cv2.CAP_FFMPEG,
+    cap = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG,
                            [cv2.CAP_PROP_N_THREADS, 2])
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     clips = []
@@ -56,7 +60,7 @@ def extract(r):
         if len(crops) >= 4:
             clips.append(np.stack(crops)[np.linspace(0, len(crops)-1, 8).round().astype(int)])
     cap.release()
-    np.save(dest, np.asarray(clips))
+    return np.asarray(clips)
 
 
 if __name__ == "__main__":

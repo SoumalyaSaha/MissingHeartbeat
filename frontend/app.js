@@ -77,9 +77,9 @@
     idle: ["Standby", "neutral"],
     collecting: ["Buffering frames", "neutral"],
     analyzing: ["Computing", "neutral"],
-    real: ["Verified pulse", "real"],
-    fake: ["Synthetic video", "fake"],
-    low: ["Inconclusive blood-flow signal", "warn"],
+    real: ["Likely real", "real"],
+    fake: ["Likely synthetic", "fake"],
+    low: ["Inconclusive", "warn"],
     error: ["Signal acquisition error", "fake"],
   };
 
@@ -98,7 +98,8 @@
       (view === "real" ? " state-real" : view === "fake" ? " state-fake" :
        view === "low" ? " state-low" : "");
     const [btext, bkind] = BADGES[view];
-    els.verdictBadge.textContent = btext;
+    els.verdictBadge.textContent = d && d.verdict_basis === "webcam-abstain"
+      ? "Webcam · pulse only" : d && d.verdict_basis === "no-face" ? "No face detected" : btext;
     els.verdictBadge.className = "verdict-badge " + bkind;
 
     // kicker (inserted before title if missing)
@@ -108,7 +109,7 @@
       kicker.className = "verdict-kicker";
       els.verdictTitle.parentElement.insertBefore(kicker, els.verdictTitle);
     }
-    kicker.textContent = KICKERS[view];
+    kicker.textContent = d && d.verdict_basis === "xclip-moonvit" ? "X-CLIP + MoonViT" : KICKERS[view];
     kicker.className = "verdict-kicker" +
       (view === "collecting" || view === "analyzing" ? " live" : "");
 
@@ -327,6 +328,7 @@
       try {
         const fd = new FormData();
         fd.append("file", blob, "webcam.webm");
+        fd.append("source", "webcam");
         const r = await fetch("/analyze", { method: "POST", body: fd });
         if (!r.ok) throw new Error("HTTP " + r.status);
         const j = await r.json();

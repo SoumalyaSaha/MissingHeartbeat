@@ -1,6 +1,10 @@
 """FastAPI backend: POST /analyze (upload), GET /live (live-window),
 GET /health; serves the frontend."""
 
+import logging
+import threading
+from starlette.concurrency import run_in_threadpool
+from backend import appearance
 import base64
 import io
 import os
@@ -138,7 +142,7 @@ def frame_png_base64(path):
         return ""
 
 
-def analyze_video_file(path, vid=None):
+def supporting_pulse(path, vid=None):
     """Extract PPG from a video file and return the analysis dict."""
     if vid is None:
         import hashlib
@@ -161,17 +165,9 @@ def analyze_video_file(path, vid=None):
             probs.append(float(model(x)[0].item()))
     prob_fake = float(np.mean(probs)) if probs else 0.5
     coherence = float(res["coherence"])
-    # primary verdict: model probability + LOW CONFIDENCE band
-    if 0.4 <= prob_fake <= 0.6 or coherence < 0.08:
-        label = "LOW CONFIDENCE"
-    else:
-        label = "FAKE" if prob_fake >= 0.5 else "REAL"
     cal = calibrated_verdict(prob_fake, coherence)
     return {
-        "label": label,
-        "prob_fake": prob_fake,
-        "verdict_score": prob_fake,
-        "verdict_basis": "cnn-probability",
+        "rppg_prob_fake": prob_fake,
         "camera_calibration_score": cal["score"] if cal else None,
         "coherence": coherence,
         "n_windows": int(res["n_segments"]),
@@ -185,9 +181,28 @@ def analyze_video_file(path, vid=None):
     }
 
 
+_inference_lock = threading.Lock()
+
+
+def analyze_video_file(path, webcam=False):
+    with _inference_lock:
+        result = dict(label="LOW CONFIDENCE", verdict_basis="webcam-abstain",
+                      prob_fake=None, verdict_score=None)
+        if not webcam:
+            if not appearance.ready():
+                raise HTTPException(status_code=503, detail="Appearance assets missing")
+            result = appearance.analyze(path)
+        try:
+            result.update(supporting_pulse(path))
+        except Exception:
+            logging.exception("Pulse evidence unavailable")
+            result.update(rppg_prob_fake=None, coherence=None, n_windows=0)
+        return result
+
+
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "appearance_ready": appearance.ready()}
 
 
 @app.post("/analyze")
@@ -204,7 +219,8 @@ async def analyze(request: Request):
         f.write(content)
         path = f.name
     try:
-        return JSONResponse(content=analyze_video_file(path))
+        webcam = form.get("source", "upload") != "upload" or file.filename == "webcam.webm"
+        return JSONResponse(content=await run_in_threadpool(analyze_video_file, path, webcam))
     finally:
         os.unlink(path)
 
@@ -215,7 +231,7 @@ def live(window: int = 0, video: str = ""):
         raise HTTPException(status_code=400, detail="video required")
     if not os.path.exists(video):
         raise HTTPException(status_code=404, detail="video not found")
-    return JSONResponse(content=analyze_video_file(video))
+    return JSONResponse(content=analyze_video_file(video, webcam=True))
 
 
 frontend_dir = os.path.join(ROOT, "frontend")

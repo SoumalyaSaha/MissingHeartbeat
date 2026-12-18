@@ -15,6 +15,8 @@ RUN sed -i '/^torch==/d' requirements.txt && pip install --no-cache-dir -r requi
 # FaceLandmarker model asset (not committed: models/ is gitignored)
 RUN mkdir -p models && python -c "import urllib.request; urllib.request.urlretrieve('https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', 'models/face_landmarker.task')"
 
+RUN pip install --no-cache-dir transformers==4.57.6 huggingface-hub==0.36.0 opencv-python-headless==4.13.0.92
+ENV HF_HUB_OFFLINE=1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
 COPY . .
 
 EXPOSE 8000
