@@ -1,0 +1,162 @@
+[
+  {
+    "clip": "fake_1.mp4",
+    "label": 1,
+    "source": "direct",
+    "duration_s": 14.99,
+    "analyzed_fps": 30.02,
+    "analyzed_frames": 450,
+    "prob_fake": 0.5472292900085449,
+    "coherence": 0.542223579628809,
+    "roi_coherence": [
+      0.474062105096714,
+      0.52680123467098,
+      0.6258073991187332
+    ],
+    "valid_frames": 256
+  },
+  {
+    "clip": "fake_2.mp4",
+    "label": 1,
+    "source": "direct",
+    "duration_s": 14.29,
+    "analyzed_fps": 30.02,
+    "analyzed_frames": 429,
+    "prob_fake": 0.542549729347229,
+    "coherence": 0.2520638393348095,
+    "roi_coherence": [
+      0.3247231642767033,
+      0.17503286202312887,
+      0.25643549170459645
+    ],
+    "valid_frames": 256
+  },
+  {
+    "clip": "fake_3.mp4",
+    "label": 1,
+    "source": "direct",
+    "duration_s": 16.86,
+    "analyzed_fps": 30.02,
+    "analyzed_frames": 506,
+    "prob_fake": 0.5388798713684082,
+    "coherence": 0.15767030091430204,
+    "roi_coherence": [
+      0.1510757680550976,
+      0.09409395159391798,
+      0.22784118309389056
+    ],
+    "valid_frames": 256
+  },
+  {
+    "clip": "fake_4.mp4",
+    "label": 1,
+    "source": "direct",
+    "duration_s": 14.93,
+    "analyzed_fps": 30.0,
+    "analyzed_frames": 448,
+    "prob_fake": 0.5454668998718262,
+    "coherence": 0.4921842532902369,
+    "roi_coherence": [
+      0.4868418844405672,
+      0.4579464462518391,
+      0.5317644291783042
+    ],
+    "valid_frames": 256
+  },
+  {
+    "clip": "fake_5.mp4",
+    "label": 1,
+    "source": "direct",
+    "duration_s": 15.03,
+    "analyzed_fps": 30.0,
+    "analyzed_frames": 451,
+    "prob_fake": 0.5449464321136475,
+    "coherence": 0.3390629281033346,
+    "roi_coherence": [
+      0.17443516874325796,
+      0.36585331221470335,
+      0.4769003033520426
+    ],
+    "valid_frames": 256
+  },
+  {
+    "clip": "real_1.mp4",
+    "label": 0,
+    "source": "direct",
+    "duration_s": 10.43,
+    "analyzed_fps": 30.0,
+    "analyzed_frames": 313,
+    "prob_fake": 0.545837938785553,
+    "coherence": 0.22829587660484094,
+    "roi_coherence": [
+      0.13996582826374265,
+      0.3038797173264966,
+      0.24104208422428353
+    ],
+    "valid_frames": 256
+  },
+  {
+    "clip": "real_2.mp4",
+    "label": 0,
+    "source": "direct",
+    "duration_s": 16.63,
+    "analyzed_fps": 15.04,
+    "analyzed_frames": 250,
+    "prob_fake": 0.5483626127243042,
+    "coherence": 0.08799283672974705,
+    "roi_coherence": [
+      0.093154175189487,
+      0.0898632561897798,
+      0.08096107880997427
+    ],
+    "valid_frames": 250
+  },
+  {
+    "clip": "real_3.mp4",
+    "label": 0,
+    "source": "whatsapp",
+    "duration_s": 17.23,
+    "analyzed_fps": 24.91,
+    "analyzed_frames": 429,
+    "prob_fake": 0.544336199760437,
+    "coherence": 0.37396469027405677,
+    "roi_coherence": [
+      0.40844135655860625,
+      0.3952611531369918,
+      0.3181915611265723
+    ],
+    "valid_frames": 256
+  },
+  {
+    "clip": "real_4.mp4",
+    "label": 0,
+    "source": "whatsapp",
+    "duration_s": 16.83,
+    "analyzed_fps": 30.0,
+    "analyzed_frames": 505,
+    "prob_fake": 0.5460160970687866,
+    "coherence": 0.6587193495298566,
+    "roi_coherence": [
+      0.6766454841645551,
+      0.6119292148486761,
+      0.6875833495763384
+    ],
+    "valid_frames": 256
+  },
+  {
+    "clip": "real_5.mp4",
+    "label": 0,
+    "source": "direct",
+    "duration_s": 16.45,
+    "analyzed_fps": 29.91,
+    "analyzed_frames": 492,
+    "prob_fake": 0.5419983863830566,
+    "coherence": 0.24301784728454898,
+    "roi_coherence": [
+      0.06944062622609769,
+      0.40785604481820786,
+      0.25175687080934134
+    ],
+    "valid_frames": 256
+  }
+]

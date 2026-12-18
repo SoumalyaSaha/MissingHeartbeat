@@ -9,7 +9,7 @@ import tempfile
 
 import numpy as np
 import torch
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
@@ -23,6 +23,49 @@ from ppg.extract import extract_ppg  # noqa: E402
 app = FastAPI(title="MissingHeartbeat")
 
 _model = None
+_calibration = None
+
+
+def get_calibration():
+    """Camera calibration blob (results/camera_calibration.json) or None."""
+    global _calibration
+    if _calibration is None:
+        path = os.path.join(ROOT, "results", "camera_calibration.json")
+        if os.path.exists(path):
+            import json
+            try:
+                _calibration = json.load(open(path, encoding="utf-8"))
+            except Exception:
+                _calibration = {}
+        else:
+            _calibration = {}
+    return _calibration or None
+
+
+def calibrated_verdict(prob_fake, coherence):
+    """Primary verdict from the camera calibration.
+
+    Returns dict(label, score) or None when no calibration is available.
+    """
+    cal = get_calibration()
+    if not cal:
+        return None
+    mu = np.asarray(cal["scaler"]["mu"], dtype=np.float64)
+    sd = np.asarray(cal["scaler"]["sd"], dtype=np.float64)
+    coef = np.asarray(cal["coef"], dtype=np.float64)
+    b = float(cal["intercept"])
+    z = (np.asarray([prob_fake, coherence], dtype=np.float64) - mu) / sd
+    score = float(1.0 / (1.0 + np.exp(-(z @ coef + b))))
+    lo, hi = cal.get("low_band", [0.4, 0.6])
+    min_coh = float(cal.get("min_coherence", 0.08))
+    thr = float(cal.get("threshold", 0.5))
+    if lo <= score <= hi or coherence < min_coh:
+        label = "LOW CONFIDENCE"
+    elif score >= thr:
+        label = "FAKE"
+    else:
+        label = "REAL"
+    return {"label": label, "score": score}
 
 
 def get_model():
@@ -105,7 +148,10 @@ def analyze_video_file(path, vid=None):
             for chunk in iter(lambda: f.read(1 << 20), b""):
                 h.update(chunk)
         vid = "api_" + h.hexdigest()[:12]
-    res = extract_ppg(path, video_id=vid, cache_dir=cache_dir())
+    # short/slow clips (e.g. 5 s webcam) are resampled to 30 fps
+    from tools.camera_common import ensure_analyzable
+    work_path = ensure_analyzable(path, os.path.join(ROOT, "cache", "resampled"))
+    res = extract_ppg(work_path, video_id=vid, cache_dir=cache_dir())
     model = get_model()
     probs = []
     maps = res["maps"]
@@ -115,10 +161,23 @@ def analyze_video_file(path, vid=None):
                              dtype=torch.float32)
             probs.append(float(model(x)[0].item()))
     prob_fake = float(np.mean(probs)) if probs else 0.5
+    coherence = float(res["coherence"])
+    cal = calibrated_verdict(prob_fake, coherence)
+    if cal is not None:
+        label = cal["label"]
+        verdict_score = cal["score"]
+        basis = "camera-calibration"
+    else:
+        label = "LOW CONFIDENCE" if 0.4 <= prob_fake <= 0.6 or coherence < 0.08 \
+            else ("FAKE" if prob_fake >= 0.5 else "REAL")
+        verdict_score = prob_fake
+        basis = "cnn-probability"
     return {
-        "label": "FAKE" if prob_fake >= 0.5 else "REAL",
+        "label": label,
         "prob_fake": prob_fake,
-        "coherence": float(res["coherence"]),
+        "verdict_score": verdict_score,
+        "verdict_basis": basis,
+        "coherence": coherence,
         "n_windows": int(res["n_segments"]),
         "waveforms": {
             "forehead": res["waveforms"][0].tolist(),
@@ -126,7 +185,7 @@ def analyze_video_file(path, vid=None):
             "right_cheek": res["waveforms"][2].tolist(),
         },
         "ppg_map_png_base64": png_base64(maps[0, 0]) if len(maps) else "",
-        "frame_png_base64": frame_png_base64(path),
+        "frame_png_base64": frame_png_base64(work_path),
     }
 
 
@@ -136,7 +195,11 @@ def health():
 
 
 @app.post("/analyze")
-async def analyze(file: UploadFile = File(None)):
+async def analyze(request: Request):
+    # parse the multipart body ourselves: 4K camera clips exceed the
+    # 1 MB default part size of starlette's form parser
+    form = await request.form(max_part_size=2**31)
+    file = form.get("file")
     if file is None:
         raise HTTPException(status_code=400, detail="no file")
     content = await file.read()

@@ -104,6 +104,34 @@ Coherence baseline AUC was 0.566 in Gate 1.
 
 Everything is logged in `results/loop_log.json` and `results/runs.md`.
 
+### Camera check (10 clips: 5 real, 5 screen-replay fake)
+
+Coherence and CNN probability per clip (same extraction as the backend):
+
+| clip | label | p_fake | coherence |
+|---|---|---|---|
+| real_1 / real_2 | REAL | 0.55 / 0.55 | 0.228 / 0.088 |
+| real_3 / real_4 (WhatsApp) | REAL | 0.54 / 0.55 | 0.374 / 0.659 |
+| real_5 (held out) | REAL | 0.54 | 0.243 |
+| fake_1 / fake_2 | FAKE | 0.55 / 0.54 | 0.542 / 0.252 |
+| fake_3 / fake_4 | FAKE | 0.54 / 0.55 | 0.158 / 0.492 |
+| fake_5 (held out) | FAKE | 0.55 | 0.339 |
+
+The CNN probability is ~0.54 for every clip and coherence does not
+separate real from fake (real mean 0.318, fake mean 0.357). A logistic
+blend calibrated on 8 clips (real_1-4, fake_1-4) gives dev AUC 0.75
+in-sample, but leave-one-out accuracy is 37.5% and the held-out pair
+(real_5, fake_5) is classified 0/2 with AUC 0.0 - i.e. the calibration
+does not generalise. WhatsApp clips (real_3/4) are heavily compressed and
+were both left at LOW CONFIDENCE (no false FAKE). Reported as measured;
+the camera path is not reliable yet.
+
+The demo backend uses this calibrated score as its primary verdict
+(`verdict_basis: camera-calibration`), with LOW CONFIDENCE when the score
+is in 0.4-0.6 or coherence is below 0.08, falling back to the raw CNN
+probability if no calibration file is present.
+
+
 ## Limitations
 
 - Video only; the image/text modules of PS-12 are roadmap items.

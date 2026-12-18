@@ -202,6 +202,10 @@
 
   /* ---------------- classification helpers ---------------- */
   function classify(resp) {
+    // the backend's calibrated verdict is primary when provided
+    if (resp.label === "LOW CONFIDENCE") return { view: "low", data: resp };
+    if (resp.label === "FAKE") return { view: "fake", data: resp };
+    if (resp.label === "REAL") return { view: "real", data: resp };
     const p = resp.prob_fake;
     const coh = resp.coherence;
     if ((p >= LOW_CONF_LO && p <= LOW_CONF_HI) || coh < LOW_COHERENCE) {

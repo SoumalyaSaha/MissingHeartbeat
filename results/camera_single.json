@@ -1,0 +1,26 @@
+[
+  {
+    "clip": "D:\\datasets\\camera_test\\unlabeled_01.mp4",
+    "label": "unknown",
+    "prob_fake": 0.5465257167816162,
+    "coherence": 0.2514467478851383,
+    "verdict": "LOW CONFIDENCE",
+    "n_windows": 1
+  },
+  {
+    "clip": "D:\\VID20261218122905.mp4",
+    "label": "unknown",
+    "prob_fake": 0.5489726662635803,
+    "coherence": 0.7381431389668626,
+    "verdict": "LOW CONFIDENCE",
+    "n_windows": 1
+  },
+  {
+    "clip": "D:\\datasets\\camera_test\\unlabeled_02.mp4",
+    "label": "unknown",
+    "prob_fake": 0.5521026849746704,
+    "coherence": 0.3112309682389993,
+    "verdict": "LOW CONFIDENCE",
+    "n_windows": 1
+  }
+]
