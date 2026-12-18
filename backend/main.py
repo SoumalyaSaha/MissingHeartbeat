@@ -17,6 +17,12 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+# keep temp/spool files on the project drive (C: can be full)
+import tempfile  # noqa: E402
+_TMP = os.path.join(ROOT, "cache", "tmp")
+os.makedirs(_TMP, exist_ok=True)
+tempfile.tempdir = _TMP
+
 from model.cnn import PPGCNN, load_cache, normalize_map  # noqa: E402
 from ppg.extract import extract_ppg  # noqa: E402
 
