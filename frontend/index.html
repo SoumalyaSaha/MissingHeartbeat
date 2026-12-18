@@ -260,6 +260,16 @@ footer,.foot{flex-wrap:wrap;gap:8px 24px}
 .stage{height:100%}
 .drop{padding-top:clamp(180px,30vh,340px)}
 @media(max-width:1180px){.stage{height:auto}}
+
+/* v20: sidebar fills viewport, stats + status pinned to bottom */
+aside{position:sticky;top:0;height:100vh;overflow:hidden}
+.side-stats{margin-top:auto;display:grid;gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.side-stats div{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px;border-bottom:1px solid var(--line)}
+.side-stats div:last-child{border-bottom:0}
+.side-stats span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.side-stats b{font-size:17px;font-weight:300;color:#F4F4F6}
+.side-card{margin-top:14px}
+@media(max-width:1180px){.side-stats{display:none}}
 </style>
 </head>
 <body>
@@ -279,6 +289,12 @@ footer,.foot{flex-wrap:wrap;gap:8px 24px}
       <a href="#validation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Validation</span></a>
       <a href="#abstention"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 4 3.4 7.4 8 9 4.6-1.6 8-5 8-9V6l-8-3Z"/></svg><span>Abstention policy</span></a>
     </nav>
+    <div class="side-stats">
+      <div><span>Validation AUC</span><b>0.895</b></div>
+      <div><span>DFDC sample</span><b>0.771</b></div>
+      <div><span>Heartbeat alone</span><b>0.535</b></div>
+      <div><span>Abstains</span><b>40-60</b></div>
+    </div>
     <div class="side-card">
       <div class="live"><i></i>System ready</div>
       <b>Every face has a pulse. Synthetic ones forget.</b>
