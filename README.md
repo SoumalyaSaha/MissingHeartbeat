@@ -233,8 +233,8 @@ caches, encoder weights, fitted heads and gated links out of Git.
 ## Team
 
 - Soumalya Saha - GitHub [@SoumalyaSaha](https://github.com/SoumalyaSaha)
-- Teammate 2 - contact to be confirmed
-- Teammate 3 - contact to be confirmed
+- Syed Wahidhul Haque -GitHub [@Ayandev](https://github.com/ayandevofficial)
+- Aditya Kumar Ghosh -GitHub [@AdityaKumarGhosh](https://github.com/nonchalant-akg)
 
 ## Licence
 
