@@ -124,10 +124,19 @@ selection result. The 89-90% accuracy target remains unverified.
 difference: the classes share the same 1/f-shaped spectrum with no cardiac
 ridge separating them - the root cause of the rPPG results.*
 
+### DFDC evaluation status
+
+**0 of 5 training chunks processed.** The Kaggle competition CLI listed
+the sample and returned HTTP 404 for each requested training archive
+(01, 13, 25, 37 and 49). No mirror or substitute sample was used. There
+is no DFDC test AUC or DFDC-trained model to report. The upload demo
+retains the validated 50/50 heads above.
+
 ## Limitations
 
 - Video only; image/text modules are roadmap items.
-- First verdict after ~243 frames; short clips are resampled to 30 fps.
+- The appearance model samples up to three face windows. Short clips may
+  need resampling for supporting rPPG analysis.
 - rPPG is fragile under video-call compression and motion.
 - Only 12 identities contribute to Celeb-DF validation. The retrained
   model can misclassify genuine files. No replay accuracy is claimed.
