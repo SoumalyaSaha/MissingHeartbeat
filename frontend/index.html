@@ -226,6 +226,22 @@ footer,.foot{flex-wrap:wrap;gap:8px 24px}
 .stage.scanning .stage-top{opacity:0;visibility:hidden}
 @media(max-width:1180px){.roi.l,.roi.r{display:none}}
 @media(max-width:680px){.topbar h1{font-size:26px;white-space:nowrap}.topbar{flex-wrap:wrap;gap:10px}.badge{font-size:10px;padding:7px 10px}}
+
+/* v16: everything inside the oval, cheek tags outside it */
+.face-guide{width:340px;height:400px;top:42%}
+.drop{padding-top:96px}
+.drop h3{max-width:280px}
+.drop p{max-width:252px}
+.roi.l{left:calc(50% - 238px);top:42%}
+.roi.r{right:calc(50% - 238px);top:42%}
+.roi.f{top:9%}
+@media(max-width:680px){
+ .face-guide{width:300px;height:380px}
+ .drop{padding-top:92px}
+ .drop p{max-width:230px}
+}
+
+@media(max-width:680px){.roi.f{top:15%}.drop{padding-top:126px}.face-guide{top:46%}}
 </style>
 </head>
 <body>
