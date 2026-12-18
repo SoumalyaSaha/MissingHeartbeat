@@ -1,0 +1,92 @@
+[
+  {
+    "clip": "source_fake_1",
+    "label": 1,
+    "p_appearance": 0.25019561206677815,
+    "p_rppg": 0.5402597784996033,
+    "coherence": 0.24625396897951932,
+    "p_ensemble": 0.3807244869615495,
+    "verdict": "REAL"
+  },
+  {
+    "clip": "source_fake_2",
+    "label": 1,
+    "p_appearance": 0.029237383332530564,
+    "p_rppg": 0.5436171889305115,
+    "coherence": -0.176358139112435,
+    "p_ensemble": 0.260708295851622,
+    "verdict": "LOW CONFIDENCE"
+  },
+  {
+    "clip": "source_fake_3",
+    "label": 1,
+    "p_appearance": 0.32428536940576796,
+    "p_rppg": 0.5433112978935242,
+    "coherence": 0.16904607159223584,
+    "p_ensemble": 0.4228470372252583,
+    "verdict": "LOW CONFIDENCE"
+  },
+  {
+    "clip": "source_fake_4",
+    "label": 1,
+    "p_appearance": 0.5999051655885757,
+    "p_rppg": 0.543138325214386,
+    "coherence": 0.05062353826623334,
+    "p_ensemble": 0.5743600874201903,
+    "verdict": "LOW CONFIDENCE"
+  },
+  {
+    "clip": "source_fake_5",
+    "label": 1,
+    "p_appearance": 0.48866125503328345,
+    "p_rppg": 0.5464787483215332,
+    "coherence": 0.2448751987580294,
+    "p_ensemble": 0.5146791270129958,
+    "verdict": "LOW CONFIDENCE"
+  },
+  {
+    "clip": "real_1",
+    "label": 0,
+    "p_appearance": 0.022163875732221668,
+    "p_rppg": 0.545837938785553,
+    "coherence": 0.22829587660484094,
+    "p_ensemble": 0.2578172041062207,
+    "verdict": "REAL"
+  },
+  {
+    "clip": "real_2",
+    "label": 0,
+    "p_appearance": 2.3859527657084103e-06,
+    "p_rppg": 0.5483626127243042,
+    "coherence": 0.08799283672974705,
+    "p_ensemble": 0.246764487999958,
+    "verdict": "REAL"
+  },
+  {
+    "clip": "real_3",
+    "label": 0,
+    "p_appearance": 0.0026405279754521515,
+    "p_rppg": 0.544336199760437,
+    "coherence": 0.37396469027405677,
+    "p_ensemble": 0.24640358027869533,
+    "verdict": "REAL"
+  },
+  {
+    "clip": "real_4",
+    "label": 0,
+    "p_appearance": 1.2113150200357832e-05,
+    "p_rppg": 0.5460160970687866,
+    "coherence": 0.6587193495298566,
+    "p_ensemble": 0.24571390591356415,
+    "verdict": "REAL"
+  },
+  {
+    "clip": "real_5",
+    "label": 0,
+    "p_appearance": 0.01463244647751113,
+    "p_rppg": 0.5419983863830566,
+    "coherence": 0.24301784728454898,
+    "p_ensemble": 0.2519471194350066,
+    "verdict": "REAL"
+  }
+]
