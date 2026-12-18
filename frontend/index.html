@@ -184,6 +184,43 @@ html{scroll-behavior:smooth}
 
 .stage.scanning .drop,.stage.scanning .stage-bottom,.stage.scanning .roi,.stage.scanning .scanline{opacity:0!important;visibility:hidden!important;pointer-events:none}
 .stage .drop,.stage .stage-bottom{transition:opacity .7s cubic-bezier(.22,1,.36,1)}
+
+/* v14 layout fixes: no overlap at desktop or mobile */
+.stage{min-height:600px}
+.drop{justify-content:flex-start;padding-top:104px;z-index:4}
+.drop h3,.drop p{text-shadow:0 2px 18px #000}
+.roi{z-index:2}
+.roi.l{left:calc(50% - 168px);top:44%}
+.roi.r{right:calc(50% - 168px);top:44%}
+.stage-bottom{z-index:5;pointer-events:none}
+.verdict{font-size:clamp(56px,7vw,88px);line-height:1.02}
+.verdict.low{font-size:clamp(40px,5vw,60px)}
+.big-num{font-size:clamp(38px,4.5vw,58px);line-height:1.05;overflow-wrap:anywhere}
+.section-head{flex-wrap:wrap;gap:12px 32px}
+.spec-row{flex-wrap:wrap;gap:4px 16px}
+footer,.foot{flex-wrap:wrap;gap:8px 24px}
+@media(max-width:1180px){.stage{min-height:560px}.drop{padding-top:92px}}
+@media(max-width:680px){
+ main{padding:16px}
+ .head{flex-wrap:wrap;gap:12px}
+ .badges{flex-wrap:wrap}
+ .stage{min-height:620px}
+ .drop{padding:84px 18px 0}
+ .drop h3{font-size:21px;line-height:1.25}
+ .roi.l,.roi.r{display:none}
+ .verdict{font-size:54px}
+ .stage-bottom{left:18px;right:18px;bottom:18px}
+ .metrics{grid-template-columns:1fr}
+ .demo-row{flex-wrap:wrap}
+ .score-head{flex-wrap:wrap}
+ .section-head{display:block}
+ .section-head p{margin-top:8px}
+}
+
+.verdict{animation:none;opacity:1;color:#F4F4F6}
+.roi.f{top:12%}
+.drop{padding-top:128px}
+@media(max-width:680px){.drop{padding-top:108px}.roi.f{top:13%}}
 </style>
 </head>
 <body>
