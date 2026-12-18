@@ -254,6 +254,12 @@ footer,.foot{flex-wrap:wrap;gap:8px 24px}
 .file-chip{bottom:196px;left:22px;max-width:calc(100% - 44px);background:rgba(10,10,14,.92)}
 .stage-bottom{background:linear-gradient(180deg,transparent,#060608 38%);padding-top:26px;bottom:0;left:0;right:0;padding-left:22px;padding-right:22px;padding-bottom:20px}
 @media(max-width:680px){.stage video{height:calc(100% - 320px)}.file-chip{bottom:216px}}
+
+/* v19: stage stretches to rail height, no blank gap */
+.workspace{align-items:stretch}
+.stage{height:100%}
+.drop{padding-top:clamp(180px,30vh,340px)}
+@media(max-width:1180px){.stage{height:auto}}
 </style>
 </head>
 <body>
