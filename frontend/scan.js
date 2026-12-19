@@ -5,11 +5,11 @@
 "use strict";
 const stage=document.getElementById("stage"); if(!stage) return;
 const cv=document.createElement("canvas"); cv.id="scanCanvas";
-cv.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:3;opacity:0;transition:opacity .9s cubic-bezier(.22,1,.36,1);pointer-events:none;background:#000";
+cv.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:3;opacity:0;transition:opacity .9s cubic-bezier(.22,1,.36,1);pointer-events:none;background:transparent";
 stage.appendChild(cv);
 const ctx=cv.getContext("2d");
 let W=0,H=0,raf=0,t0=0,running=false;
-const LAV="188,185,208", IND="91,89,166", WHT="244,244,246";
+const LAV="190,214,205", IND="163,201,225", WHT="244,244,246";
 /* deterministic rng so the face/veins look identical every run */
 let seed=1234567; const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
 
@@ -71,7 +71,7 @@ function draw(now){
   if(!running) return;
   const t=(now-t0)/1000;
   ctx.clearRect(0,0,W,H);
-  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+  ctx.clearRect(0,0,W,H);
   const small=W<560, cx=W*(small?0.47:0.44), cy=H*0.47, R=Math.min(W,H)*(small?0.34:0.40), rx=R*0.70, ry=R;
   const beat=pulse(t);
 
