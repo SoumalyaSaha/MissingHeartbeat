@@ -38,7 +38,7 @@ with raw error counts and per-class counts reported alongside it.
 | Owner-recorded clips (§7) | pulse **0/2 measurable** (SNR −4.16 / −4.93 dB); conservative verdict **REAL / REAL** (p 0.021 / 0.002) |
 | Second owner-recorded check, 1080p pair (§8) | pulse **0/2 measurable** (coherence 0.182 / 0.230, SNR −6.58 / −4.42 dB); conservative verdicts **FAKE / LOW CONFIDENCE**; lower pair means than the 4K pair |
 | Live-camera BPM test script (§9) | fixed 20 s raw webcam capture in memory (no recording/encoding); same CHROM gate; live retry tracked 301/301 samples at 100% ROI coverage, coherence 0.247, SNR −6.69 dB → BPM **not measurable** |
-| Disagreement gate on 822 validation videos (§10) | confident errors **164 → 129** (−35, −21.3%), coverage **0.815 → 0.639** (−17.64 pp) vs conservative alone; no owner-clip tuning |
+| Disagreement gate on 822 validation videos (§10) | 0.25 gate: confident errors **164 → 129** (−35, −21.3%), coverage **0.815 → 0.639**; sweep 0.35 / 0.45 / 0.55 all below the 0.75 coverage floor (0.706 / 0.725 / 0.736), lowest FP 19 at 0.35 → no eligible recommendation; no owner-clip tuning |
 
 The deployed heads are good rankers (AUC 0.91 / 0.93 / 0.77) but the shipped
 threshold is badly placed: it calls 52 FF++/RTFS fakes and 131 DFDC fakes
@@ -607,6 +607,27 @@ and 0.25 was not tuned.
 - **Error rate among retained confident clips:** 24.6% vs 24.5% base — essentially unchanged. The drop in absolute confident errors is therefore mostly the coverage cost of abstaining on 145 base-confident clips, with both FN and FP counts lower.
 - **Per dataset:** errors fall from 41 to 27 (FF++/RTFS val), 19 to 8 (Celeb-DF v2 val), and 104 to 94 (DFDC sample-400); all three datasets lose coverage (table above).
 - **Scope:** validation-only check on the fixed 822 cached validation embeddings from `common.datasets()`. The owner clips (§7–§8) were not used to choose or evaluate this gate, and the 0.25 threshold is pre-specified, not tuned.
+
+### Disagreement-threshold sweep (0.35 / 0.45 / 0.55)
+
+Follow-up validation-only sweep on the same pooled **822** validation videos
+with the same deployed heads and conservative point (w = 0.50, t = 0.35,
+band ±0.15), forcing LOW CONFIDENCE when
+`|p_XCLIP − p_MoonViT| > threshold` for threshold 0.35, 0.45 and 0.55. The
+stated selection rule is coverage ≥ 0.75 followed by lowest FP. No owner
+clips were read, scored, or used to choose or evaluate these thresholds.
+
+| Disagreement threshold | Confident | Coverage | Coverage ≥ 0.75 floor | Errors | FN | FP | Δ errors vs base |
+|---|---:|---:|---|---:|---:|---:|---:|
+| Conservative alone (no gate) | 670 | 0.8151 | yes | 164 | 133 | 31 | — |
+| 0.35 | 580 | 0.7056 | no | 150 | 131 | 19 | -14 |
+| 0.45 | 596 | 0.7251 | no | 154 | 133 | 21 | -10 |
+| 0.55 | 605 | 0.7360 | no | 155 | 133 | 22 | -9 |
+
+- **Sweep setup:** same pooled 822 validation videos, deployed heads, conservative point (w = 0.50, t = 0.35, band ±0.15); thresholds 0.35 / 0.45 / 0.55. Selection rule: coverage ≥ 0.75, then lowest FP. Validation-only; no owner clips were read or used.
+- **Sweep result:** t = 0.35: errors 150 (131 FN / 19 FP), coverage 0.7056; t = 0.45: errors 154 (133 FN / 21 FP), coverage 0.7251; t = 0.55: errors 155 (133 FN / 22 FP), coverage 0.7360.
+- **Recommendation: none of 0.35 / 0.45 / 0.55 qualifies.** Every swept point is below coverage 0.75; the highest is 0.55 at 0.7360 (1.40 pp short). The lowest-FP swept point is 0.35 with FP 19 (131 FN, 150 errors), but coverage is only 0.7056 (4.44 pp below the floor). Reaching coverage ≥ 0.75 would require a disagreement threshold above 0.55, which was not in this sweep and is not recommended here.
+- **Versus conservative alone:** all three thresholds reduce FP (31 → 19, 21, 22), FN (133 → 131, 133, 133), errors (164 → 150, 154, 155) and coverage (0.8151 → 0.7056, 0.7251, 0.7360). If the floor were relaxed to 0.70, 0.35 would be the lowest-FP swept choice; under the stated 0.75 floor no swept point is eligible.
 
 ---
 

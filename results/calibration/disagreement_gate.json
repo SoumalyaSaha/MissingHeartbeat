@@ -10,6 +10,15 @@
       "rule": "force LOW CONFIDENCE if |p_xclip - p_moon| > 0.25",
       "max_abs_xclip_minus_moon": 0.25
     },
+    "sweep": {
+      "thresholds": [
+        0.35,
+        0.45,
+        0.55
+      ],
+      "coverage_floor": 0.75,
+      "selection_rule": "coverage >= 0.75, then lowest FP (tie-break: lowest errors, highest coverage, higher threshold)"
+    },
     "validation_videos": 822,
     "datasets": [
       {
@@ -219,5 +228,246 @@
         "errors_pct": -9.62
       }
     }
-  ]
+  ],
+  "sweep": {
+    "thresholds": [
+      0.35,
+      0.45,
+      0.55
+    ],
+    "coverage_floor": 0.75,
+    "selection_rule": "coverage >= 0.75, then lowest FP (tie-break: lowest errors, highest coverage, higher threshold)",
+    "pooled": [
+      {
+        "threshold": 0.35,
+        "confident": 580,
+        "coverage": 0.705596,
+        "coverage_floor_met": false,
+        "errors": 150,
+        "fn": 131,
+        "fp": 19,
+        "balanced_error": 0.154984,
+        "confident_error_rate": 0.258621,
+        "removed_from_confident": 90,
+        "delta": {
+          "errors": -14,
+          "coverage": -0.109489,
+          "coverage_pp": -10.95,
+          "errors_pct": -8.54
+        }
+      },
+      {
+        "threshold": 0.45,
+        "confident": 596,
+        "coverage": 0.725061,
+        "coverage_floor_met": false,
+        "errors": 154,
+        "fn": 133,
+        "fp": 21,
+        "balanced_error": 0.160382,
+        "confident_error_rate": 0.258389,
+        "removed_from_confident": 74,
+        "delta": {
+          "errors": -10,
+          "coverage": -0.090024,
+          "coverage_pp": -9.0,
+          "errors_pct": -6.1
+        }
+      },
+      {
+        "threshold": 0.55,
+        "confident": 605,
+        "coverage": 0.73601,
+        "coverage_floor_met": false,
+        "errors": 155,
+        "fn": 133,
+        "fp": 22,
+        "balanced_error": 0.162155,
+        "confident_error_rate": 0.256198,
+        "removed_from_confident": 65,
+        "delta": {
+          "errors": -9,
+          "coverage": -0.079075,
+          "coverage_pp": -7.91,
+          "errors_pct": -5.49
+        }
+      }
+    ],
+    "by_dataset": [
+      {
+        "name": "FF++/RTFS val",
+        "threshold": 0.35,
+        "confident": 176,
+        "coverage": 0.721311,
+        "coverage_floor_met": false,
+        "errors": 37,
+        "fn": 35,
+        "fp": 2,
+        "balanced_error": 0.145339,
+        "confident_error_rate": 0.210227,
+        "removed_from_confident": 24,
+        "delta": {
+          "errors": -4,
+          "coverage": -0.098361,
+          "coverage_pp": -9.84,
+          "errors_pct": -9.76
+        }
+      },
+      {
+        "name": "FF++/RTFS val",
+        "threshold": 0.45,
+        "confident": 179,
+        "coverage": 0.733607,
+        "coverage_floor_met": false,
+        "errors": 38,
+        "fn": 36,
+        "fp": 2,
+        "balanced_error": 0.149246,
+        "confident_error_rate": 0.212291,
+        "removed_from_confident": 21,
+        "delta": {
+          "errors": -3,
+          "coverage": -0.086065,
+          "coverage_pp": -8.61,
+          "errors_pct": -7.32
+        }
+      },
+      {
+        "name": "FF++/RTFS val",
+        "threshold": 0.55,
+        "confident": 180,
+        "coverage": 0.737705,
+        "coverage_floor_met": false,
+        "errors": 38,
+        "fn": 36,
+        "fp": 2,
+        "balanced_error": 0.149246,
+        "confident_error_rate": 0.211111,
+        "removed_from_confident": 20,
+        "delta": {
+          "errors": -3,
+          "coverage": -0.081967,
+          "coverage_pp": -8.2,
+          "errors_pct": -7.32
+        }
+      },
+      {
+        "name": "Celeb-DF v2 val",
+        "threshold": 0.35,
+        "confident": 125,
+        "coverage": 0.702247,
+        "coverage_floor_met": false,
+        "errors": 13,
+        "fn": 2,
+        "fp": 11,
+        "balanced_error": 0.073034,
+        "confident_error_rate": 0.104,
+        "removed_from_confident": 23,
+        "delta": {
+          "errors": -6,
+          "coverage": -0.129214,
+          "coverage_pp": -12.92,
+          "errors_pct": -31.58
+        }
+      },
+      {
+        "name": "Celeb-DF v2 val",
+        "threshold": 0.45,
+        "confident": 129,
+        "coverage": 0.724719,
+        "coverage_floor_met": false,
+        "errors": 14,
+        "fn": 2,
+        "fp": 12,
+        "balanced_error": 0.078652,
+        "confident_error_rate": 0.108527,
+        "removed_from_confident": 19,
+        "delta": {
+          "errors": -5,
+          "coverage": -0.106742,
+          "coverage_pp": -10.67,
+          "errors_pct": -26.32
+        }
+      },
+      {
+        "name": "Celeb-DF v2 val",
+        "threshold": 0.55,
+        "confident": 132,
+        "coverage": 0.741573,
+        "coverage_floor_met": false,
+        "errors": 14,
+        "fn": 2,
+        "fp": 12,
+        "balanced_error": 0.078652,
+        "confident_error_rate": 0.106061,
+        "removed_from_confident": 16,
+        "delta": {
+          "errors": -5,
+          "coverage": -0.089888,
+          "coverage_pp": -8.99,
+          "errors_pct": -26.32
+        }
+      },
+      {
+        "name": "DFDC sample-400",
+        "threshold": 0.35,
+        "confident": 279,
+        "coverage": 0.6975,
+        "coverage_floor_met": false,
+        "errors": 100,
+        "fn": 94,
+        "fp": 6,
+        "balanced_error": 0.184472,
+        "confident_error_rate": 0.358423,
+        "removed_from_confident": 43,
+        "delta": {
+          "errors": -4,
+          "coverage": -0.1075,
+          "coverage_pp": -10.75,
+          "errors_pct": -3.85
+        }
+      },
+      {
+        "name": "DFDC sample-400",
+        "threshold": 0.45,
+        "confident": 288,
+        "coverage": 0.72,
+        "coverage_floor_met": false,
+        "errors": 102,
+        "fn": 95,
+        "fp": 7,
+        "balanced_error": 0.192513,
+        "confident_error_rate": 0.354167,
+        "removed_from_confident": 34,
+        "delta": {
+          "errors": -2,
+          "coverage": -0.085,
+          "coverage_pp": -8.5,
+          "errors_pct": -1.92
+        }
+      },
+      {
+        "name": "DFDC sample-400",
+        "threshold": 0.55,
+        "confident": 293,
+        "coverage": 0.7325,
+        "coverage_floor_met": false,
+        "errors": 103,
+        "fn": 95,
+        "fp": 8,
+        "balanced_error": 0.199007,
+        "confident_error_rate": 0.351536,
+        "removed_from_confident": 29,
+        "delta": {
+          "errors": -1,
+          "coverage": -0.0725,
+          "coverage_pp": -7.25,
+          "errors_pct": -0.96
+        }
+      }
+    ],
+    "eligible_thresholds": [],
+    "recommended_threshold": null,
+    "recommendation_note": "No swept threshold meets the coverage >= 0.75 floor, so no point is recommended under the stated rule."
+  }
 }

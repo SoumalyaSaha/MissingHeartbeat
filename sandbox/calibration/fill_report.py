@@ -773,6 +773,67 @@ def disagreement_notes(report):
     return "\n".join(lines)
 
 
+def disagreement_sweep_table(report):
+    sw = report["sweep"]
+    b = report["pooled"]["base"]
+    lines = [
+        "| Disagreement threshold | Confident | Coverage | Coverage ≥ 0.75 floor | Errors | FN | FP | Δ errors vs base |",
+        "|---|---:|---:|---|---:|---:|---:|---:|",
+        f"| Conservative alone (no gate) | {b['confident']} | "
+        f"{b['coverage']:.4f} | yes | {b['errors']} | {b['fn']} | "
+        f"{b['fp']} | — |",
+    ]
+    for s in sw["pooled"]:
+        met = "yes" if s["coverage_floor_met"] else "no"
+        lines.append(
+            f"| {s['threshold']:.2f} | {s['confident']} | "
+            f"{s['coverage']:.4f} | {met} | {s['errors']} | {s['fn']} | "
+            f"{s['fp']} | {s['delta']['errors']:+d} |"
+        )
+    return "\n".join(lines)
+
+
+def disagreement_sweep_notes(report):
+    sw = report["sweep"]
+    pts = sw["pooled"]
+    b = report["pooled"]["base"]
+    floor = sw["coverage_floor"]
+    lowest_fp = min(pts, key=lambda s: (s["fp"], s["errors"]))
+    highest_cov = max(pts, key=lambda s: s["coverage"])
+    covs = ", ".join(f"{s['coverage']:.4f}" for s in pts)
+    fps = ", ".join(str(s["fp"]) for s in pts)
+    fns = ", ".join(str(s["fn"]) for s in pts)
+    errs = ", ".join(str(s["errors"]) for s in pts)
+    detail = "; ".join(
+        f"t = {s['threshold']:.2f}: errors {s['errors']} "
+        f"({s['fn']} FN / {s['fp']} FP), coverage {s['coverage']:.4f}"
+        for s in pts
+    )
+    lines = [
+        f"- **Sweep setup:** same pooled 822 validation videos, deployed heads, "
+        f"conservative point (w = 0.50, t = 0.35, band ±0.15); thresholds "
+        f"0.35 / 0.45 / 0.55. Selection rule: coverage ≥ {floor:.2f}, then "
+        "lowest FP. Validation-only; no owner clips were read or used.",
+        f"- **Sweep result:** {detail}.",
+        f"- **Recommendation: none of 0.35 / 0.45 / 0.55 qualifies.** Every "
+        f"swept point is below coverage {floor:.2f}; the highest is "
+        f"{highest_cov['threshold']:.2f} at {highest_cov['coverage']:.4f} "
+        f"({100 * (floor - highest_cov['coverage']):.2f} pp short). The "
+        f"lowest-FP swept point is {lowest_fp['threshold']:.2f} with FP "
+        f"{lowest_fp['fp']} ({lowest_fp['fn']} FN, {lowest_fp['errors']} "
+        f"errors), but coverage is only {lowest_fp['coverage']:.4f} "
+        f"({100 * (floor - lowest_fp['coverage']):.2f} pp below the floor). "
+        "Reaching coverage ≥ 0.75 would require a disagreement threshold "
+        "above 0.55, which was not in this sweep and is not recommended here.",
+        f"- **Versus conservative alone:** all three thresholds reduce FP "
+        f"({b['fp']} → {fps}), FN ({b['fn']} → {fns}), errors ({b['errors']} "
+        f"→ {errs}) and coverage ({b['coverage']:.4f} → {covs}). If the floor "
+        "were relaxed to 0.70, 0.35 would be the lowest-FP swept choice; "
+        f"under the stated {floor:.2f} floor no swept point is eligible.",
+    ]
+    return "\n".join(lines)
+
+
 def main():
     stress = json.loads((RES / "stress.json").read_text())
     text = TEMPLATE.read_text(encoding="utf-8")
@@ -822,7 +883,10 @@ def main():
                             owner_comparison(owner_base, owner_1080))
         text = text.replace("{{OWNER_COMPARISON_NOTES}}",
                             owner_comparison_notes(owner_base, owner_1080))
-    if "{{DISAGREEMENT_TABLE}}" in text or "{{DISAGREEMENT_NOTES}}" in text:
+    need_disagreement = any(tok in text for tok in (
+        "{{DISAGREEMENT_TABLE}}", "{{DISAGREEMENT_NOTES}}",
+        "{{DISAGREEMENT_SWEEP_TABLE}}", "{{DISAGREEMENT_SWEEP_NOTES}}"))
+    if need_disagreement:
         dg_path = RES / "disagreement_gate.json"
         if not dg_path.exists():
             raise SystemExit("REPORT.template.md needs disagreement_gate.json")
@@ -830,6 +894,10 @@ def main():
         text = text.replace("{{DISAGREEMENT_TABLE}}", disagreement_table(dg))
         text = text.replace("{{DISAGREEMENT_NOTES}}",
                             disagreement_notes(dg))
+        text = text.replace("{{DISAGREEMENT_SWEEP_TABLE}}",
+                            disagreement_sweep_table(dg))
+        text = text.replace("{{DISAGREEMENT_SWEEP_NOTES}}",
+                            disagreement_sweep_notes(dg))
     OUT.write_text(text, encoding="utf-8")
     print(f"wrote {OUT} ({len(text)} chars)")
 
