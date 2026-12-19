@@ -1,0 +1,92 @@
+{
+  "real_2": {
+    "windows": 23,
+    "accepted": 0,
+    "coherence": 0.072,
+    "bpm": null,
+    "first": 0.953,
+    "duration": 16.226,
+    "total": 3.315
+  },
+  "real_3": {
+    "windows": 27,
+    "accepted": 0,
+    "coherence": 0.155,
+    "bpm": null,
+    "first": 0.563,
+    "duration": 17.025,
+    "total": 2.522
+  },
+  "real_4": {
+    "windows": 25,
+    "accepted": 0,
+    "coherence": 0.558,
+    "bpm": null,
+    "first": 0.788,
+    "duration": 16.5,
+    "total": 3.353
+  },
+  "real_5": {
+    "windows": 24,
+    "accepted": 0,
+    "coherence": 0.193,
+    "bpm": null,
+    "first": 1.587,
+    "duration": 16.05,
+    "total": 4.805
+  },
+  "source_fake_1": {
+    "windows": 23,
+    "accepted": 0,
+    "coherence": 0.096,
+    "bpm": null,
+    "first": 0.612,
+    "duration": 15.623,
+    "total": 2.123
+  },
+  "source_fake_2": {
+    "windows": 22,
+    "accepted": 0,
+    "coherence": 0.036,
+    "bpm": null,
+    "first": 0.534,
+    "duration": 15.0,
+    "total": 1.784
+  },
+  "source_fake_3": {
+    "windows": 18,
+    "accepted": 0,
+    "coherence": 0.116,
+    "bpm": null,
+    "first": 0.996,
+    "duration": 17.0,
+    "total": 2.149
+  },
+  "source_fake_4": {
+    "windows": 23,
+    "accepted": 0,
+    "coherence": 0.074,
+    "bpm": null,
+    "first": 0.56,
+    "duration": 15.5,
+    "total": 1.945
+  },
+  "source_fake_5": {
+    "windows": 23,
+    "accepted": 0,
+    "coherence": 0.128,
+    "bpm": null,
+    "first": 0.503,
+    "duration": 15.5,
+    "total": 1.722
+  },
+  "generated": {
+    "windows": 8,
+    "accepted": 0,
+    "coherence": -0.086,
+    "bpm": null,
+    "first": 0.907,
+    "duration": 8.0,
+    "total": 1.557
+  }
+}

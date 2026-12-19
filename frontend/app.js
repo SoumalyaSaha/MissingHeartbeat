@@ -1,13 +1,9 @@
 /* MissingHeartbeat frontend logic: state machine, API wiring, upload,
-   waveform/heatmap rendering, mock mode. Plain vanilla JS. */
+   waveform/heatmap rendering. Plain vanilla JS. */
 
 (function () {
   "use strict";
 
-  const params = new URLSearchParams(location.search);
-  const MOCK_KEY = params.get("mock");           // real | fake | low
-  const MOCK = MOCK_KEY && window.MOCK_RESPONSES && window.MOCK_RESPONSES[MOCK_KEY];
-  const FORCED_STATE = params.get("state");      // idle | collecting | analyzing | error
   const LOW_CONF_LO = 0.4, LOW_CONF_HI = 0.6;
   const LOW_COHERENCE = 0.08;
   const TOTAL_WINDOWS = 18;
@@ -16,7 +12,6 @@
   const $ = (id) => document.getElementById(id);
 
   const els = {
-    mockBadge: $("mockBadge"),
     file: $("file"), fileName: $("fileName"), btnAnalyze: $("btnAnalyze"),
     verdictCard: $("verdictCard"), verdictBadge: $("verdictBadge"),
     verdictTitle: $("verdictTitle"), windowsLabel: $("windowsLabel"),
@@ -195,25 +190,67 @@
 
   /* ---------------- upload ---------------- */
   els.file.addEventListener("change", () => {
+    if (current) current.abort();
+    current = null;
+    showPulse({});
     const f = els.file.files[0];
     els.fileName.textContent = f ? f.name : "";
     els.btnAnalyze.disabled = !f;
   });
 
+  let current;
+  function showPulse(row) {
+    const c = $("pulsePlot"), ctx = c.getContext("2d");
+    ctx.clearRect(0,0,c.width,c.height);
+    $("pulseRate").textContent = row.bpm ? row.bpm + " BPM estimate" : "Pulse not measurable";
+    $("pulseQuality").textContent = row.seconds ? row.seconds.toFixed(1)+" s · Coherence "+
+      (row.coherence == null ? "—" : row.coherence.toFixed(2))+
+      (row.snr == null ? "" : " · SNR "+row.snr.toFixed(1)+" dB") : "";
+    (row.waves || []).forEach((line,k) => {
+      ctx.strokeStyle = ["#16b598","#508ff5","#d69326"][k];
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      line.forEach((v,i) => ctx.lineTo(i*c.width/(line.length-1),30+60*k-9*v));
+      ctx.stroke();
+    });
+  }
+
+  async function pulse(fd) {
+    if (current) current.abort();
+    const job = current = new AbortController();
+    showPulse({});
+    $("pulseRate").textContent = "Measuring pulse…";
+    try {
+      const r = await fetch("/pulse",{method:"POST",body:fd,signal:job.signal});
+      if (!r.ok) throw Error();
+      const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+      let rest = "", count = 0;
+      while (true) {
+        const {done,value} = await reader.read();
+        if (job !== current) return;
+        if (done) break;
+        const lines = (rest+value).split("\n");
+        rest = lines.pop();
+        for (const line of lines) {
+          showPulse(JSON.parse(line));
+          count++;
+        }
+      }
+      if (!count) showPulse({});
+    } catch {
+      if (job === current) showPulse({});
+    }
+  }
+
   window.analyzeFile = async function () {
     const f = els.file.files[0];
     if (!f) return;
-    if (MOCK) {
-      setVerdict("analyzing", { done: 4, total: 16 });
-      await sleep(500);
-      setVerdict(classify(MOCK).view, MOCK);
-      return;
-    }
     setVerdict("analyzing", { done: 0, total: TOTAL_WINDOWS });
     els.btnAnalyze.disabled = true;
     try {
       const fd = new FormData();
       fd.append("file", f);
+      pulse(fd);
       const r = await fetch("/analyze", { method: "POST", body: fd });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const j = await r.json();
@@ -250,21 +287,6 @@
     }
   })();
 
-  function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
-
-  /* ---------------- boot ---------------- */
-  if (MOCK) {
-    els.mockBadge.hidden = false;
-    els.mockBadge.textContent = "MOCK · " + MOCK_KEY.toUpperCase();
-  }
   loadMetrics();
   setVerdict("idle", null);
-
-  if (FORCED_STATE === "analyzing") {
-    setVerdict("analyzing", { done: 12, total: 16 });
-  } else if (FORCED_STATE === "error") {
-    showError("face");
-  } else if (MOCK && FORCED_STATE !== "idle") {
-    setVerdict(classify(MOCK).view, MOCK);
-  }
 })();

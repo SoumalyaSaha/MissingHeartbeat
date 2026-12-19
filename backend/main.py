@@ -234,6 +234,45 @@ def live(window: int = 0, video: str = ""):
     return JSONResponse(content=analyze_video_file(video, webcam=True))
 
 
+from fastapi.responses import StreamingResponse
+from backend.pulse import stream
+import json
+
+
+@app.post("/pulse")
+async def pulse(request: Request):
+    form = await request.form(max_part_size=2**31)
+    file = form.get("file")
+    if not hasattr(file, "file"):
+        raise HTTPException(status_code=400, detail="video required")
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".video",delete=False) as f:
+            path = f.name
+            while chunk := await file.read(1024*1024):
+                f.write(chunk)
+    except Exception:
+        if "path" in locals():
+            os.unlink(path)
+        raise
+    finally:
+        await file.close()
+
+    async def events():
+        rows = stream(path)
+        try:
+            while True:
+                row = await run_in_threadpool(next, rows, None)
+                if row is None:
+                    break
+                yield json.dumps(row,allow_nan=False)+"\n"
+        finally:
+            rows.close()
+            os.unlink(path)
+
+    return StreamingResponse(events(),media_type="application/x-ndjson",
+                             headers={"X-Accel-Buffering":"no"})
+
+
 frontend_dir = os.path.join(ROOT, "frontend")
 if os.path.isdir(frontend_dir):
     app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")

@@ -25,7 +25,6 @@
         </div>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
-        <span class="badge badge-mock" id="mockBadge" role="status" hidden>MOCK</span>
         <span class="badge" role="status">PS-12 Deepfake Detection</span>
       </div>
     </div>
@@ -63,6 +62,14 @@
         </button>
       </div>
 
+      <article style="margin-top:20px;padding:16px;border:1px solid #8195aa55;border-radius:16px">
+        <h2 class="chart-title">Live pulse · 4.5 s</h2>
+        <strong id="pulseRate">Waiting for upload</strong>
+        <canvas id="pulsePlot" style="display:block;width:100%" width="480" height="180"
+          aria-label="Sliding CHROM traces from forehead, left cheek and right cheek"></canvas>
+        <small id="pulseQuality"></small>
+        <p class="drop-sub">Forehead · Left cheek · Right cheek<br>Signal estimate only. No verdict weight.</p>
+      </article>
     </section>
 
     <!-- Right: diagnostic output -->
@@ -206,7 +213,7 @@
   </footer>
 </div>
 
-<script src="mock.js"></script>
+
 <script src="app.js"></script>
 </body>
 </html>
