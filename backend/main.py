@@ -2,6 +2,8 @@
 GET /health; serves the frontend."""
 
 import logging
+import shutil
+import json
 import threading
 from starlette.concurrency import run_in_threadpool
 from backend import appearance
@@ -153,7 +155,7 @@ def supporting_pulse(path, vid=None):
         vid = "api_" + h.hexdigest()[:12]
     # short/slow clips (e.g. 5 s webcam) are resampled to 30 fps
     from tools.camera_common import ensure_analyzable
-    work_path = ensure_analyzable(path, os.path.join(ROOT, "cache", "resampled"))
+    work_path = ensure_analyzable(path, os.path.join(ROOT, "cache", "resampled", vid))
     res = extract_ppg(work_path, video_id=vid, cache_dir=cache_dir())
     model = get_model()
     probs = []
@@ -170,7 +172,7 @@ def supporting_pulse(path, vid=None):
         "rppg_prob_fake": prob_fake,
         "camera_calibration_score": cal["score"] if cal else None,
         "coherence": coherence,
-        "n_windows": int(res["n_segments"]),
+        "pulse_windows": int(res["n_segments"]),
         "waveforms": {
             "forehead": res["waveforms"][0].tolist(),
             "left_cheek": res["waveforms"][1].tolist(),
@@ -191,12 +193,26 @@ def analyze_video_file(path, webcam=False):
         if not webcam:
             if not appearance.ready():
                 raise HTTPException(status_code=503, detail="Appearance assets missing")
-            result = appearance.analyze(path)
+            try:
+                result = appearance.analyze(path)
+            except Exception:
+                logging.exception("Video analysis failed")
+                return dict(label="LOW CONFIDENCE", prob_fake=None, verdict_score=None,
+                            verdict_basis="unavailable", n_windows=0, attempted_windows=0,
+                            pulse_windows=0, coherence=None, message="Unable to analyze this video.")
+            if result["verdict_basis"] == "no-face":
+                return dict(result, pulse_windows=0, coherence=None)
         try:
-            result.update(supporting_pulse(path))
+            pulse = supporting_pulse(path)
+            json.dumps(pulse, allow_nan=False)
+            if not pulse["pulse_windows"] or pulse["coherence"] is None:
+                raise ValueError("No measurable pulse")
+            result.update(pulse)
         except Exception:
             logging.exception("Pulse evidence unavailable")
-            result.update(rppg_prob_fake=None, coherence=None, n_windows=0)
+            result.update(rppg_prob_fake=None, coherence=None, pulse_windows=0,
+                          label="LOW CONFIDENCE",
+                          message=((result.get("message") or "") + " Pulse coherence unavailable. Appearance score only.").strip())
         return result
 
 
@@ -213,16 +229,20 @@ async def analyze(request: Request):
     file = form.get("file")
     if file is None:
         raise HTTPException(status_code=400, detail="no file")
-    content = await file.read()
+    if not hasattr(file, "file"):
+        raise HTTPException(status_code=400, detail="invalid file")
     suffix = os.path.splitext(file.filename or "x.mp4")[1] or ".mp4"
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as f:
-        f.write(content)
-        path = f.name
-    try:
-        webcam = form.get("source", "upload") != "upload" or file.filename == "webcam.webm"
+    if suffix.lower() not in {".mp4", ".mov", ".webm", ".mkv"}:
+        suffix = ".video"
+    with tempfile.TemporaryDirectory(dir=_TMP) as folder:
+        path = os.path.join(folder, "input" + suffix)
+        try:
+            with open(path, "wb") as target:
+                await run_in_threadpool(shutil.copyfileobj, file.file, target)
+        finally:
+            await file.close()
+        webcam = form.get("source", "upload") != "upload"
         return JSONResponse(content=await run_in_threadpool(analyze_video_file, path, webcam))
-    finally:
-        os.unlink(path)
 
 
 @app.get("/live")
