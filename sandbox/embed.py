@@ -16,6 +16,22 @@ def load_encoder():
 
 
 @torch.inference_mode()
+def encode(model, clips, mean, sd):
+    x = ((torch.from_numpy(clips).cuda()/255 - mean)/sd).half()
+    v = model.vision_model(x.flatten(0, 1).permute(0, 3, 1, 2), output_hidden_states=True)
+    projected = model.visual_projection(v.pooler_output).reshape(len(x), 8, -1)
+    video = model.mit(projected, return_dict=True).pooler_output.float()
+    features = {"video": torch.nn.functional.normalize(video).mean(0),
+                "motion": projected.float().std(1).mean(0)}
+    for layer in (3, 6, 9):
+        patches = v.hidden_states[layer][:, 1:].float()
+        features[f"mean{layer}"] = patches.mean((0, 1))
+        features[f"std{layer}"] = patches.std(1).mean(0)
+    assert all(torch.isfinite(z).all() for z in features.values())
+    return {k: z.cpu().numpy() for k, z in features.items()}
+
+
+@torch.inference_mode()
 def main(data=None, output=None, transform=None):
     model = load_encoder()
     config = json.loads((CACHE / "preprocessor_config.json").read_text())
@@ -41,18 +57,8 @@ def main(data=None, output=None, transform=None):
         if len(clips) == 0:
             np.savez(out, count=0)
             continue
-        x = ((torch.from_numpy(clips).cuda()/255 - mean)/sd).half()
-        v = model.vision_model(x.flatten(0, 1).permute(0, 3, 1, 2), output_hidden_states=True)
-        projected = model.visual_projection(v.pooler_output).reshape(len(x), 8, -1)
-        video = model.mit(projected, return_dict=True).pooler_output.float()
-        features = {"video": torch.nn.functional.normalize(video).mean(0),
-                    "motion": projected.float().std(1).mean(0)}
-        for layer in (3, 6, 9):
-            patches = v.hidden_states[layer][:, 1:].float()
-            features[f"mean{layer}"] = patches.mean((0, 1))
-            features[f"std{layer}"] = patches.std(1).mean(0)
-        assert all(torch.isfinite(z).all() for z in features.values())
-        np.savez(out, count=len(x), **{k: z.cpu().numpy() for k, z in features.items()})
+        features = encode(model, clips, mean, sd)
+        np.savez(out, count=len(x), **features)
         if i == 1 or i % 100 == 0:
             print(i, {k: len(z) for k, z in features.items()})
     print("complete")

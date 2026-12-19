@@ -38,6 +38,29 @@ def load_encoder():
 
 
 @torch.inference_mode()
+def encode(model, clips, i):
+    frames = torch.from_numpy(clips).flatten(0, 1).cuda()
+    x = (frames.float()/127.5 - 1).bfloat16()
+    patches = x.reshape(-1, 16, 14, 16, 14, 3).permute(0, 1, 3, 5, 2, 4)
+    patches = patches.reshape(-1, 3, 14, 14)
+    grid = torch.full((len(x), 2), 16, device="cuda", dtype=torch.long)
+    tokens = torch.stack(model(patches, grid))
+    frame_vectors = tokens.float().mean((1, 2))
+    if i == 1:
+        # Check the batched attention against upstream single-frame SDPA.
+        from cache.moon.modeling_moonvit import sdpa_attention
+        VL_VISION_ATTENTION_FUNCTIONS["sdpa"] = sdpa_attention
+        single = model(patches[:256], grid[:1])[0].float().mean((0, 1))
+        VL_VISION_ATTENTION_FUNCTIONS["sdpa"] = per_frame
+        sim = torch.cosine_similarity(frame_vectors[0], single, dim=0).item()
+        print("single-frame cosine", sim)
+        assert sim > 0.995
+    vector = frame_vectors.mean(0).cpu().numpy()
+    assert np.isfinite(vector).all()
+    return vector
+
+
+@torch.inference_mode()
 def main(data=None, output=None, transform=None):
     model = load_encoder()
     start = time.monotonic()
@@ -51,24 +74,7 @@ def main(data=None, output=None, transform=None):
         if not len(clips):
             np.savez(out, count=0)
             continue
-        frames = torch.from_numpy(clips).flatten(0, 1).cuda()
-        x = (frames.float()/127.5 - 1).bfloat16()
-        patches = x.reshape(-1, 16, 14, 16, 14, 3).permute(0, 1, 3, 5, 2, 4)
-        patches = patches.reshape(-1, 3, 14, 14)
-        grid = torch.full((len(x), 2), 16, device="cuda", dtype=torch.long)
-        tokens = torch.stack(model(patches, grid))
-        frame_vectors = tokens.float().mean((1, 2))
-        if i == 1:
-            # Check the batched attention against upstream single-frame SDPA.
-            from cache.moon.modeling_moonvit import sdpa_attention
-            VL_VISION_ATTENTION_FUNCTIONS["sdpa"] = sdpa_attention
-            single = model(patches[:256], grid[:1])[0].float().mean((0, 1))
-            VL_VISION_ATTENTION_FUNCTIONS["sdpa"] = per_frame
-            sim = torch.cosine_similarity(frame_vectors[0], single, dim=0).item()
-            print("single-frame cosine", sim)
-            assert sim > 0.995
-        vector = frame_vectors.mean(0).cpu().numpy()
-        assert np.isfinite(vector).all()
+        vector = encode(model, clips, i)
         np.savez(out, count=len(clips), video=vector)
         if i in (1, 10) or i % 50 == 0:
             print(i, round(time.monotonic()-start, 1))

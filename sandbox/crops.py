@@ -28,10 +28,10 @@ def extract(r):
     np.save(dest, face_crops(ROOT / r["path"]))
 
 
-def face_crops(path):
+def face_crops(path, height=None):
     net = cv2.FaceDetectorYN.create(str(CACHE / "face.onnx"), "", (320, 320), 0.65)
     cap = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG,
-                           [cv2.CAP_PROP_N_THREADS, 2])
+                           [cv2.CAP_PROP_N_THREADS, 1])
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     clips = []
     for frac in (.5, .2, .8):
@@ -46,6 +46,9 @@ def face_crops(path):
             if not ok:
                 continue
             h, w = frame.shape[:2]
+            if height and h > height:
+                frame = cv2.resize(frame, (round(w*height/h), height), interpolation=cv2.INTER_AREA)
+                h, w = frame.shape[:2]
             scale = 480/max(h, w)
             small = cv2.resize(frame, None, fx=scale, fy=scale)
             net.setInputSize(small.shape[1::-1])
