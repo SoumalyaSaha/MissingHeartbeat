@@ -315,6 +315,8 @@
     {
       "id": "gen_prompt_indian_man",
       "label": 1,
+      "provenance": "asserted",
+      "excluded_from_claims": false,
       "file": "generate a video of a indian man 257661 aki.mp4",
       "n_clips": 3,
       "p_deployed": 2.0599258756040402e-05,
@@ -328,7 +330,9 @@
     },
     {
       "id": "gen_avatar",
-      "label": 1,
+      "label": null,
+      "provenance": "unverified",
+      "excluded_from_claims": true,
       "file": "avatar-1797360777898359298-2-working-attempt-36762cdfaebb.mp4",
       "n_clips": 3,
       "p_deployed": 0.28305672963056827,
@@ -343,6 +347,8 @@
     {
       "id": "gen_unknown_hash",
       "label": null,
+      "provenance": "unverified",
+      "excluded_from_claims": true,
       "file": "18678966aab90072d98e0489df0fd249c24e0866edf63c9149bfbee85ebb9a19.mp4",
       "n_clips": 3,
       "p_deployed": 0.0009678355539104618,

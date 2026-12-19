@@ -115,7 +115,13 @@ def gen_table(stress):
         "|---|---|---:|---:|---:|---:|---:|---:|---|",
     ]
     for g in stress["generative"]:
-        label = "fake" if g.get("label") == 1 else "unlabelled"
+        prov = g.get("provenance", "unverified")
+        if prov == "unverified":
+            label = "**unverified (excluded)**"
+        elif g.get("label") == 1:
+            label = "synthetic (asserted)"
+        else:
+            label = "unlabelled"
         verdict = g.get("verdict_recommended") or g.get("error") or "no face"
         lines.append(
             f"| `{g['id']}` | {label} | {g.get('n_clips') or 0} | "

@@ -22,11 +22,12 @@ ART = ROOT / "results" / "calibration" / "artifacts" / "stress"
 JOBS = ART / "jobs.json"
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 
-# Local generative clips.  The first two have detectable faces; the third is
-# an unknown-origin clip kept unlabelled.  KOMPACTLM has no face at all.
+# Local generative candidates.  Only the first has an asserted synthetic
+# origin (prompt filename + brief); the two Downloads files are unverified
+# and excluded from claims (see results/calibration/PROVENANCE.md).
 GENERATIVE = [
     ("gen_prompt_indian_man", Path("D:/generate a video of a indian man 257661 aki.mp4"), 1),
-    ("gen_avatar", Path("C:/Users/soumalyasaha/Downloads/avatar-1797360777898359298-2-working-attempt-36762cdfaebb.mp4"), 1),
+    ("gen_avatar", Path("C:/Users/soumalyasaha/Downloads/avatar-1797360777898359298-2-working-attempt-36762cdfaebb.mp4"), None),
     ("gen_unknown_hash", Path("C:/Users/soumalyasaha/Downloads/18678966aab90072d98e0489df0fd249c24e0866edf63c9149bfbee85ebb9a19.mp4"), None),
 ]
 

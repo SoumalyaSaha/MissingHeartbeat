@@ -196,36 +196,39 @@ Caveat: 12 videos (6 real, 6 fake) is a small sample; one clip moves the error r
 directory, no NFI entry in the HuggingFace dataset cache, and no verified
 public endpoint was available. No synthetic NFI numbers are claimed.
 
-**Local generative clips.** The only local text-to-video-style clips are:
+**Local generative clips.** Only one local clip has an asserted synthetic
+origin: the clip supplied in the brief whose filename is a literal
+text-to-video prompt. Two further files from
+`C:/Users/soumalyasaha/Downloads` were scored for traceability, but their
+provenance is unverified (no generator metadata, no manifest, no tool or
+model tag; one filename is merely the file's SHA-256). They are marked
+**unverified (excluded)** in the table, are not counted as synthetic clips,
+and support no claim. See `results/calibration/PROVENANCE.md` for exact
+paths, sizes, durations, resolutions, codecs, hashes and the evidence
+assessment.
 
 | Clip | Label | Face crops | p@rec80 | X-CLIP | MoonViT | p_ff_rtfs | p_rPPG | Verdict @rec80 |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| `gen_prompt_indian_man` | fake | 3 | 0.000 | 0.000 | 0.000 | 0.004 | — | REAL |
-| `gen_avatar` | fake | 3 | 0.283 | 0.000 | 0.515 | 0.443 | — | LOW CONFIDENCE |
-| `gen_unknown_hash` | unlabelled | 3 | 0.001 | 0.000 | 0.002 | 0.097 | — | REAL |
+| `gen_prompt_indian_man` | synthetic (asserted) | 3 | 0.000 | 0.000 | 0.000 | 0.004 | — | REAL |
+| `gen_avatar` | **unverified (excluded)** | 3 | 0.283 | 0.000 | 0.515 | 0.443 | — | LOW CONFIDENCE |
+| `gen_unknown_hash` | **unverified (excluded)** | 3 | 0.001 | 0.000 | 0.002 | 0.097 | — | REAL |
 
-Two of the three clips are known synthetic: the filename of the first is a
-literal text-to-video prompt (`generate a video of a indian man …`), and the
-second is an avatar-render output. The third is a hash-named download whose
-origin is unverified, so it is reported but not counted as a labelled fake.
-
-All three land in the REAL / abstain region; none is flagged confidently
-FAKE at `rec80`. At `rec80` the cleanest
-text-to-video clip scores **0.00002** (both X-CLIP and MoonViT agree it is
-real), the avatar clip scores **0.283** (abstain; the shipped point calls it
-REAL at 0.257), and the unverified clip scores **0.001**. Even the frozen
-FF++/RTFS heads put the avatar at 0.443 and the prompt clip at 0.004. No
-threshold that keeps phone recordings real can catch the 0.00002 clip — it
-would require `t < 0.03`, flagging every real clip (all ≤ 0.022). This is the
-same domain failure the NFI corpus was meant to measure: the heads were
-trained on face-swap/re-enactment fakes, not on video generators.
+The asserted-synthetic clip lands deep in the REAL region: **p@rec80 =
+0.00002** at `rec80` (X-CLIP 4.39e-5, MoonViT 1.52e-6; FF++/RTFS blend
+0.0042), so it is confidently REAL at every operating point considered. No
+threshold that keeps the phone recordings in §2.4 real can catch it — that
+would require `t < 0.03`, which flags every real clip there (all ≤ 0.022).
+This is a model/domain failure, not a calibration failure: the heads were
+trained on face-swap/re-enactment fakes, not video generators. The two
+unverified files happen to score 0.283 (abstain) and 0.001 (REAL); those
+scores are recorded for traceability only and are **excluded from all
+claims**.
 
 `p@rec80` is the recommended blend (w = 0.45, threshold 0.20); X-CLIP and
 MoonViT are the deployed-head probabilities behind it. `p_ff_rtfs` is the
 frozen FF++/RTFS-only blend (w = 0.55). Short clips (<243 frames) cannot
-produce an rPPG window, so `p_rPPG` is empty for them. `Label` is "fake" for
-clips known to be synthetic and "unlabelled" for the unverified hash-named
-download.
+produce an rPPG window, so `p_rPPG` is empty for them. Exact provenance
+fields and per-file evidence are in `PROVENANCE.md` / `provenance.json`.
 
 **Proxy retrain.** The closest available generative domain is Celeb-DF v2
 synthesis (paired identities, train/val disjoint). Fixed recipes on the same
@@ -273,15 +276,16 @@ shipped point on validation BER without changing the demo false-positive
 count.
 
 **Generative clips are a model/domain failure, not a calibration failure.**
-The prompt-generated talking-head clip scores 0.00002 (both heads agree it
-is real), the avatar clip 0.283 (abstain at `rec80`, REAL at the shipped
-point), and the unverified hash-named clip 0.001. Even the FF++/RTFS-only
-heads put the prompt clip at 0.004. **Do not** lower the threshold for them:
-catching 0.00002 needs `t < 0.03`, which flags every real phone recording in
-§2.4 (all ≤ 0.022). The honest fix is training on the target generator;
-the proxy retrain in §4 shows that adding a synthetic domain raises combined
-validation AUC (0.853 → 0.898 on the 422 set), but NFI itself was unavailable
-so no claim is made about Sora/Runway/Kling.
+The single asserted-synthetic local clip (prompt-named talking head) scores
+**0.00002** at `rec80`: both heads agree it is real, and the FF++/RTFS blend
+puts it at 0.004. **Do not** lower the threshold for it: catching 0.00002
+needs `t < 0.03`, which flags every real phone recording in §2.4 (all
+≤ 0.022). Two other local Downloads files were scored (0.283 abstain and
+0.001 REAL) but their provenance is unverified, so they are excluded from
+all claims — see `PROVENANCE.md`. The honest fix is training on the target
+generator; the proxy retrain in §4 shows that adding a synthetic domain
+raises combined validation AUC (0.853 → 0.898 on the 422 set), but NFI
+itself was unavailable so no claim is made about Sora/Runway/Kling.
 
 ---
 

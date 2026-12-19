@@ -26,6 +26,16 @@ from model.cnn import PPGCNN, normalize_map  # noqa: E402
 RECOMMENDED = {"xclip_weight": 0.45, "threshold": 0.20, "band": 0.15}
 DEPLOYED = common.DEPLOYED
 
+# Provenance status of the local generative candidates.  Only the
+# prompt-named clip is asserted synthetic by the brief; the two Downloads
+# files have no verified AI-generation evidence (see PROVENANCE.md) and are
+# excluded from claims.
+PROVENANCE = {
+    "gen_prompt_indian_man": ("asserted", 1),
+    "gen_avatar": ("unverified", None),
+    "gen_unknown_hash": ("unverified", None),
+}
+
 
 def load_rppg():
     d = torch.load(ROOT / "model" / "best.pt", map_location="cpu", weights_only=False)
@@ -195,8 +205,10 @@ def main():
         if p is not None:
             verdict = ("LOW CONFIDENCE" if abs(p - RECOMMENDED["threshold"]) <= RECOMMENDED["band"]
                        else ("FAKE" if p > RECOMMENDED["threshold"] else "REAL"))
+        prov, eff_label = PROVENANCE.get(job["id"], ("unverified", None))
         report["generative"].append({
-            "id": job["id"], "label": job["label"],
+            "id": job["id"], "label": eff_label, "provenance": prov,
+            "excluded_from_claims": prov == "unverified",
             "file": Path(job["path"]).name,
             "n_clips": rec.get("n_clips"),
             "p_deployed": p,
