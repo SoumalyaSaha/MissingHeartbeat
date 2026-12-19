@@ -39,11 +39,37 @@ coherence is unavailable. The pulse CNN has zero weight in the score.
 
 ## Results (all measured)
 
-**Current combined gate.** Validation AUC was 0.893 on 422 videos and
-0.775 on the DFDC sample. The ten-clip check yielded five correct calls,
-one confident error and four abstentions. See the [combined gate report](sandbox/COMBINED.md)
-for the per-clip comparison. The results below describe earlier models,
-including the submitted version tagged `submitted-v1`.
+### Current combined gate
+
+The model classified **268 of 306 decided videos correctly (87.58%)**.
+It made 38 errors and abstained on 116 of the 422 validation videos.
+
+| Metric | Calculation | Result |
+|---|---:|---:|
+| Accuracy on decided videos | 268 / 306 | **87.58%** |
+| Overall accuracy, counting abstentions as incorrect | 268 / 422 | **63.51%** |
+| Coverage | 306 / 422 | **72.51%** |
+| ROC-AUC on all validation scores, including abstentions | 422 videos | **0.892818** |
+
+#### Validation confusion matrix
+
+| Actual class | REAL | FAKE | LOW CONFIDENCE | Total |
+|---|---:|---:|---:|---:|
+| Real | 129 | 17 | 59 | 205 |
+| Fake | 21 | 139 | 57 | 217 |
+| **Total** | **150** | **156** | **116** | **422** |
+
+This evaluation used cached appearance embeddings and the unchanged 50/50
+blend. Scores below 0.20 yielded REAL and scores above 0.50 yielded FAKE.
+The model abstained on scores from 0.20 through 0.50 or when the encoder
+scores differed by more than 0.55. Live uploads can also trigger abstention
+when pulse coherence is unavailable. The cached evaluation excludes that check.
+
+On the separate DFDC sample, ROC-AUC was 0.775. The ten-clip upload check
+yielded five correct calls, one confident error and four abstentions.
+See the [combined gate report](sandbox/COMBINED.md) for individual results.
+
+### Earlier models and submitted version
 
 | Experiment | Result |
 |---|---|
