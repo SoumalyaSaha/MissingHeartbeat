@@ -37,6 +37,8 @@ with raw error counts and per-class counts reported alongside it.
 | Follow-up pulse measurement (§6.2) | **0/10 measurable**; extraction succeeded on all 10 |
 | Owner-recorded clips (§7) | pulse **0/2 measurable** (SNR −4.16 / −4.93 dB); conservative verdict **REAL / REAL** (p 0.021 / 0.002) |
 | Second owner-recorded check, 1080p pair (§8) | pulse **0/2 measurable** (coherence 0.182 / 0.230, SNR −6.58 / −4.42 dB); conservative verdicts **FAKE / LOW CONFIDENCE**; lower pair means than the 4K pair |
+| Live-camera BPM test script (§9) | fixed 20 s raw webcam capture in memory (no recording/encoding); same CHROM gate; live retry tracked 301/301 samples at 100% ROI coverage, coherence 0.247, SNR −6.69 dB → BPM **not measurable** |
+| Disagreement gate on 822 validation videos (§10) | confident errors **164 → 129** (−35, −21.3%), coverage **0.815 → 0.639** (−17.64 pp) vs conservative alone; no owner-clip tuning |
 
 The deployed heads are good rankers (AUC 0.91 / 0.93 / 0.77) but the shipped
 threshold is badly placed: it calls 52 FF++/RTFS fakes and 131 DFDC fakes
@@ -531,6 +533,83 @@ FAKE > 0.50, REAL < 0.20, else LOW CONFIDENCE).
 
 ---
 
+## 9. Live-camera BPM test script
+
+`sandbox/calibration/live_camera_bpm.py` measures BPM from **raw webcam
+frames** without recording or encoding to disk. It captures a fixed 20 s
+window into memory, downscales frames only in memory to ≤640 px width (same
+640-wide preprocessing cap as §6.2), tracks the face with the repository
+MediaPipe tracker, samples forehead + left/right cheek skin-masked RGB, and
+applies the identical pre-declared CHROM gate: 0.7–3.5 Hz band, coherence
+≥ 0.30 and pulse-band SNR ≥ 0 dB. It prints coherence, pulse-band SNR and a
+BPM estimate only if the gate passes; otherwise it prints
+`bpm: not measurable` (and `coherence: not measurable` / `snr_db: not
+measurable` if ROI extraction fails). No frames or videos are written, no
+encoder is called, and the rPPG CNN is not used.
+
+Exact command (run from any directory; the pinned venv has the required
+packages):
+
+```powershell
+D:\venv_calibration\Scripts\python.exe D:\heartbeat_calibration\sandbox\calibration\live_camera_bpm.py
+```
+
+Optional flags: append `--camera 1` for a non-default webcam index, and
+`--preview 10` (default) shows a live framing countdown window before the
+fixed 20 s capture; preview frames are discarded and never enter the measured
+window. The script was syntax-checked and its measurement gate was exercised
+on synthetic RGB in memory (recovering 72.1 BPM at coherence 0.625 and SNR
+4.45 dB). No threshold or gate was changed, and the 20 s window is fixed.
+
+**Live capture runs (owner in front of laptop camera, 2026-12-19; default
+camera index 0):**
+
+1. **First run (no preview countdown):** 601 frames over 19.95 s at 30.07
+   effective fps, 640×480. Only 219/301 tracking samples succeeded (MediaPipe
+   215, Haar fallback 4, missing 82), leaving ROI coverage at 72.7% / 74.9% /
+   75.7% (forehead / left cheek / right cheek) — all below the 85% validity
+   gate. No ROI was valid, so coherence, SNR and BPM were **not measurable**.
+2. **Retry with 10 s preview countdown:** 602 frames over 19.98 s at 30.08
+   effective fps, 640×480; frames held in memory only, no recording or
+   encoding written. Tracking succeeded on **301/301 samples** (MediaPipe 300,
+   Haar fallback 1), and ROI coverage was **100% / 100% / 100%** (forehead /
+   left cheek / right cheek), all passing the 85% and 0.4 s-gap validity gate.
+   **Gate coherence: 0.2474** (threshold ≥ 0.30; pairwise forehead–left cheek
+   0.2145, forehead–right cheek 0.2803, left–right 0.3746). **Pulse-band SNR:
+   −6.69 dB** (threshold ≥ 0 dB). **BPM: not measurable**; waveform quality:
+   not measurable. Both pre-declared gates failed (coherence 0.247 < 0.30 and
+   SNR −6.69 dB < 0 dB), so no BPM estimate is reported. This is a valid
+   tracking capture whose pulse waveform did not pass the gate, not evidence
+   of absent pulse.
+
+---
+
+## 10. Disagreement gate on cached validation embeddings
+
+Validation-only check on the pooled **822** validation videos (FF++/RTFS val
+244, Celeb-DF v2 val 178, DFDC sample-400) using the deployed heads and the
+conservative operating point (w = 0.50, threshold = 0.35, band ±0.15). The
+pre-specified gate forces LOW CONFIDENCE when
+`|p_XCLIP − p_MoonViT| > 0.25`; predictions and thresholds are otherwise
+unchanged. No owner clips (§7–§8) were used to select or evaluate this gate,
+and 0.25 was not tuned.
+
+| Validation set | n | Base conf | Base errors (FN / FP) | Base coverage | Gate conf | Gate errors (FN / FP) | Gate coverage | Δ errors | Δ coverage (pp) |
+|---|---:|---:|---|---:|---:|---|---:|---:|---:|
+| POOLED (822 validation videos) | 822 | 670 | 164 (133 / 31) | 0.8151 | 525 | 129 (118 / 11) | 0.6387 | -35 | -17.64 |
+| FF++/RTFS val | 244 | 200 | 41 (36 / 5) | 0.8197 | 156 | 27 (27 / 0) | 0.6393 | -14 | -18.03 |
+| Celeb-DF v2 val | 178 | 148 | 19 (2 / 17) | 0.8315 | 112 | 8 (2 / 6) | 0.6292 | -11 | -20.22 |
+| DFDC sample-400 | 400 | 322 | 104 (95 / 9) | 0.8050 | 257 | 94 (89 / 5) | 0.6425 | -10 | -16.25 |
+
+- **Base confirms the reference:** conservative alone (w = 0.50, t = 0.35, band ±0.15) marks 670/822 videos confident: coverage **0.8151**, **164** confident errors (133 FN / 31 FP; BER 0.1781).
+- **Adding the disagreement gate (`|p_XCLIP − p_MoonViT| > 0.25` → LOW CONFIDENCE):** 525/822 confident: coverage **0.6387**, **129** confident errors (118 FN / 11 FP; BER 0.1288). That is **35 fewer confident errors (21.3%)** at **17.64 percentage points lower coverage**.
+- **Who becomes an abstention:** the gate removes 145 of the 670 base-confident videos (21.6%): 35 errors (15 FN / 20 FP) and 110 correct calls. Across all 822 videos, 272 (33.1%) exceed the 0.25 disagreement threshold, but 127 of those were already abstaining at the conservative point.
+- **Error rate among retained confident clips:** 24.6% vs 24.5% base — essentially unchanged. The drop in absolute confident errors is therefore mostly the coverage cost of abstaining on 145 base-confident clips, with both FN and FP counts lower.
+- **Per dataset:** errors fall from 41 to 27 (FF++/RTFS val), 19 to 8 (Celeb-DF v2 val), and 104 to 94 (DFDC sample-400); all three datasets lose coverage (table above).
+- **Scope:** validation-only check on the fixed 822 cached validation embeddings from `common.datasets()`. The owner clips (§7–§8) were not used to choose or evaluate this gate, and the 0.25 threshold is pre-specified, not tuned.
+
+---
+
 ## Reproduce
 
 ```bash
@@ -552,6 +631,8 @@ python sandbox/calibration/pulse.py            # pulse measurement only
 python sandbox/calibration/pulse_sanity.py     # estimator self-test (synthetic)
 D:/venv_calibration/Scripts/python.exe sandbox/calibration/owner_check.py  # §7 clips
 D:/venv_calibration/Scripts/python.exe sandbox/calibration/owner_check.py --batch 1080p  # §8 clips
+python sandbox/calibration/live_camera_bpm.py  # §9 live webcam (owner-run; writes nothing)
+python sandbox/calibration/disagreement_gate.py  # §10 validation disagreement gate
 python sandbox/calibration/fill_report.py      # render REPORT.md
 ```
 

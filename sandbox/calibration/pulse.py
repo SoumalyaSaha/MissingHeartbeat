@@ -26,7 +26,7 @@ import cv2
 import numpy as np
 from scipy import signal as sps
 
-ROOT = Path("D:/heartbeat_calibration")
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "results" / "calibration" / "pulse_measurement.json"
 sys.path.insert(0, str(ROOT))
 

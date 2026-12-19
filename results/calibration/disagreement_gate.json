@@ -1,0 +1,223 @@
+{
+  "settings": {
+    "heads": "deployed",
+    "base_point": {
+      "xclip_weight": 0.5,
+      "threshold": 0.35,
+      "band": 0.15
+    },
+    "disagreement_gate": {
+      "rule": "force LOW CONFIDENCE if |p_xclip - p_moon| > 0.25",
+      "max_abs_xclip_minus_moon": 0.25
+    },
+    "validation_videos": 822,
+    "datasets": [
+      {
+        "name": "FF++/RTFS val",
+        "n": 244
+      },
+      {
+        "name": "Celeb-DF v2 val",
+        "n": 178
+      },
+      {
+        "name": "DFDC sample-400",
+        "n": 400
+      }
+    ],
+    "note": "Validation-only comparison; no owner clips were read, scored, or used to tune the gate."
+  },
+  "pooled": {
+    "base": {
+      "n": 822,
+      "confident": 670,
+      "coverage": 0.815085,
+      "errors": 164,
+      "confident_error_rate": 0.244776,
+      "errors_per_100": 19.9513,
+      "fn": 133,
+      "fp": 31,
+      "fake_total": 540,
+      "real_total": 282,
+      "balanced_error": 0.178113
+    },
+    "gate": {
+      "n": 822,
+      "confident": 525,
+      "coverage": 0.638686,
+      "errors": 129,
+      "confident_error_rate": 0.245714,
+      "errors_per_100": 15.6934,
+      "fn": 118,
+      "fp": 11,
+      "fake_total": 540,
+      "real_total": 282,
+      "balanced_error": 0.128763
+    },
+    "removed_from_confident": {
+      "confident": 145,
+      "correct": 110,
+      "errors": 35,
+      "fn": 15,
+      "fp": 20,
+      "share_of_base_confident": 0.216418
+    },
+    "all_disagreeing": {
+      "n": 272,
+      "share_of_validation": 0.3309,
+      "already_abstaining": 127
+    },
+    "delta": {
+      "errors": -35,
+      "coverage": -0.176399,
+      "coverage_pp": -17.64,
+      "errors_pct": -21.34
+    }
+  },
+  "by_dataset": [
+    {
+      "name": "FF++/RTFS val",
+      "base": {
+        "n": 244,
+        "confident": 200,
+        "coverage": 0.819672,
+        "errors": 41,
+        "confident_error_rate": 0.205,
+        "errors_per_100": 16.8033,
+        "fn": 36,
+        "fp": 5,
+        "fake_total": 128,
+        "real_total": 116,
+        "balanced_error": 0.162177
+      },
+      "gate": {
+        "n": 244,
+        "confident": 156,
+        "coverage": 0.639344,
+        "errors": 27,
+        "confident_error_rate": 0.173077,
+        "errors_per_100": 11.0656,
+        "fn": 27,
+        "fp": 0,
+        "fake_total": 128,
+        "real_total": 116,
+        "balanced_error": 0.105469
+      },
+      "removed_from_confident": {
+        "confident": 44,
+        "correct": 30,
+        "errors": 14,
+        "fn": 9,
+        "fp": 5,
+        "share_of_base_confident": 0.22
+      },
+      "all_disagreeing": {
+        "n": 82,
+        "share_of_validation": 0.336066,
+        "already_abstaining": 38
+      },
+      "delta": {
+        "errors": -14,
+        "coverage": -0.180328,
+        "coverage_pp": -18.03,
+        "errors_pct": -34.15
+      }
+    },
+    {
+      "name": "Celeb-DF v2 val",
+      "base": {
+        "n": 178,
+        "confident": 148,
+        "coverage": 0.831461,
+        "errors": 19,
+        "confident_error_rate": 0.128378,
+        "errors_per_100": 10.6742,
+        "fn": 2,
+        "fp": 17,
+        "fake_total": 89,
+        "real_total": 89,
+        "balanced_error": 0.106742
+      },
+      "gate": {
+        "n": 178,
+        "confident": 112,
+        "coverage": 0.629213,
+        "errors": 8,
+        "confident_error_rate": 0.071429,
+        "errors_per_100": 4.4944,
+        "fn": 2,
+        "fp": 6,
+        "fake_total": 89,
+        "real_total": 89,
+        "balanced_error": 0.044944
+      },
+      "removed_from_confident": {
+        "confident": 36,
+        "correct": 25,
+        "errors": 11,
+        "fn": 0,
+        "fp": 11,
+        "share_of_base_confident": 0.243243
+      },
+      "all_disagreeing": {
+        "n": 65,
+        "share_of_validation": 0.365169,
+        "already_abstaining": 29
+      },
+      "delta": {
+        "errors": -11,
+        "coverage": -0.202248,
+        "coverage_pp": -20.22,
+        "errors_pct": -57.89
+      }
+    },
+    {
+      "name": "DFDC sample-400",
+      "base": {
+        "n": 400,
+        "confident": 322,
+        "coverage": 0.805,
+        "errors": 104,
+        "confident_error_rate": 0.322981,
+        "errors_per_100": 26.0,
+        "fn": 95,
+        "fp": 9,
+        "fake_total": 323,
+        "real_total": 77,
+        "balanced_error": 0.2055
+      },
+      "gate": {
+        "n": 400,
+        "confident": 257,
+        "coverage": 0.6425,
+        "errors": 94,
+        "confident_error_rate": 0.365759,
+        "errors_per_100": 23.5,
+        "fn": 89,
+        "fp": 5,
+        "fake_total": 323,
+        "real_total": 77,
+        "balanced_error": 0.170238
+      },
+      "removed_from_confident": {
+        "confident": 65,
+        "correct": 55,
+        "errors": 10,
+        "fn": 6,
+        "fp": 4,
+        "share_of_base_confident": 0.201863
+      },
+      "all_disagreeing": {
+        "n": 125,
+        "share_of_validation": 0.3125,
+        "already_abstaining": 60
+      },
+      "delta": {
+        "errors": -10,
+        "coverage": -0.1625,
+        "coverage_pp": -16.25,
+        "errors_pct": -9.62
+      }
+    }
+  ]
+}

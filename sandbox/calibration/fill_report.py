@@ -704,6 +704,75 @@ def owner_comparison_notes(owner, owner_1080):
     return "\n".join(lines)
 
 
+def disagreement_table(report):
+    rows = [("POOLED (822 validation videos)", report["pooled"])]
+    rows += [(d["name"], d) for d in report["by_dataset"]]
+    lines = [
+        "| Validation set | n | Base conf | Base errors (FN / FP) | Base coverage | Gate conf | Gate errors (FN / FP) | Gate coverage | Δ errors | Δ coverage (pp) |",
+        "|---|---:|---:|---|---:|---:|---|---:|---:|---:|",
+    ]
+    for name, r in rows:
+        b, g, d = r["base"], r["gate"], r["delta"]
+        lines.append(
+            f"| {name} | {b['n']} | {b['confident']} | "
+            f"{b['errors']} ({b['fn']} / {b['fp']}) | {b['coverage']:.4f} | "
+            f"{g['confident']} | {g['errors']} ({g['fn']} / {g['fp']}) | "
+            f"{g['coverage']:.4f} | {d['errors']:+d} | "
+            f"{d['coverage_pp']:+.2f} |"
+        )
+    return "\n".join(lines)
+
+
+def disagreement_notes(report):
+    s = report["settings"]
+    base_pt = s["base_point"]
+    dthr = s["disagreement_gate"]["max_abs_xclip_minus_moon"]
+    p = report["pooled"]
+    b, g, rem, dis, d = (p["base"], p["gate"], p["removed_from_confident"],
+                         p["all_disagreeing"], p["delta"])
+    lines = [
+        f"- **Base confirms the reference:** conservative alone "
+        f"(w = {base_pt['xclip_weight']:.2f}, t = {base_pt['threshold']:.2f}, "
+        f"band ±{base_pt['band']:.2f}) marks {b['confident']}/{b['n']} videos "
+        f"confident: coverage **{b['coverage']:.4f}**, **{b['errors']}** "
+        f"confident errors ({b['fn']} FN / {b['fp']} FP; BER "
+        f"{b['balanced_error']:.4f}).",
+        f"- **Adding the disagreement gate (`|p_XCLIP − p_MoonViT| > {dthr:.2f}` "
+        f"→ LOW CONFIDENCE):** {g['confident']}/{g['n']} confident: coverage "
+        f"**{g['coverage']:.4f}**, **{g['errors']}** confident errors "
+        f"({g['fn']} FN / {g['fp']} FP; BER {g['balanced_error']:.4f}). "
+        f"That is **{abs(d['errors'])} fewer confident errors "
+        f"({abs(d['errors_pct']):.1f}%)** at **{abs(d['coverage_pp']):.2f} "
+        f"percentage points lower coverage**.",
+        f"- **Who becomes an abstention:** the gate removes {rem['confident']} "
+        f"of the {b['confident']} base-confident videos "
+        f"({100 * rem['share_of_base_confident']:.1f}%): {rem['errors']} "
+        f"errors ({rem['fn']} FN / {rem['fp']} FP) and {rem['correct']} "
+        f"correct calls. Across all {g['n']} videos, {dis['n']} "
+        f"({100 * dis['share_of_validation']:.1f}%) exceed the 0.25 "
+        f"disagreement threshold, but {dis['already_abstaining']} of those "
+        "were already abstaining at the conservative point.",
+        f"- **Error rate among retained confident clips:** "
+        f"{100 * g['confident_error_rate']:.1f}% vs "
+        f"{100 * b['confident_error_rate']:.1f}% base — essentially unchanged. "
+        "The drop in absolute confident errors is therefore mostly the "
+        f"coverage cost of abstaining on {rem['confident']} base-confident "
+        "clips, with both FN and FP counts lower.",
+        f"- **Per dataset:** errors fall from {report['by_dataset'][0]['base']['errors']} "
+        f"to {report['by_dataset'][0]['gate']['errors']} (FF++/RTFS val), "
+        f"{report['by_dataset'][1]['base']['errors']} to "
+        f"{report['by_dataset'][1]['gate']['errors']} (Celeb-DF v2 val), and "
+        f"{report['by_dataset'][2]['base']['errors']} to "
+        f"{report['by_dataset'][2]['gate']['errors']} (DFDC sample-400); "
+        "all three datasets lose coverage (table above).",
+        "- **Scope:** validation-only check on the fixed 822 cached validation "
+        "embeddings from `common.datasets()`. The owner clips (§7–§8) were not "
+        "used to choose or evaluate this gate, and the 0.25 threshold is "
+        "pre-specified, not tuned.",
+    ]
+    return "\n".join(lines)
+
+
 def main():
     stress = json.loads((RES / "stress.json").read_text())
     text = TEMPLATE.read_text(encoding="utf-8")
@@ -753,6 +822,14 @@ def main():
                             owner_comparison(owner_base, owner_1080))
         text = text.replace("{{OWNER_COMPARISON_NOTES}}",
                             owner_comparison_notes(owner_base, owner_1080))
+    if "{{DISAGREEMENT_TABLE}}" in text or "{{DISAGREEMENT_NOTES}}" in text:
+        dg_path = RES / "disagreement_gate.json"
+        if not dg_path.exists():
+            raise SystemExit("REPORT.template.md needs disagreement_gate.json")
+        dg = json.loads(dg_path.read_text(encoding="utf-8"))
+        text = text.replace("{{DISAGREEMENT_TABLE}}", disagreement_table(dg))
+        text = text.replace("{{DISAGREEMENT_NOTES}}",
+                            disagreement_notes(dg))
     OUT.write_text(text, encoding="utf-8")
     print(f"wrote {OUT} ({len(text)} chars)")
 
