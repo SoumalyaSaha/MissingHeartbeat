@@ -337,6 +337,9 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
 .card,aside,.side-stats,.side-card,.metric{background:linear-gradient(150deg,rgba(225,226,226,.14),rgba(225,226,226,.04) 48%,rgba(7,10,10,.42))}
 .stage{background:linear-gradient(155deg,rgba(225,226,226,.10),rgba(7,10,10,.42) 55%,rgba(7,10,10,.72))}
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
+
+/* uploaded video blends into glass, no black box */
+.stage video{background:transparent;border:1px solid rgba(225,226,226,.16);opacity:.88;filter:saturate(.55) hue-rotate(-118deg) brightness(1.12);-webkit-mask-image:radial-gradient(ellipse 92% 88% at 50% 46%,#000 58%,transparent 98%);mask-image:radial-gradient(ellipse 92% 88% at 50% 46%,#000 58%,transparent 98%)}
 </style>
 </head>
 <body>
