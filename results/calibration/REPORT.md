@@ -35,6 +35,7 @@ with raw error counts and per-class counts reported alongside it.
 | Proxy retrain with the available generative domain (Celeb-DF) | 422-video AUC 0.8531 → **0.8980**; 822-video AUC 0.7546 → **0.7924** |
 | Follow-up held-out check, 10 clips excl. `real_1` (§6.1) | shipped 6/1/3; conservative 6/1/3; rec80 8/2/0 (extra confident FP `real_5`); `real_1` is a confident FP at all three |
 | Follow-up pulse measurement (§6.2) | **0/10 measurable**; extraction succeeded on all 10 |
+| Owner-recorded clips (§7) | pulse **0/2 measurable** (SNR −4.16 / −4.93 dB); conservative verdict **REAL / REAL** (p 0.021 / 0.002) |
 
 The deployed heads are good rankers (AUC 0.91 / 0.93 / 0.77) but the shipped
 threshold is badly placed: it calls 52 FF++/RTFS fakes and 131 DFDC fakes
@@ -424,6 +425,51 @@ synthetic RGB only): an injected 72 BPM pulse is recovered at 72.3 BPM
 
 ---
 
+## 7. Owner-recorded final BPM check
+
+Two owner-recorded real clips, labelled only by filename; no lighting
+attribution is inferred. Only these paths were opened:
+
+- `D:/VID20261219070208.mp4`
+- `D:/VID20261219070501.mp4`
+
+Pulse measurement uses exactly the pre-declared gate from §6.2 (CHROM,
+forehead + left/right cheek, 0.7–3.5 Hz, coherence ≥ 0.30 and SNR ≥ 0 dB);
+no gate or threshold was changed. Appearance scoring recomputes embeddings
+fresh with the deployed pipeline (`crops.face_crops` → `normalized.normalize`
+→ `backend.appearance.vectors` → deployed `xclip.npz`/`moon.npz`) and reports
+the conservative point (w = 0.50, t = 0.35, band ±0.15: FAKE > 0.50,
+REAL < 0.20, else LOW CONFIDENCE).
+
+**Clip metadata**
+
+| Clip | Path | Bytes | Duration (s) | Source resolution | fps | Frames | Analysis resolution |
+|---|---|---:|---:|---|---:|---:|---|
+| `VID20261219070208` | `D:\VID20261219070208.mp4` | 154721916 | 24.462 | 2160×3840 | 30.005 | 734 | 640×1138 |
+| `VID20261219070501` | `D:\VID20261219070501.mp4` | 134459672 | 21.229 | 2160×3840 | 30.006 | 637 | 640×1138 |
+
+**Pulse measurement (same pre-declared gate as §6.2)**
+
+| Clip | Face tracking | ROI coverage F/L/R | Gate coherence (F–L, F–R mean) | Coherence per ROI: F / L / R | Pulse-band SNR (dB) | BPM | Waveform quality |
+|---|---|---|---:|---|---:|---|---|
+| `VID20261219070208` | mediapipe 367 | 100%/100%/100% | 0.307 | 0.307 / 0.173 / 0.294 | -4.16 | not measurable | not measurable |
+| `VID20261219070501` | mediapipe 319 | 100%/100%/100% | 0.545 | 0.545 / 0.497 / 0.451 | -4.93 | not measurable | not measurable |
+
+`*` marks an ROI below the 85% coverage / 0.4 s gap validity gate; the gate coherence is the mean of forehead–left and forehead–right CHROM correlations (the pre-declared metric), while the per-ROI column is each ROI's mean correlation with the other two. Both clips are portrait 4K source videos; pulse tracking and ROI sampling ran on the 640-wide analysis frames (same 640-wide preprocessing as §6.2).
+
+**Appearance score, conservative point (w = 0.50, t = 0.35, band ±0.15)**
+
+| Clip | Face crops | X-CLIP | MoonViT | p (w 0.50) | Conservative verdict |
+|---|---:|---:|---:|---:|---|
+| `VID20261219070208` | 3 | 0.012 | 0.030 | 0.021 | REAL |
+| `VID20261219070501` | 3 | 0.001 | 0.003 | 0.002 | REAL |
+
+- **`VID20261219070208`:** face tracking 367/367 samples (mediapipe 367), ROI validity forehead 100.0% (gap 0.00 s), skin 100.0%; left_cheek 100.0% (gap 0.00 s), skin 99.9%; right_cheek 100.0% (gap 0.00 s), skin 100.0%. Pulse: **not measurable** — SNR -4.16 dB < 0.0 dB; no BPM is reported. Appearance p = 0.021 (X-CLIP 0.012, MoonViT 0.030), conservative verdict **REAL**.
+- **`VID20261219070501`:** face tracking 319/319 samples (mediapipe 319), ROI validity forehead 100.0% (gap 0.00 s), skin 100.0%; left_cheek 100.0% (gap 0.00 s), skin 99.9%; right_cheek 100.0% (gap 0.00 s), skin 100.0%. Pulse: **not measurable** — SNR -4.93 dB < 0.0 dB; no BPM is reported. Appearance p = 0.002 (X-CLIP 0.001, MoonViT 0.003), conservative verdict **REAL**.
+- Labels are filenames only; no artificial/natural-light attribution is inferred. The pulse gate, SNR definition and CHROM/band settings are unchanged from §6.2, and no threshold was tuned on these clips.
+
+---
+
 ## Reproduce
 
 ```bash
@@ -443,6 +489,7 @@ python sandbox/calibration/stress_report.py    # Task 3 + generative JSON
 D:/venv_calibration/Scripts/python.exe sandbox/calibration/conservative_check.py
 python sandbox/calibration/pulse.py            # pulse measurement only
 python sandbox/calibration/pulse_sanity.py     # estimator self-test (synthetic)
+D:/venv_calibration/Scripts/python.exe sandbox/calibration/owner_check.py  # §7 clips
 python sandbox/calibration/fill_report.py      # render REPORT.md
 ```
 

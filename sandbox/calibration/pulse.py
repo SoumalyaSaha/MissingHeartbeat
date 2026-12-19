@@ -242,6 +242,18 @@ def measure_clip(cid, group, path):
             np.corrcoef(sigs[0], sigs[k])[0, 1])
     coherence = float(np.mean(list(pairs.values())))
     rec["coherence_detail"] = pairs
+    # Pairwise ROI matrix and each ROI's mean correlation with its peers.
+    keys = [0] + cheeks
+    names = [ROIS[k] for k in keys]
+    cm = np.corrcoef([sigs[k] for k in keys])
+    rec["coherence_pairs"] = {
+        f"{names[i]}_vs_{names[j]}": round(float(cm[i, j]), 4)
+        for i in range(len(names)) for j in range(i + 1, len(names))
+    }
+    rec["coherence_roi"] = {
+        names[i]: round(float((cm[i].sum() - 1.0) / (len(names) - 1)), 4)
+        for i in range(len(names))
+    }
     rec["coherence"] = round(coherence, 4)
     spec = spectrum(sigs, fps)
     rec.update({k: (round(v, 4) if isinstance(v, float) else v)

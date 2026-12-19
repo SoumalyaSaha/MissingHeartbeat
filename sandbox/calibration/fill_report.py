@@ -436,6 +436,127 @@ def followup_pulse_notes(pulse):
     return "\n".join(lines)
 
 
+def _num(x, n=3):
+    return "not measurable" if x is None else f"{x:.{n}f}"
+
+
+def owner_clips(owner):
+    rows = owner["clips"]
+    lines = [
+        "**Clip metadata**",
+        "",
+        "| Clip | Path | Bytes | Duration (s) | Source resolution | fps | Frames | Analysis resolution |",
+        "|---|---|---:|---:|---|---:|---:|---|",
+    ]
+    for r in rows:
+        try:
+            size = Path(r["path"]).stat().st_size
+        except OSError:
+            size = None
+        src_res = (f"{r.get('source_width')}×{r.get('source_height')}"
+                   if r.get("source_width") else
+                   f"{r.get('width')}×{r.get('height')}")
+        ana_res = f"{r.get('width')}×{r.get('height')}"
+        lines.append(
+            f"| `{r['clip']}` | `{r['path']}` | "
+            f"{size if size is not None else '-'} | {r.get('duration_sec')} | "
+            f"{src_res} | {r.get('fps')} | {r.get('frames')} | {ana_res} |"
+        )
+    lines += [
+        "",
+        "**Pulse measurement (same pre-declared gate as §6.2)**",
+        "",
+        "| Clip | Face tracking | ROI coverage F/L/R | Gate coherence (F–L, F–R mean) | Coherence per ROI: F / L / R | Pulse-band SNR (dB) | BPM | Waveform quality |",
+        "|---|---|---|---:|---|---:|---|---|",
+    ]
+    for r in rows:
+        if r.get("error"):
+            lines.append(
+                f"| `{r['clip']}` | - | - | - | - | - | not measurable | {r['error']} |")
+            continue
+        tr = r.get("tracker") or {}
+        track = ", ".join(f"{k} {v}" for k, v in tr.items()) or "no detections"
+        roi = r.get("roi") or []
+        cov = "/".join(
+            f"{100 * x['coverage']:.0f}%" if x.get("ok") else
+            f"{100 * x['coverage']:.0f}%*"
+            for x in roi)
+        roi_coh = r.get("coherence_roi") or {}
+        per_roi = " / ".join(
+            _num(roi_coh.get(k)) for k in
+            ("forehead", "left_cheek", "right_cheek"))
+        bpm = (f"{r['bpm']:.1f}" if r.get("bpm") is not None
+               else "not measurable")
+        lines.append(
+            f"| `{r['clip']}` | {track} | {cov} | {_num(r.get('coherence'))} | "
+            f"{per_roi} | {_num(r.get('snr_db'), 2)} | {bpm} | "
+            f"{r.get('waveform_quality')} |"
+        )
+    lines += [
+        "",
+        "`*` marks an ROI below the 85% coverage / 0.4 s gap validity gate; "
+        "the gate coherence is the mean of forehead–left and forehead–right "
+        "CHROM correlations (the pre-declared metric), while the per-ROI "
+        "column is each ROI's mean correlation with the other two. Both "
+        "clips are portrait 4K source videos; pulse tracking and ROI sampling "
+        "ran on the 640-wide analysis frames (same 640-wide preprocessing as "
+        "§6.2).",
+        "",
+        "**Appearance score, conservative point (w = 0.50, t = 0.35, band ±0.15)**",
+        "",
+        "| Clip | Face crops | X-CLIP | MoonViT | p (w 0.50) | Conservative verdict |",
+        "|---|---:|---:|---:|---:|---|",
+    ]
+    for r in rows:
+        a = r.get("appearance") or {}
+        lines.append(
+            f"| `{r['clip']}` | {a.get('n_clips', '-')} | "
+            f"{_num(a.get('p_xclip'))} | {_num(a.get('p_moon'))} | "
+            f"{_num(a.get('p_w050'))} | {a.get('verdict_conservative') or '-'} |"
+        )
+    return "\n".join(lines)
+
+
+def owner_clips_notes(owner):
+    lines = []
+    for r in owner["clips"]:
+        if r.get("error"):
+            lines.append(f"- **`{r['clip']}`:** {r['error']}.")
+            continue
+        tr = r.get("tracker") or {}
+        det = sum(tr.values())
+        expect = (int(r.get("frames", 0)) + 1) // 2
+        roi = r.get("roi") or []
+        roi_txt = "; ".join(
+            f"{x['roi']} {100 * x['coverage']:.1f}%"
+            + (f" (gap {x['max_gap_sec']:.2f} s)" if x.get("max_gap_sec") is not None else "")
+            + (f", skin {100 * x['mean_skin_fraction']:.1f}%"
+               if x.get("mean_skin_fraction") is not None else "")
+            for x in roi)
+        if r.get("measurable"):
+            result = (f"**measurable**; BPM **{r['bpm']:.1f}** from the "
+                      f"ROI-averaged spectral peak at {r.get('f_peak_hz'):.3f} Hz "
+                      f"(SNR {r['snr_db']:.2f} dB), quality {r['waveform_quality']}.")
+        else:
+            result = ("**not measurable** — " + (r.get("not_measurable_reason") or
+                      "below the pre-declared gate") + "; no BPM is reported.")
+        lines.append(
+            f"- **`{r['clip']}`:** face tracking {det}/{expect} samples "
+            f"({', '.join(f'{k} {v}' for k, v in tr.items()) or 'none'}), "
+            f"ROI validity {roi_txt}. Pulse: {result} "
+            f"Appearance p = {_num(r.get('p_w050'))} (X-CLIP "
+            f"{_num((r.get('appearance') or {}).get('p_xclip'))}, MoonViT "
+            f"{_num((r.get('appearance') or {}).get('p_moon'))}), conservative "
+            f"verdict **{r.get('verdict_conservative')}**."
+        )
+    lines.append(
+        "- Labels are filenames only; no artificial/natural-light attribution "
+        "is inferred. The pulse gate, SNR definition and CHROM/band settings "
+        "are unchanged from §6.2, and no threshold was tuned on these clips."
+    )
+    return "\n".join(lines)
+
+
 def main():
     stress = json.loads((RES / "stress.json").read_text())
     text = TEMPLATE.read_text(encoding="utf-8")
@@ -460,6 +581,14 @@ def main():
                                 followup_pulse_notes(pulse))
         else:
             raise SystemExit("REPORT.template.md needs pulse_measurement.json")
+    if "{{OWNER_CLIPS}}" in text or "{{OWNER_CLIPS_NOTES}}" in text:
+        owner_path = RES / "owner_clips.json"
+        if owner_path.exists():
+            owner = json.loads(owner_path.read_text(encoding="utf-8"))
+            text = text.replace("{{OWNER_CLIPS}}", owner_clips(owner))
+            text = text.replace("{{OWNER_CLIPS_NOTES}}", owner_clips_notes(owner))
+        else:
+            raise SystemExit("REPORT.template.md needs owner_clips.json")
     OUT.write_text(text, encoding="utf-8")
     print(f"wrote {OUT} ({len(text)} chars)")
 
