@@ -91,17 +91,17 @@ function draw(now){
   /* scan sweep: soft band travelling down, loops */
   const sweep=((t%7)/7)*2.3-1.15, sy=cy+sweep*ry;
   const grad=ctx.createLinearGradient(0,sy-46,0,sy+46);
-  grad.addColorStop(0,`rgba(${IND},0)`);grad.addColorStop(0.5,`rgba(${IND},0.20)`);grad.addColorStop(1,`rgba(${IND},0)`);
-  ctx.fillStyle=grad;ctx.fillRect(cx-rx*1.5,sy-46,rx*3,92);
+  grad.addColorStop(0,`rgba(${IND},0)`);grad.addColorStop(0.5,`rgba(${IND},0.13)`);grad.addColorStop(1,`rgba(${IND},0)`);
+  ctx.fillStyle=grad;ctx.fillRect(0,sy-46,W,92);
   ctx.strokeStyle=`rgba(${WHT},0.55)`;ctx.beginPath();ctx.moveTo(cx-rx*1.45,sy);ctx.lineTo(cx+rx*1.45,sy);ctx.stroke();
 
   /* face mesh */
   for(const p of pts){
     const px=cx+p.x*rx, py=cy+p.y*ry;
     const near=Math.exp(-Math.pow((p.y-sweep)/0.16,2));
-    const a=Math.min(1,p.b*(1.25+0.5*beat)+near*0.55);
+    const a=Math.min(1,p.b*(1.7+0.5*beat)+near*0.6);
     ctx.fillStyle=p.b>0.72?`rgba(${WHT},${a})`:`rgba(${LAV},${a})`;
-    ctx.fillRect(px,py,p.s,p.s);
+    ctx.fillRect(px,py,p.s*1.3,p.s*1.3);
   }
 
   /* veins with glow + blood-flow particles riding the heartbeat */
@@ -110,11 +110,11 @@ function draw(now){
     const reveal=Math.min(1,Math.max(0,(t-0.4-v.ph*1.6)/1.8));
     if(reveal<=0) continue;
     const n=Math.max(2,Math.floor(v.seg.length*reveal));
-    for(const pass of [[1,0.75]]){
+    for(const pass of [[1,0.95]]){
       ctx.beginPath();
       for(let i=0;i<n;i++){const px=cx+v.seg[i][0]*rx,py=cy+v.seg[i][1]*ry;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
       ctx.strokeStyle=`rgba(${IND},${pass[1]*(0.7+0.5*beat)})`;
-      if(pass[1]>0.5)ctx.strokeStyle=`rgba(150,146,220,${pass[1]*(0.65+0.55*beat)})`;
+      if(pass[1]>0.5)ctx.strokeStyle=`rgba(127,182,158,${pass[1]*(0.65+0.55*beat)})`;
       ctx.lineWidth=v.w*pass[0]*0.55;ctx.stroke();
     }
     /* particle travelling root to tip, faster on the beat */
@@ -139,26 +139,26 @@ function draw(now){
     ctx.beginPath();ctx.moveTo(lx+64,ly);ctx.lineTo(px,py);ctx.stroke();
     ctx.beginPath();ctx.fillStyle=`rgba(${WHT},${on?1:0.6})`;ctx.arc(px,py,on?3:2,0,Math.PI*2);ctx.fill();
     ctx.fillStyle=`rgba(${on?WHT:LAV},${on?1:0.65})`;ctx.fillText(name,lx,ly-7);
-    ctx.fillStyle=`rgba(${LAV},0.55)`;ctx.fillText(val,lx,ly+8);
+    ctx.fillStyle=`rgba(${LAV},0.85)`;ctx.fillText(val,lx,ly+8);
   });
 
   /* RGB channel panels, right */
   const pw=small?54:Math.min(128,W*0.17), px0=W-pw-14;
-  ctx.fillStyle=`rgba(${LAV},0.6)`;ctx.fillText("RGB CHANNEL",px0,cy-ry*0.72);
+  ctx.fillStyle=`rgba(${LAV},0.85)`;ctx.fillText("RGB CHANNEL",px0,cy-ry*0.72);
   ["R","G","B"].forEach((ch,i)=>{
     const y0=cy-ry*0.60+i*ry*0.42, amp=10+i*3;
-    ctx.fillStyle=`rgba(${LAV},0.7)`;ctx.fillText(ch,px0-16,y0);
+    ctx.fillStyle=`rgba(${LAV},0.9)`;ctx.fillText(ch,px0-16,y0);
     ctx.strokeStyle=`rgba(${LAV},0.18)`;ctx.strokeRect(px0,y0-20,pw,40);
     ctx.beginPath();
     for(let x=0;x<=pw;x+=3){const y=y0+8-wave(x/pw*1.4,t-i*0.06,amp);x?ctx.lineTo(px0+x,y):ctx.moveTo(px0+x,y);}
     ctx.strokeStyle=`rgba(${i===1?WHT:LAV},0.9)`;ctx.lineWidth=1.2;ctx.stroke();
   });
-  ctx.fillStyle=`rgba(${LAV},0.55)`;
+  ctx.fillStyle=`rgba(${LAV},0.85)`;
   ctx.fillText("SAMPLE",px0,cy+ry*0.78);ctx.fillText((t*30|0)+" F",px0,cy+ry*0.78+14);
 
   /* top corners */
   ctx.fillStyle=`rgba(${WHT},0.8)`;if(!small){ctx.fillText("MEDICAL SCAN",16,20);
-  ctx.fillStyle=`rgba(${LAV},0.5)`;ctx.fillText("FACE // FRONT VIEW",16,34);
+  ctx.fillStyle=`rgba(${LAV},0.8)`;ctx.fillText("FACE // FRONT VIEW",16,34);
   const st="SCAN STATUS  ·  STABLE";ctx.fillText(st,W-ctx.measureText(st).width-16,20);
   ctx.fillText("ALIGNMENT LOCKED",W-ctx.measureText("ALIGNMENT LOCKED").width-16,34);}
 
@@ -168,7 +168,7 @@ function draw(now){
   for(let x=bx0;x<=bx1;x+=3){const u=(x-bx0)/(bx1-bx0);const y=by-wave(u*3.2,t,20);x===bx0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
   ctx.strokeStyle=`rgba(${LAV},0.9)`;ctx.lineWidth=1.3;ctx.stroke();
   const label="PULSE COHERENCE  ·  "+(0.90+beat*0.06).toFixed(3)+"  ·  "+(68+Math.round(beat*4))+" BPM";
-  ctx.fillStyle=`rgba(${LAV},0.75)`;ctx.fillText(label,(W-ctx.measureText(label).width)/2,H-16);
+  ctx.fillStyle=`rgba(${LAV},0.92)`;ctx.fillText(label,(W-ctx.measureText(label).width)/2,H-16);
 
   raf=requestAnimationFrame(draw);
 }
