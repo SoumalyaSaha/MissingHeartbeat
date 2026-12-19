@@ -339,7 +339,7 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
 
 /* uploaded video blends into glass, no black box */
-.stage video{background:transparent;border:1px solid rgba(225,226,226,.16);opacity:.88;filter:saturate(.55) hue-rotate(-118deg) brightness(1.12);-webkit-mask-image:radial-gradient(ellipse 92% 88% at 50% 46%,#000 58%,transparent 98%);mask-image:radial-gradient(ellipse 92% 88% at 50% 46%,#000 58%,transparent 98%)}
+.stage video{background:transparent;border:1px solid rgba(225,226,226,.16);mix-blend-mode:screen;opacity:.95;filter:saturate(.55) hue-rotate(-118deg) brightness(1.15)}
 
 /* sage theme, readable text */
 :root{--text:#F2F5F3;--muted:#C3CCC7;--dim:#9AA8A1;--line:rgba(185,216,201,.16)}
@@ -348,6 +348,9 @@ body{color:var(--text)}
 .metric p,.card p,.tl small,.side-card p,.topbar p{color:#BFCAC4}
 .btn-primary,.btn:not(.btn-ghost){background:linear-gradient(150deg,#CFE6D8,#9CC7B0);color:#0B1410}
 a{color:#A9CDBB}
+.stage{backdrop-filter:none;-webkit-backdrop-filter:none;isolation:auto}
+.stage{background:linear-gradient(155deg,rgba(190,214,205,.34),rgba(58,69,66,.42) 55%,rgba(20,28,25,.62))}
+.stage{animation:none;transform:none;will-change:auto}
 </style>
 </head>
 <body>
