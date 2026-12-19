@@ -1,0 +1,175 @@
+{
+  "settings": {
+    "shipped": {
+      "w": 0.5,
+      "t": 0.49963460053677866,
+      "band": 0.1
+    },
+    "conservative": {
+      "w": 0.5,
+      "t": 0.35,
+      "band": 0.15
+    },
+    "rec80": {
+      "w": 0.45,
+      "t": 0.2,
+      "band": 0.15
+    }
+  },
+  "clips": [
+    {
+      "clip": "real_1",
+      "label": 0,
+      "group": "laptop_real",
+      "path": "D:\\datasets\\camera_test\\real_1.mp4",
+      "n_clips": 3,
+      "p_xclip": 0.7737049107842405,
+      "p_moon": 0.9988123201277647,
+      "p_w050": 0.8862586154560026,
+      "p_w045": 0.8975139859231789,
+      "verdict_shipped": "FAKE",
+      "verdict_conservative": "FAKE",
+      "verdict_rec80": "FAKE"
+    },
+    {
+      "clip": "real_2",
+      "label": 0,
+      "group": "phone_real",
+      "path": "D:\\datasets\\camera_test\\real_2.mp4",
+      "n_clips": 3,
+      "p_xclip": 0.0011420797002540247,
+      "p_moon": 0.002485837011268213,
+      "p_w050": 0.001813958355761119,
+      "p_w045": 0.0018811462213118284,
+      "verdict_shipped": "REAL",
+      "verdict_conservative": "REAL",
+      "verdict_rec80": "REAL"
+    },
+    {
+      "clip": "real_3",
+      "label": 0,
+      "group": "phone_real",
+      "path": "D:\\datasets\\camera_test\\real_3.mp4",
+      "n_clips": 3,
+      "p_xclip": 0.0029744764137963637,
+      "p_moon": 0.0281969966446037,
+      "p_w050": 0.01558573652920003,
+      "p_w045": 0.0168468625407404,
+      "verdict_shipped": "REAL",
+      "verdict_conservative": "REAL",
+      "verdict_rec80": "REAL"
+    },
+    {
+      "clip": "real_4",
+      "label": 0,
+      "group": "phone_real",
+      "path": "D:\\datasets\\camera_test\\real_4.mp4",
+      "n_clips": 3,
+      "p_xclip": 0.00015392180171134272,
+      "p_moon": 0.060901391936398326,
+      "p_w050": 0.030527656869054835,
+      "p_w045": 0.03356503037578919,
+      "verdict_shipped": "REAL",
+      "verdict_conservative": "REAL",
+      "verdict_rec80": "REAL"
+    },
+    {
+      "clip": "real_5",
+      "label": 0,
+      "group": "phone_real",
+      "path": "D:\\datasets\\camera_test\\real_5.mp4",
+      "n_clips": 3,
+      "p_xclip": 0.508418347255059,
+      "p_moon": 0.35393939455278894,
+      "p_w050": 0.4311788709039239,
+      "p_w045": 0.42345492326881046,
+      "verdict_shipped": "LOW CONFIDENCE",
+      "verdict_conservative": "LOW CONFIDENCE",
+      "verdict_rec80": "FAKE"
+    },
+    {
+      "clip": "source_fake_1",
+      "label": 1,
+      "group": "source_fake",
+      "path": "D:\\replay_sources\\source_fake_1.mp4",
+      "n_clips": 3,
+      "p_xclip": 0.9670132095875129,
+      "p_moon": 0.8133959065984989,
+      "p_w050": 0.8902045580930059,
+      "p_w045": 0.8825236929435553,
+      "verdict_shipped": "FAKE",
+      "verdict_conservative": "FAKE",
+      "verdict_rec80": "FAKE"
+    },
+    {
+      "clip": "source_fake_2",
+      "label": 1,
+      "group": "source_fake",
+      "path": "D:\\replay_sources\\source_fake_2.mp4",
+      "n_clips": 3,
+      "p_xclip": 0.00016382998000575961,
+      "p_moon": 0.8732142425017376,
+      "p_w050": 0.4366890362408717,
+      "p_w045": 0.48034155686695834,
+      "verdict_shipped": "LOW CONFIDENCE",
+      "verdict_conservative": "LOW CONFIDENCE",
+      "verdict_rec80": "FAKE"
+    },
+    {
+      "clip": "source_fake_3",
+      "label": 1,
+      "group": "source_fake",
+      "path": "D:\\replay_sources\\source_fake_3.mp4",
+      "n_clips": 3,
+      "p_xclip": 0.23648606159201194,
+      "p_moon": 0.9999158536161309,
+      "p_w050": 0.6182009576040715,
+      "p_w045": 0.6563724472052774,
+      "verdict_shipped": "FAKE",
+      "verdict_conservative": "FAKE",
+      "verdict_rec80": "FAKE"
+    },
+    {
+      "clip": "source_fake_4",
+      "label": 1,
+      "group": "source_fake",
+      "path": "D:\\replay_sources\\source_fake_4.mp4",
+      "n_clips": 3,
+      "p_xclip": 0.7451933411716254,
+      "p_moon": 0.06360324773184549,
+      "p_w050": 0.4043982944517354,
+      "p_w045": 0.37031878977974647,
+      "verdict_shipped": "LOW CONFIDENCE",
+      "verdict_conservative": "LOW CONFIDENCE",
+      "verdict_rec80": "FAKE"
+    },
+    {
+      "clip": "source_fake_5",
+      "label": 1,
+      "group": "source_fake",
+      "path": "D:\\replay_sources\\source_fake_5.mp4",
+      "n_clips": 3,
+      "p_xclip": 0.9890317930633327,
+      "p_moon": 0.9974988243120109,
+      "p_w050": 0.9932653086876717,
+      "p_w045": 0.9936886602501056,
+      "verdict_shipped": "FAKE",
+      "verdict_conservative": "FAKE",
+      "verdict_rec80": "FAKE"
+    },
+    {
+      "clip": "gen_prompt_indian_man",
+      "label": 1,
+      "group": "generative",
+      "path": "D:\\generate a video of a indian man 257661 aki.mp4",
+      "n_clips": 3,
+      "p_xclip": 0.0036653443273922236,
+      "p_moon": 2.5425417003016276e-05,
+      "p_w050": 0.00184538487219762,
+      "p_w045": 0.0016633889266781596,
+      "verdict_shipped": "REAL",
+      "verdict_conservative": "REAL",
+      "verdict_rec80": "REAL"
+    }
+  ]
+}

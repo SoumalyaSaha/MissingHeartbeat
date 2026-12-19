@@ -33,6 +33,8 @@ with raw error counts and per-class counts reported alongside it.
 | Stress test (12 clips × recompress / downscale / crop) | AUC 0.917 → 0.778 / 0.806 / 0.944; coverage 0.92 → 0.67–0.75; rec80 errors 2/12 → 2 / 2 / 1 |
 | NFI text-to-video corpus | **not accessible**; no local copy or verified endpoint |
 | Proxy retrain with the available generative domain (Celeb-DF) | 422-video AUC 0.8531 → **0.8980**; 822-video AUC 0.7546 → **0.7924** |
+| Follow-up held-out check, 10 clips excl. `real_1` (§6.1) | shipped 6/1/3; conservative 6/1/3; rec80 8/2/0 (extra confident FP `real_5`); `real_1` is a confident FP at all three |
+| Follow-up pulse measurement (§6.2) | **0/10 measurable**; extraction succeeded on all 10 |
 
 The deployed heads are good rankers (AUC 0.91 / 0.93 / 0.77) but the shipped
 threshold is badly placed: it calls 52 FF++/RTFS fakes and 131 DFDC fakes
@@ -129,12 +131,17 @@ threshold is a compromise; the wide band is what keeps it usable.
 
 ### 2.4 Held-out camera / replay check (never used for selection)
 
-`D:/heartbeat/results/camera_appearance.json` holds the deployed appearance
-score for ten phone recordings: five real (`real_1..5`) and five recaptured
-screen fakes (`fake_1..5`). `original_vs_replay.json` holds the five original
-fake clips those recordings were made from. The stored score is the shipped
-blend at w = 0.50; candidate thresholds/bands are applied to it directly and
-the other candidate weights (≤ 0.05 away) are approximated. Only clips within
+`D:/heartbeat/results/camera_appearance.json` holds appearance scores for ten
+phone recordings: five real (`real_1..5`) and five recaptured screen fakes
+(`fake_1..5`). `original_vs_replay.json` holds the five original fake clips
+those recordings were made from. **Provenance note (added with §6):** these
+two artifacts were written by `sandbox/camera_score.py` using the frozen
+FF++/RTFS `xclip_head.npz` plus the 55/45 appearance+rPPG blend — **not** the
+deployed appearance heads. The fresh deployed-head scores for the exact
+follow-up files are in §6.1 and supersede this section for operating-point
+decisions. Here the stored `p_appearance` is treated as the score at
+w = 0.50; candidate thresholds/bands are applied to it directly and the
+other candidate weights (≤ 0.05 away) are approximated. Only clips within
 0.05 of a boundary could flip (notably `fake_2` at 0.259, 0.001 below the
 `rec85` boundary of 0.26); no conclusion below depends on such a clip.
 
@@ -145,15 +152,18 @@ the other candidate weights (≤ 0.05 away) are approximated. Only clips within
 | rec85 | 9/10 | 3 | 1 / 3 / 0 | 1 | 3 / 1 | 1 |
 | mid | 9/10 | 3 | 1 / 3 / 0 | 1 | 1 / 1 | 3 |
 
-No real phone recording is confidently FAKE at any candidate (all five score
-≤ 0.022). The failure is on the fake side: the recaptured screen videos score
-0.794, 0.259, 0.002, 0.032, 0.015, so at `rec80` only `fake_1` is flagged,
-`fake_2` abstains, and `fake_3..5` are confidently cleared. Their originals
-score 0.250, 0.029, 0.324, 0.600, 0.489. Re-encoding through a phone screen
-destroys the synthesis trace the appearance head relies on; this is not
-fixable by moving the threshold (it would take t < 0.03, which would flag the
-real clips). The rPPG branch does not rescue these clips either: its
-probability is ≈ 0.54 for every real and fake recording.
+Under this older artifact, no real phone recording is confidently FAKE at
+any candidate (all five score ≤ 0.022). The failure is on the fake side: the
+recaptured screen videos score 0.794, 0.259, 0.002, 0.032, 0.015, so at
+`rec80` only `fake_1` is flagged, `fake_2` abstains, and `fake_3..5` are
+confidently cleared. Their originals score 0.250, 0.029, 0.324, 0.600,
+0.489. Re-encoding through a phone screen destroys the synthesis trace the
+appearance head relies on; this is not fixable by moving the threshold (it
+would take t < 0.03, which would flag the real clips). The rPPG branch does
+not rescue these clips either: its probability is ~0.54 for every real and
+fake recording. **For the deployed appearance heads on the exact follow-up
+files (real_1..5, source_fake_1..5), see §6.1 — the scores there are very
+different and are the ones to use.**
 
 ---
 
@@ -261,8 +271,9 @@ Measured: coverage 80.0%, 125 confident errors (vs 202 shipped, −38%),
 BER 0.1649 (vs 0.1997), FF++/RTFS BER 0.090, Celeb-DF BER 0.185,
 DFDC BER 0.188. On the ten held-out demo files: 5/5 fakes confidently
 flagged, 2/5 reals confidently flagged, 1 abstain. On the ten held-out phone
-recordings: 5/5 reals cleared, 1/5 recaptured fakes flagged, 3/5 confident
-misses, 1 abstain; on the five originals only 2/5 flagged (see §2.4).
+recordings from the older artifact: 5/5 reals cleared, 1/5 recaptured fakes
+flagged, 3/5 confident misses, 1 abstain; on the five originals only 2/5
+flagged (see §2.4; the fresh deployed-head check is §6.1).
 
 **If real-person false positives matter more than fake recall:**
 
@@ -275,17 +286,141 @@ flagged, 1/5 reals flagged, 3 abstain. This is a strict improvement over the
 shipped point on validation BER without changing the demo false-positive
 count.
 
+**Follow-up held-out check (§6.1, fresh deployed-head scores):** on the 10
+follow-up clips excluding `real_1`, the shipped point and the conservative
+point both give **6 correct / 1 confident-wrong / 3 abstain**; rec80 gives
+**8 / 2 / 0** and turns phone real `real_5` from abstain into a confident
+false positive. The low-light laptop clip `real_1` is a **confident false
+positive at all three points** (p = 0.886 at w 0.50, 0.898 at w 0.45; X-CLIP
+0.774 and MoonViT 0.999 both call it fake). Conservative is therefore still
+the safer point for an unseen real phone clip, but it does not fix
+`real_1` — that score is wrong before any threshold is applied.
+
 **Generative clips are a model/domain failure, not a calibration failure.**
-The single asserted-synthetic local clip (prompt-named talking head) scores
-**0.00002** at `rec80`: both heads agree it is real, and the FF++/RTFS blend
-puts it at 0.004. **Do not** lower the threshold for it: catching 0.00002
-needs `t < 0.03`, which flags every real phone recording in §2.4 (all
-≤ 0.022). Two other local Downloads files were scored (0.283 abstain and
-0.001 REAL) but their provenance is unverified, so they are excluded from
+With the deployed pipeline the single asserted-synthetic local clip scores
+**0.0018 at w 0.50 / 0.0017 at w 0.45** (§6.1), effectively tied with real
+phone clip `real_2` (0.0018 / 0.0019) and far below `real_3` (0.016), so any
+threshold low enough to flag it would flag real phone clips too — it is not
+separable from `real_2`. (The
+0.00002/0.004 numbers in §4 came from the stress worker path, which skipped
+`normalized.normalize`; both are far inside REAL.) **Do not** lower the
+threshold for it. Two other local Downloads files were scored (0.283 abstain
+and 0.001 REAL) but their provenance is unverified, so they are excluded from
 all claims — see `PROVENANCE.md`. The honest fix is training on the target
 generator; the proxy retrain in §4 shows that adding a synthetic domain
 raises combined validation AUC (0.853 → 0.898 on the 422 set), but NFI
 itself was unavailable so no claim is made about Sora/Runway/Kling.
+
+---
+
+## 6. Follow-up: held-out conservative point and pulse measurement
+
+Added after the initial report. Only the exact files named in the follow-up
+brief were opened; no folder was scanned for new clips. These clips are
+held-out checks and were not used to tune any threshold.
+
+### 6.1 Conservative operating point check
+
+Three fixed points, no tuning on these clips:
+
+| Point | w | threshold | band | FAKE if | REAL if |
+|---|---:|---:|---:|---|---|
+| shipped | 0.50 | 0.499635 | ±0.10 | p > 0.599635 | p < 0.399635 |
+| conservative | 0.50 | 0.35 | ±0.15 | p > 0.50 | p < 0.20 |
+| rec80 | 0.45 | 0.20 | ±0.15 | p > 0.35 | p < 0.05 |
+
+Scores are recomputed fresh with the deployed appearance pipeline
+(`crops.face_crops` → `normalized.normalize` → `backend.appearance.vectors` →
+deployed `xclip.npz`/`moon.npz`). Shipped and conservative use p at
+w = 0.50; rec80 uses p at w = 0.45.
+`D:/generate a video of a indian man 257661 aki.mp4` is the single
+asserted-synthetic clip from §4. `real_1` (`real_1.mp4`, 1280×720, 15 fps,
+10.4 s, low-light laptop) is reported separately from the phone reals.
+
+| Clip | Role | p (w 0.50) | p (w 0.45) | Shipped | Conservative | rec80 |
+|---|---|---:|---:|---|---|---|
+| `real_1` | real - laptop 720p low-light | 0.8863 | 0.8975 | FAKE | FAKE | FAKE |
+| `real_2` | real - phone | 0.0018 | 0.0019 | REAL | REAL | REAL |
+| `real_3` | real - phone | 0.0156 | 0.0168 | REAL | REAL | REAL |
+| `real_4` | real - phone | 0.0305 | 0.0336 | REAL | REAL | REAL |
+| `real_5` | real - phone | 0.4312 | 0.4235 | LOW CONFIDENCE | LOW CONFIDENCE | FAKE |
+| `source_fake_1` | fake - source original | 0.8902 | 0.8825 | FAKE | FAKE | FAKE |
+| `source_fake_2` | fake - source original | 0.4367 | 0.4803 | LOW CONFIDENCE | LOW CONFIDENCE | FAKE |
+| `source_fake_3` | fake - source original | 0.6182 | 0.6564 | FAKE | FAKE | FAKE |
+| `source_fake_4` | fake - source original | 0.4044 | 0.3703 | LOW CONFIDENCE | LOW CONFIDENCE | FAKE |
+| `source_fake_5` | fake - source original | 0.9933 | 0.9937 | FAKE | FAKE | FAKE |
+| `gen_prompt_indian_man` | fake - generative (asserted) | 0.0018 | 0.0017 | REAL | REAL | REAL |
+
+| Scope | Point | Correct | Confident-wrong (FN / FP) | Abstain | False positives (confident, listed) |
+|---|---|---:|---|---:|---|
+| main10 | shipped | 6 | 1 (1 / 0) | 3 | none |
+| main10 | conservative | 6 | 1 (1 / 0) | 3 | none |
+| main10 | rec80 | 8 | 2 (1 / 1) | 0 | `real_5` |
+| laptop_real_1 | shipped | 0 | 1 (0 / 1) | 0 | `real_1` |
+| laptop_real_1 | conservative | 0 | 1 (0 / 1) | 0 | `real_1` |
+| laptop_real_1 | rec80 | 0 | 1 (0 / 1) | 0 | `real_1` |
+| phone_real | shipped | 3 | 0 (0 / 0) | 1 | none |
+| phone_real | conservative | 3 | 0 (0 / 0) | 1 | none |
+| phone_real | rec80 | 3 | 1 (0 / 1) | 0 | `real_5` |
+| source_fakes | shipped | 3 | 0 (0 / 0) | 2 | none |
+| source_fakes | conservative | 3 | 0 (0 / 0) | 2 | none |
+| source_fakes | rec80 | 5 | 0 (0 / 0) | 0 | none |
+| generative | shipped | 0 | 1 (1 / 0) | 0 | none |
+| generative | conservative | 0 | 1 (1 / 0) | 0 | none |
+| generative | rec80 | 0 | 1 (1 / 0) | 0 | none |
+| all11 | shipped | 6 | 2 (1 / 1) | 3 | `real_1` |
+| all11 | conservative | 6 | 2 (1 / 1) | 3 | `real_1` |
+| all11 | rec80 | 8 | 3 (1 / 2) | 0 | `real_1`, `real_5` |
+
+- **shipped** on the 10 clips excluding `real_1`: 6 correct, 1 confident-wrong, 3 abstain (confident FN 1: `gen_prompt_indian_man`; confident FP 0: none).
+- **conservative** on the 10 clips excluding `real_1`: 6 correct, 1 confident-wrong, 3 abstain (confident FN 1: `gen_prompt_indian_man`; confident FP 0: none).
+- **rec80** on the 10 clips excluding `real_1`: 8 correct, 2 confident-wrong, 0 abstain (confident FN 1: `gen_prompt_indian_man`; confident FP 1: `real_5`).
+- **`real_1` (reported separately; low-light 720p laptop real):** p = 0.8863 at w 0.50 (X-CLIP 0.7737, MoonViT 0.9988), p = 0.8975 at w 0.45 — a confident **false positive at all three points**. Both heads score it fake, MoonViT almost maximally.
+- **Conservative → rec80 on these 10 clips:** `real_5` (real) LOW CONFIDENCE → FAKE (confident-wrong); `source_fake_2` (fake) LOW CONFIDENCE → FAKE (correct); `source_fake_4` (fake) LOW CONFIDENCE → FAKE (correct). rec80 removes abstentions and recalls two more source fakes, but turns `real_5` (abstain at shipped/conservative) into a confident false positive; the generative clip is missed at every point.
+- **Why these scores differ from §2.4:** the stored `camera_appearance.json` / `original_vs_replay.json` scores came from the frozen FF++/RTFS `xclip_head.npz` + rPPG 55/45 blend (`sandbox/camera_score.py`), not the deployed appearance heads. Fresh deployed-head scores move by >0.05 on: `real_1` 0.0222 → 0.8863; `real_5` 0.0146 → 0.4312; `source_fake_1` 0.2502 → 0.8902; `source_fake_2` 0.0292 → 0.4367; `source_fake_3` 0.3243 → 0.6182; `source_fake_4` 0.5999 → 0.4044; `source_fake_5` 0.4887 → 0.9933. Use the table above.
+
+### 6.2 Pulse measurement (not classification)
+
+Measurement only: the rPPG CNN probability is not computed or used as a
+verdict. All frames are decoded (scaled to width ≤ 640 px), the face is
+tracked with the repository MediaPipe tracker (detect every 2nd frame,
+smoothed ROI rectangles), and mean skin-masked RGB (YCrCb gate) is sampled
+per frame in the forehead and left/right cheek ROIs. Each ROI trace is
+normalised, band-passed at 0.7–3.5 Hz (3rd-order zero-phase Butterworth),
+and projected with CHROM; the projection is
+`X − αY`, `X = 3R − 2G`, `Y = 1.5R + G − 1.5B`,
+`α = std(X)/std(Y)`. **Coherence** is the mean Pearson r of the forehead
+CHROM waveform against the two cheeks; **pulse-band SNR** is
+10·log10(peak-band power / rest-of-band power) on the ROI-averaged
+periodogram (`nfft` 32768), with peak band `f_peak ± max(0.10 Hz, 2/T)`.
+Pre-declared measurability gate: coherence ≥ 0.30 **and** SNR ≥ 0 dB
+(`good`: coherence ≥ 0.50 and SNR ≥ 6 dB). A BPM estimate is reported only
+for clips that pass the gate; otherwise BPM is **not measurable** and no
+number is given. Estimator self-test (`sandbox/calibration/pulse_sanity.py`,
+synthetic RGB only): an injected 72 BPM pulse is recovered at 72.3 BPM
+(coherence 0.659, SNR 4.02 dB); 78 BPM in an 8 s window is recovered at
+78.2 BPM (coherence 0.824, SNR 9.55 dB); pure noise is rejected (coherence
+0.082, SNR −6.74 dB). The gate is therefore not vacuous.
+
+| Clip | Group | Frames / duration (s) | ROI coverage F/L/R | Coherence (forehead-cheeks) | Pulse-band SNR (dB) | BPM | Waveform quality | Gate failed |
+|---|---|---:|---|---:|---:|---|---|---|
+| `real_2` | phone real | 250 / 16.625 | 100/100/100% | 0.077 | -6.72 | not measurable | not measurable | coherence 0.077 < 0.3; SNR -6.72 dB < 0.0 dB |
+| `real_3` | phone real | 429 / 17.225 | 100/100/100% | 0.389 | -1.28 | not measurable | not measurable | SNR -1.28 dB < 0.0 dB |
+| `real_4` | phone real | 505 / 16.833 | 100/100/100% | 0.620 | -2.56 | not measurable | not measurable | SNR -2.56 dB < 0.0 dB |
+| `real_5` | phone real | 492 / 16.451 | 100/100/100% | 0.247 | -7.54 | not measurable | not measurable | coherence 0.247 < 0.3; SNR -7.54 dB < 0.0 dB |
+| `source_fake_1` | source fake (original) | 472 / 15.892 | 100/97/100% | 0.108 | -6.67 | not measurable | not measurable | coherence 0.108 < 0.3; SNR -6.67 dB < 0.0 dB |
+| `source_fake_2` | source fake (original) | 458 / 15.267 | 100/100/100% | 0.038 | -6.95 | not measurable | not measurable | coherence 0.038 < 0.3; SNR -6.95 dB < 0.0 dB |
+| `source_fake_3` | source fake (original) | 516 / 17.2 | 100/100/100% | 0.191 | -5.26 | not measurable | not measurable | coherence 0.191 < 0.3; SNR -5.26 dB < 0.0 dB |
+| `source_fake_4` | source fake (original) | 477 / 15.9 | 100/100/100% | 0.000 | -3.39 | not measurable | not measurable | coherence 0.000 < 0.3; SNR -3.39 dB < 0.0 dB |
+| `source_fake_5` | source fake (original) | 475 / 15.833 | 100/100/100% | 0.091 | -6.42 | not measurable | not measurable | coherence 0.091 < 0.3; SNR -6.42 dB < 0.0 dB |
+| `gen_prompt_indian_man` | generative (asserted) | 192 / 8.0 | 100/100/100% | 0.090 | -0.56 | not measurable | not measurable | coherence 0.090 < 0.3; SNR -0.56 dB < 0.0 dB |
+
+- **Extraction failed on no clip.** All 10/10 clips were decoded and tracked end-to-end. ROI validity was 100% for every ROI except `source_fake_1` left cheek (96.6%); all are above the 85% coverage and 0.4 s max-gap gates. MediaPipe supplied every tracked detection except 3/258 detections on `source_fake_3`, which used the Haar fallback (all interpolated/smoothed by the repository tracker).
+- **Measurable pulse: 0/10 clips.** No clip passed the pre-declared gate, so BPM is **not measurable** for every clip.
+- **Phone reals (real_2..5):** `real_4` coherence 0.620, SNR -2.56 dB; `real_3` coherence 0.389, SNR -1.28 dB; `real_5` coherence 0.247, SNR -7.54 dB; `real_2` coherence 0.077, SNR -6.72 dB. The strongest is `real_4` by coherence (0.620) but its pulse-band SNR is -2.56 dB, i.e. the peak band carries less power than the rest of the 0.7–3.5 Hz band; this is a weak/borderline signal, not a measurable pulse.
+- **Source fakes (source_fake_1..5):** coherence 0.000–0.191, SNR -3.39 to -6.95 dB. No clip shows a coherent forehead–cheek pulse; none is measurable.
+- **Generative clip (`gen_prompt_indian_man`):** coherence 0.090, SNR -0.56 dB over its 8.0 s window (192 frames at 24 fps; frequency resolution 0.125 Hz, peak half-width 0.250 Hz). It fails the coherence gate; no pulse is measurable.
+- **Caveats:** one window per clip (15.3–17.2 s; 8.0 s for the generative clip), hand-held compressed phone/source videos, and a single skin-mask gate. `not measurable` means the signal did not pass the pre-declared quality gate in this recording; it is not proof that the person has no pulse. The rPPG CNN probability (≈ 0.542–0.545 for every clip) is neither used nor diagnostic.
 
 ---
 
@@ -304,6 +439,10 @@ D:/venv_calibration/Scripts/python.exe sandbox/calibration/worker.py 0 3
 D:/venv_calibration/Scripts/python.exe sandbox/calibration/worker.py 1 3
 D:/venv_calibration/Scripts/python.exe sandbox/calibration/worker.py 2 3
 python sandbox/calibration/stress_report.py    # Task 3 + generative JSON
+# follow-up (section 6): CPU only; MoonViT needs the pinned transformers venv
+D:/venv_calibration/Scripts/python.exe sandbox/calibration/conservative_check.py
+python sandbox/calibration/pulse.py            # pulse measurement only
+python sandbox/calibration/pulse_sanity.py     # estimator self-test (synthetic)
 python sandbox/calibration/fill_report.py      # render REPORT.md
 ```
 

@@ -1,0 +1,534 @@
+{
+  "method": {
+    "band_hz": [
+      0.7,
+      3.5
+    ],
+    "rois": [
+      "forehead",
+      "left_cheek",
+      "right_cheek"
+    ],
+    "chrom": "3R-2G - (std(3R-2G)/std(1.5R+G-1.5B))*(1.5R+G-1.5B)",
+    "coherence": "mean Pearson r of forehead CHROM vs each usable cheek",
+    "snr_db": "10*log10(peak-band PSD / rest-of-band PSD); peak band = f_peak +/- max(0.10 Hz, 2/T) covering the Hann main lobe",
+    "measurable_if": "coherence >= 0.3 and SNR >= 0.0 dB",
+    "good_if": "coherence >= 0.5 and SNR >= 6.0 dB",
+    "min_coverage": 0.85,
+    "max_gap_sec": 0.4,
+    "min_duration_sec": 4.0
+  },
+  "clips": [
+    {
+      "clip": "real_2",
+      "group": "phone_real",
+      "path": "D:\\datasets\\camera_test\\real_2.mp4",
+      "width": 640,
+      "height": 360,
+      "fps": 15.037,
+      "frames": 250,
+      "duration_sec": 16.625,
+      "tracker": {
+        "mediapipe": 125
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9035
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.7286
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_left_cheek": 0.0771308555022095,
+        "forehead_vs_right_cheek": 0.07715848730606077
+      },
+      "coherence": 0.0771,
+      "f_peak_hz": 1.3496,
+      "bpm": null,
+      "snr_db": -6.719,
+      "peak_halfwidth_hz": 0.1203,
+      "peak_concentration": 0.1755,
+      "resolution_hz": 0.0601,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "coherence 0.077 < 0.3; SNR -6.72 dB < 0.0 dB",
+      "elapsed_sec": 13.2
+    },
+    {
+      "clip": "real_3",
+      "group": "phone_real",
+      "path": "D:\\datasets\\camera_test\\real_3.mp4",
+      "width": 474,
+      "height": 850,
+      "fps": 24.905,
+      "frames": 429,
+      "duration_sec": 17.225,
+      "tracker": {
+        "mediapipe": 215
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9999
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9798
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9578
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_left_cheek": 0.3646575275488105,
+        "forehead_vs_right_cheek": 0.4129536100904143
+      },
+      "coherence": 0.3888,
+      "f_peak_hz": 0.8452,
+      "bpm": null,
+      "snr_db": -1.2763,
+      "peak_halfwidth_hz": 0.1161,
+      "peak_concentration": 0.4271,
+      "resolution_hz": 0.0581,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "SNR -1.28 dB < 0.0 dB",
+      "elapsed_sec": 11.1
+    },
+    {
+      "clip": "real_4",
+      "group": "phone_real",
+      "path": "D:\\datasets\\camera_test\\real_4.mp4",
+      "width": 478,
+      "height": 850,
+      "fps": 30.0,
+      "frames": 505,
+      "duration_sec": 16.833,
+      "tracker": {
+        "mediapipe": 253
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_left_cheek": 0.5583427132784979,
+        "forehead_vs_right_cheek": 0.6811243063565966
+      },
+      "coherence": 0.6197,
+      "f_peak_hz": 0.8368,
+      "bpm": null,
+      "snr_db": -2.565,
+      "peak_halfwidth_hz": 0.1188,
+      "peak_concentration": 0.3565,
+      "resolution_hz": 0.0594,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "SNR -2.56 dB < 0.0 dB",
+      "elapsed_sec": 12.9
+    },
+    {
+      "clip": "real_5",
+      "group": "phone_real",
+      "path": "D:\\datasets\\camera_test\\real_5.mp4",
+      "width": 576,
+      "height": 1024,
+      "fps": 29.906,
+      "frames": 492,
+      "duration_sec": 16.451,
+      "tracker": {
+        "mediapipe": 246
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9987
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9985
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_left_cheek": 0.26231890285156034,
+        "forehead_vs_right_cheek": 0.23140848726802601
+      },
+      "coherence": 0.2469,
+      "f_peak_hz": 0.7968,
+      "bpm": null,
+      "snr_db": -7.5441,
+      "peak_halfwidth_hz": 0.1216,
+      "peak_concentration": 0.1497,
+      "resolution_hz": 0.0608,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "coherence 0.247 < 0.3; SNR -7.54 dB < 0.0 dB",
+      "elapsed_sec": 15.7
+    },
+    {
+      "clip": "source_fake_1",
+      "group": "source_fake",
+      "path": "D:\\replay_sources\\source_fake_1.mp4",
+      "width": 640,
+      "height": 357,
+      "fps": 29.7,
+      "frames": 472,
+      "duration_sec": 15.892,
+      "tracker": {
+        "mediapipe": 236
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9999
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 0.9661,
+          "max_gap_sec": 0.337,
+          "ok": true,
+          "mean_skin_fraction": 0.9645
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9953
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_left_cheek": 0.08709765813564088,
+        "forehead_vs_right_cheek": 0.12916077238227527
+      },
+      "coherence": 0.1081,
+      "f_peak_hz": 1.9695,
+      "bpm": null,
+      "snr_db": -6.6669,
+      "peak_halfwidth_hz": 0.1258,
+      "peak_concentration": 0.1772,
+      "resolution_hz": 0.0629,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "coherence 0.108 < 0.3; SNR -6.67 dB < 0.0 dB",
+      "elapsed_sec": 16.7
+    },
+    {
+      "clip": "source_fake_2",
+      "group": "source_fake",
+      "path": "D:\\replay_sources\\source_fake_2.mp4",
+      "width": 640,
+      "height": 339,
+      "fps": 30.0,
+      "frames": 458,
+      "duration_sec": 15.267,
+      "tracker": {
+        "mediapipe": 229
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_left_cheek": -0.20620388359310945,
+        "forehead_vs_right_cheek": 0.28241487641805646
+      },
+      "coherence": 0.0381,
+      "f_peak_hz": 1.8576,
+      "bpm": null,
+      "snr_db": -6.9468,
+      "peak_halfwidth_hz": 0.131,
+      "peak_concentration": 0.168,
+      "resolution_hz": 0.0655,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "coherence 0.038 < 0.3; SNR -6.95 dB < 0.0 dB",
+      "elapsed_sec": 19.2
+    },
+    {
+      "clip": "source_fake_3",
+      "group": "source_fake",
+      "path": "D:\\replay_sources\\source_fake_3.mp4",
+      "width": 640,
+      "height": 352,
+      "fps": 30.0,
+      "frames": 516,
+      "duration_sec": 17.2,
+      "tracker": {
+        "mediapipe": 255,
+        "haar": 3
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9993
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9988
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_left_cheek": 0.21700399032207182,
+        "forehead_vs_right_cheek": 0.16435427754047868
+      },
+      "coherence": 0.1907,
+      "f_peak_hz": 0.8652,
+      "bpm": null,
+      "snr_db": -5.2562,
+      "peak_halfwidth_hz": 0.1163,
+      "peak_concentration": 0.2297,
+      "resolution_hz": 0.0581,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "coherence 0.191 < 0.3; SNR -5.26 dB < 0.0 dB",
+      "elapsed_sec": 18.8
+    },
+    {
+      "clip": "source_fake_4",
+      "group": "source_fake",
+      "path": "D:\\replay_sources\\source_fake_4.mp4",
+      "width": 640,
+      "height": 339,
+      "fps": 30.0,
+      "frames": 477,
+      "duration_sec": 15.9,
+      "tracker": {
+        "mediapipe": 239
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_left_cheek": 0.0901222753043607,
+        "forehead_vs_right_cheek": -0.08990213549412772
+      },
+      "coherence": 0.0001,
+      "f_peak_hz": 0.9421,
+      "bpm": null,
+      "snr_db": -3.394,
+      "peak_halfwidth_hz": 0.1258,
+      "peak_concentration": 0.314,
+      "resolution_hz": 0.0629,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "coherence 0.000 < 0.3; SNR -3.39 dB < 0.0 dB",
+      "elapsed_sec": 18.5
+    },
+    {
+      "clip": "source_fake_5",
+      "group": "source_fake",
+      "path": "D:\\replay_sources\\source_fake_5.mp4",
+      "width": 640,
+      "height": 355,
+      "fps": 30.0,
+      "frames": 475,
+      "duration_sec": 15.833,
+      "tracker": {
+        "mediapipe": 238
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 1.0
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_left_cheek": 0.2003289249747949,
+        "forehead_vs_right_cheek": -0.017890724643675655
+      },
+      "coherence": 0.0912,
+      "f_peak_hz": 1.2387,
+      "bpm": null,
+      "snr_db": -6.4205,
+      "peak_halfwidth_hz": 0.1263,
+      "peak_concentration": 0.1857,
+      "resolution_hz": 0.0632,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "coherence 0.091 < 0.3; SNR -6.42 dB < 0.0 dB",
+      "elapsed_sec": 16.7
+    },
+    {
+      "clip": "gen_prompt_indian_man",
+      "group": "generative",
+      "path": "D:\\generate a video of a indian man 257661 aki.mp4",
+      "width": 640,
+      "height": 360,
+      "fps": 24.0,
+      "frames": 192,
+      "duration_sec": 8.0,
+      "tracker": {
+        "mediapipe": 96
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9974
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.8693
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9997
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_left_cheek": 0.0307627450783571,
+        "forehead_vs_right_cheek": 0.14975690591492835
+      },
+      "coherence": 0.0903,
+      "f_peak_hz": 1.1323,
+      "bpm": null,
+      "snr_db": -0.5575,
+      "peak_halfwidth_hz": 0.25,
+      "peak_concentration": 0.468,
+      "resolution_hz": 0.125,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "coherence 0.090 < 0.3; SNR -0.56 dB < 0.0 dB",
+      "elapsed_sec": 5.6
+    }
+  ]
+}
