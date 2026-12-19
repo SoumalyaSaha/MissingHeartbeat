@@ -47,11 +47,11 @@
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;">
             <p class="drop-title" style="margin:0;">Drop a portrait video here</p>
-            <p class="drop-sub" style="margin:0;">MP4, WebM, or MOV · Minimum 6 seconds · Clear front-lit face</p>
+            <p class="drop-sub" style="margin:0;">MP4, MOV, WebM or MKV · Clear front-lit face</p>
           </div>
           <span class="btn btn-secondary" aria-hidden="true">Browse files</span>
         </label>
-        <input type="file" id="file" accept="video/*" aria-label="Choose a video file">
+        <input type="file" id="file" accept="video/*,.mp4,.mov,.webm,.mkv" aria-label="Choose a video file">
         <div class="collect-label" id="fileName" aria-live="polite"></div>
 
         <button class="btn btn-primary" id="btnAnalyze" type="button" disabled onclick="analyzeFile()">
@@ -77,7 +77,7 @@
           </div>
           <div class="windows">
             <span class="windows-label" id="windowsLabel">Windows analyzed</span>
-            <span class="windows-value muted" id="windowsValue" aria-live="off">0 / 18</span>
+            <span class="windows-value muted" id="windowsValue" aria-live="off">—</span>
           </div>
         </div>
 

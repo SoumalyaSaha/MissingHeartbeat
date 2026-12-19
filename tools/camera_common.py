@@ -26,7 +26,7 @@ def probe(path):
 def ensure_analyzable(path, out_dir):
     """Return a path usable by the extraction (resampled copy if needed)."""
     fps, n = probe(path)
-    if n >= MIN_FRAMES:
+    if n >= MIN_FRAMES or not (1 <= fps <= 240) or n <= 0:
         return path
     os.makedirs(out_dir, exist_ok=True)
     dest = os.path.join(out_dir, "resampled_" + os.path.splitext(os.path.basename(path))[0] + ".mp4")

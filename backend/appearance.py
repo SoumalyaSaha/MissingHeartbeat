@@ -78,7 +78,8 @@ def analyze(path):
     clips = face_crops(path)
     if not len(clips):
         return dict(label="LOW CONFIDENCE", prob_fake=None, verdict_score=None,
-                    verdict_basis="no-face")
+                    verdict_basis="no-face", n_windows=0, attempted_windows=3,
+                    message="No usable face detected.")
     recipe = json.loads((HEADS / "recipe.json").read_text())
     parts = {}
     for name, vector in zip(("xclip", "moon"), vectors(normalize(clips))):
@@ -88,5 +89,8 @@ def analyze(path):
     p = w * parts["xclip"] + (1-w)*parts["moon"]
     if not np.isfinite(p):
         raise ValueError("Nonfinite appearance score")
-    return dict(label=verdict(p, t), prob_fake=p, verdict_score=p, verdict_basis="xclip-moonvit",
+    disagreement = abs(parts["xclip"] - parts["moon"]) >= .15
+    return dict(label="LOW CONFIDENCE" if disagreement else verdict(p, t),
+                n_windows=len(clips), attempted_windows=3,
+                message="Appearance encoders disagree." if disagreement else None, prob_fake=p, verdict_score=p, verdict_basis="xclip-moonvit",
                 appearance=parts, threshold=t, abstention=[t-.1, t+.1])
