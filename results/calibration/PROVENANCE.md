@@ -14,9 +14,10 @@ are recorded below only so the numbers already quoted are traceable.
 
 Both were returned by enumerating `C:/Users/soumalyasaha/Downloads/*.mp4` on
 2026-12-19 while looking for local generative-video candidates (the same
-listing also contained `KOMPACTLM-photoreal-small.mp4`, `export-1797607149041.mp4`
-and two other clips that yielded no face crops). Nothing was downloaded for
-this study and no dataset manifest references either path.
+listing also contained `KOMPACTLM-photoreal-small.mp4` and
+`export-1797607149041.mp4`, neither of which yielded face crops). Nothing
+was downloaded for this study and no dataset manifest references either
+path.
 
 ## 1. `avatar-…-working-attempt-….mp4` — UNVERIFIED
 
