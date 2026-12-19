@@ -472,8 +472,10 @@ a{color:#A9CDBB}
  <div class="track"><div class="marker" id="marker"></div></div>
           <div class="ticks" id="ticks"></div><div class="track-labels"><span>0 · looks real</span><span class="mid">20–50 · we abstain</span><span>100 · synthetic</span></div>
           <div class="metrics" style="margin-top:18px">
-            <div class="metric"><span>Appearance ensemble</span><b id="evAppearance">—</b><p>X-CLIP + MoonViT. Drives the verdict.</p></div>
+            <div class="metric"><span>Appearance ensemble</span><b id="evAppearance">—</b><p>50/50 X-CLIP + MoonViT. Drives the verdict.</p></div>
             <div class="metric"><span>Pulse coherence</span><b id="evCoherence">—</b><div class="mini-bar"><i id="cohBar" style="width:0%"></i></div><p>Forehead and cheeks, together?</p></div>
+            <div class="metric"><span>X-CLIP score</span><b id="evXclip">—</b><p>Logistic head, frozen encoder.</p></div>
+            <div class="metric"><span>MoonViT score</span><b id="evMoon">—</b><p>MLP head, frozen encoder.</p></div>
             <div class="metric"><span>Windows scored</span><b id="evWindows">—</b><p>Face windows actually seen.</p></div>
             <div class="metric"><span>Decision</span><b id="evDecision">—</b><p id="evDecisionNote">20–50 abstains. Never forced.</p></div>
           </div>
@@ -568,7 +570,7 @@ a{color:#A9CDBB}
     <footer>
       <span><b>Measured, not claimed:</b> validation AUC 0.893 on 422 videos · DFDC sample AUC 0.775</span>
       <span>FaceForensics++ · RTFS-10k · Celeb-DF v2 · DFDC</span>
-      <span>Team Gradient Zero · PS-12 · DOOMSNIGHT</span>
+      <span>Team Gradient Zero</span>
     </footer>
   </main>
 </div>
@@ -583,7 +585,7 @@ const els={stage:$("stage"),drop:$("drop"),file:$("file"),preview:$("preview"),
  fileName:$("fileName"),fileInfo:$("fileInfo"),zone:$("zoneName"),btn:$("btnAnalyze"),
  btnText:$("btnText"),title:$("verdictTitle"),sub:$("verdictSub"),pill:$("verdictPill"),
  kicker:$("kicker"),copilot:$("copilotText"),score:$("scoreValue"),marker:$("marker"),
- evA:$("evAppearance"),evC:$("evCoherence"),cohBar:$("cohBar"),evW:$("evWindows"),
+ evA:$("evAppearance"),evC:$("evCoherence"),evX:$("evXclip"),evM:$("evMoon"),cohBar:$("cohBar"),evW:$("evWindows"),
  evD:$("evDecision"),evDN:$("evDecisionNote"),steps:$("steps"),wave:$("waveCanvas"),
  waveEmpty:$("waveEmpty"),mapImg:$("mapImg"),mapEmpty:$("mapEmpty")};
 let currentFile=null,stepTimer=null;
@@ -607,7 +609,7 @@ function fmtSize(b){return b>1048576?(b/1048576).toFixed(1)+" MB":Math.round(b/1
 function setFile(f){
   if(els.stage.classList.contains("scanning"))return;
   if(currentFile)URL.revokeObjectURL(els.preview.src);
-  for(const field of [els.score,els.evA,els.evC,els.evW,els.evD])field.textContent="—";
+  for(const field of [els.score,els.evA,els.evC,els.evX,els.evM,els.evW,els.evD])field.textContent="—";
   els.marker.style.display="none";lightTicks(null);
   $("gaugeArc").style.strokeDashoffset=245;els.cohBar.style.width="0%";
   els.wave.getContext("2d").clearRect(0,0,els.wave.width,els.wave.height);
@@ -686,11 +688,14 @@ function render(d){
   els.pill.className="pill "+(view==="low"?"warn":view);
   els.pill.textContent=view==="fake"?"Likely synthetic":view==="real"?"Likely real":"Inconclusive";
   els.kicker.textContent=d.verdict_basis==="xclip-moonvit"?"Verdict · X-CLIP + MoonViT ensemble":"Diagnostic verdict";
-  const reason=d.message || (view==="low"?"Fake score in the 20–50 abstention band.":view==="real"?"Fake score below 20%.":"Fake score above 50%.");
+  const band=Array.isArray(d.abstention)?d.abstention:[0.20,0.50];
+  const reason=d.message || (p===null?"No appearance score.":view==="low"?"Fake score in the "+band[0].toFixed(2)+"–"+band[1].toFixed(2)+" abstention band.":view==="real"?"Fake score below "+band[0].toFixed(2)+".":"Fake score above "+band[1].toFixed(2)+".");
   els.sub.textContent=reason;
-  els.copilot.textContent=reason+" "+(coh===null?"":"Pulse coherence "+coh.toFixed(3)+".")+" Appearance scores are estimates.";
+  els.copilot.textContent=reason+" "+(coh===null?"Pulse coherence unavailable.":"Pulse coherence "+coh.toFixed(3)+".")+" Appearance scores are estimates.";
   const a=d.appearance;
   $("parts").textContent=a?"X-CLIP "+(a.xclip*100).toFixed(2)+"% · MoonViT "+(a.moon*100).toFixed(2)+"% · Gap "+(100*Math.abs(a.xclip-a.moon)).toFixed(2)+" pp":"No usable appearance score";
+  els.evX.textContent=a?(a.xclip*100).toFixed(2)+"%":"—";
+  els.evM.textContent=a?(a.moon*100).toFixed(2)+"%":"—";
   els.wave.getContext("2d").clearRect(0,0,els.wave.width,els.wave.height);
   els.waveEmpty.style.display=d.waveforms?"none":"grid";
   els.waveEmpty.textContent="Pulse unavailable";

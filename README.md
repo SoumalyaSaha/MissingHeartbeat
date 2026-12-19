@@ -5,7 +5,7 @@ DOOMSNIGHT, GDG on Campus NSEC.
 
 > AI can fake a face. It cannot fake a heartbeat.
 
-![Full upload demo showing source_fake_5 classified FAKE at 99.57% with three measured pulse traces](docs/ui-screenshot.png)
+![Full-length glass/sage UI after analyzing source_fake_5](docs/ui-glass-sage.png)
 
 Uploaded videos are classified by two frozen appearance encoders with
 locally trained heads. The app also estimates pulse through remote

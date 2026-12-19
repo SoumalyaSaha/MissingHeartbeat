@@ -129,9 +129,9 @@ function draw(now){
 
   /* leader-line ROI labels, left */
   ctx.font="500 10px Inter,system-ui,sans-serif";ctx.textBaseline="middle";
-  const labels=[["FOREHEAD",-0.30,-0.62,"0.9"+(60+Math.floor(beat*9))],
-                ["L. CHEEK",-0.62,0.16,"0.9"+(41+Math.floor(beat*7))],
-                ["R. CHEEK",0.62,0.16,"0.9"+(37+Math.floor(beat*7))]];
+  const labels=[["FOREHEAD",-0.30,-0.62,"TRACKING"],
+                ["L. CHEEK",-0.62,0.16,"TRACKING"],
+                ["R. CHEEK",0.62,0.16,"TRACKING"]];
   labels.forEach(([name,fx,fy,val],i)=>{
     const px=cx+fx*rx,py=cy+fy*ry,lx=Math.max(14,cx-rx*1.95),ly=py+(i===2?34:0);
     const on=Math.floor(t/2.2)%3===i;
@@ -154,7 +154,7 @@ function draw(now){
     ctx.strokeStyle=`rgba(${i===1?WHT:LAV},0.9)`;ctx.lineWidth=1.2;ctx.stroke();
   });
   ctx.fillStyle=`rgba(${LAV},0.85)`;
-  ctx.fillText("SAMPLE",px0,cy+ry*0.78);ctx.fillText((t*30|0)+" F",px0,cy+ry*0.78+14);
+  ctx.fillText("SAMPLE",px0,cy+ry*0.78);ctx.fillText("LIVE",px0,cy+ry*0.78+14);
 
   /* top corners */
   ctx.fillStyle=`rgba(${WHT},0.8)`;if(!small){ctx.fillText("MEDICAL SCAN",16,20);
@@ -167,7 +167,7 @@ function draw(now){
   ctx.beginPath();
   for(let x=bx0;x<=bx1;x+=3){const u=(x-bx0)/(bx1-bx0);const y=by-wave(u*3.2,t,20);x===bx0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
   ctx.strokeStyle=`rgba(${LAV},0.9)`;ctx.lineWidth=1.3;ctx.stroke();
-  const label="PULSE COHERENCE  ·  "+(0.90+beat*0.06).toFixed(3)+"  ·  "+(68+Math.round(beat*4))+" BPM";
+  const label="PULSE COHERENCE  ·  ACQUIRING";
   ctx.fillStyle=`rgba(${LAV},0.92)`;ctx.fillText(label,(W-ctx.measureText(label).width)/2,H-16);
 
   raf=requestAnimationFrame(draw);
@@ -177,8 +177,4 @@ window.MHScan={
   stop(){running=false;cancelAnimationFrame(raf);cv.style.opacity="0";}
 };
 addEventListener("resize",()=>{if(running)resize();});
-/* preview: ?mock=scan loops the animation */
-if(new URLSearchParams(location.search).get("mock")==="scan"){
-  stage.classList.add("scanning");setTimeout(()=>MHScan.start(),60);
-}
 })();

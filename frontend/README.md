@@ -1,37 +1,27 @@
 # Frontend
 
-Plain HTML + CSS + vanilla JS, no build step, no CDN, no external fonts.
-Served as static files by the FastAPI backend (`backend/main.py` mounts this
-directory at `/`).
+Plain HTML + CSS + vanilla JS, no build step. Served as static files by the
+FastAPI backend (`backend/main.py` mounts this directory at `/`).
 
 ## Files
 
-- `index.html` - the workstation (idle / analyzing / verdict /
-  low-confidence / error states)
-- `styles.css` - design tokens and components (Stitch design system:
-  `#0a0e12` surface, `#ff3b4e` heartbeat red, ROI colours, type scale)
-- `app.js` - state machine, API wiring, waveform canvas
-- `mock.js` - canned responses for demos and screenshots
-- `shots.html` - screenshot harness (renders the app in a fixed-size iframe)
-- `screenshots/` - current Docker UI and historical state examples
+- `index.html` - the glass/sage workstation (idle / scanning / verdict /
+  abstention / error states) with inline design tokens and components
+- `scan.js` - the canvas face-scan animation shown while a video is analyzed
 
-## Mock mode
+There is no mock mode and no canned response: every verdict, fake score,
+X-CLIP/MoonViT score, coherence value and pulse waveform on the page comes
+from the backend response.
 
-`?mock=real`, `?mock=fake` or `?mock=low` renders canned responses and never
-touches the network (a MOCK badge is shown). Add `&state=idle|
-analyzing|real|fake|low|error` to jump straight to a state, e.g.
+## Backend contract
 
-```
-index.html?mock=fake&state=fake
-```
+Upload: `POST /analyze` (multipart `file`) returns
+`{label, prob_fake, verdict_score, appearance:{xclip,moon}, threshold,
+abstention, coherence, n_windows, waveforms:{forehead,left_cheek,right_cheek},
+ppg_map_png_base64, ...}`.
 
-## Real mode
-
-- Upload form: `POST /analyze` (multipart `file`) ->
-  `{label, prob_fake, coherence, n_windows, waveforms:{forehead,left_cheek,
-  right_cheek}, ppg_map_png_base64}`.
-
-The upload score comes from the DFDC-adapted appearance heads. The
-API supplies the verdict and abstention interval. Pulse traces and
-coherence provide supporting evidence when available. The footer reports
-the rounded 422-video validation AUC for the deployed heads.
+The backend decides the label with the combined gate: **REAL below 0.20**,
+**FAKE above 0.50**, otherwise **LOW CONFIDENCE**; it also abstains when the
+encoder gap exceeds 0.55, no usable face is found, or pulse coherence is
+unavailable. The frontend displays that label and the underlying values
+without re-deciding or inventing any of them.
