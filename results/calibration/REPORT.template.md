@@ -36,6 +36,7 @@ with raw error counts and per-class counts reported alongside it.
 | Follow-up held-out check, 10 clips excl. `real_1` (§6.1) | shipped 6/1/3; conservative 6/1/3; rec80 8/2/0 (extra confident FP `real_5`); `real_1` is a confident FP at all three |
 | Follow-up pulse measurement (§6.2) | **0/10 measurable**; extraction succeeded on all 10 |
 | Owner-recorded clips (§7) | pulse **0/2 measurable** (SNR −4.16 / −4.93 dB); conservative verdict **REAL / REAL** (p 0.021 / 0.002) |
+| Second owner-recorded check, 1080p pair (§8) | pulse **0/2 measurable** (coherence 0.182 / 0.230, SNR −6.58 / −4.42 dB); conservative verdicts **FAKE / LOW CONFIDENCE**; lower pair means than the 4K pair |
 
 The deployed heads are good rankers (AUC 0.91 / 0.93 / 0.77) but the shipped
 threshold is badly placed: it calls 52 FF++/RTFS fakes and 131 DFDC fakes
@@ -376,6 +377,33 @@ REAL < 0.20, else LOW CONFIDENCE).
 
 ---
 
+## 8. Second owner-recorded pair (1080p) and 4-clip comparison
+
+Two further owner-recorded real clips (label 0), labelled only by filename; no
+lighting or device attribution beyond the recorded source resolution is
+inferred. Only these paths were opened:
+
+- `D:/VID20261219071336.mp4`
+- `D:/VID20261219071420.mp4`
+
+Pulse measurement uses the identical pre-declared gate from §6.2 (CHROM,
+forehead + left/right cheek, 0.7–3.5 Hz, coherence ≥ 0.30 and SNR ≥ 0 dB); no
+gate or threshold was changed or tuned. Appearance scoring uses the deployed
+pipeline at the conservative point (w = 0.50, t = 0.35, band ±0.15:
+FAKE > 0.50, REAL < 0.20, else LOW CONFIDENCE).
+
+{{OWNER_1080_CLIPS}}
+
+{{OWNER_1080_NOTES}}
+
+### 8.1 Four-clip comparison: 4K pair (§7) vs 1080p pair
+
+{{OWNER_COMPARISON}}
+
+{{OWNER_COMPARISON_NOTES}}
+
+---
+
 ## Reproduce
 
 ```bash
@@ -396,6 +424,7 @@ D:/venv_calibration/Scripts/python.exe sandbox/calibration/conservative_check.py
 python sandbox/calibration/pulse.py            # pulse measurement only
 python sandbox/calibration/pulse_sanity.py     # estimator self-test (synthetic)
 D:/venv_calibration/Scripts/python.exe sandbox/calibration/owner_check.py  # §7 clips
+D:/venv_calibration/Scripts/python.exe sandbox/calibration/owner_check.py --batch 1080p  # §8 clips
 python sandbox/calibration/fill_report.py      # render REPORT.md
 ```
 

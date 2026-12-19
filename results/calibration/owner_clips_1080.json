@@ -1,0 +1,163 @@
+{
+  "batch": "1080p",
+  "settings": {
+    "conservative": {
+      "w": 0.5,
+      "t": 0.35,
+      "band": 0.15
+    },
+    "pulse_gate": {
+      "coherence_min": 0.3,
+      "snr_min_db": 0.0
+    }
+  },
+  "clips": [
+    {
+      "clip": "VID20261219071336",
+      "path": "D:\\VID20261219071336.mp4",
+      "label": 0,
+      "group": "owner_real",
+      "width": 640,
+      "height": 1138,
+      "fps": 30.006,
+      "frames": 772,
+      "duration_sec": 25.729,
+      "tracker": {
+        "mediapipe": 386
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9995
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9976
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 1.0,
+          "max_gap_sec": 0.0,
+          "ok": true,
+          "mean_skin_fraction": 0.9998
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_left_cheek": 0.21063671316620455,
+        "forehead_vs_right_cheek": 0.15346906738626795
+      },
+      "coherence_pairs": {
+        "forehead_vs_left_cheek": 0.2106,
+        "forehead_vs_right_cheek": 0.1535,
+        "left_cheek_vs_right_cheek": 0.0166
+      },
+      "coherence_roi": {
+        "forehead": 0.1821,
+        "left_cheek": 0.1136,
+        "right_cheek": 0.0851
+      },
+      "coherence": 0.1821,
+      "f_peak_hz": 0.8919,
+      "bpm": null,
+      "snr_db": -6.5817,
+      "peak_halfwidth_hz": 0.1,
+      "peak_concentration": 0.1801,
+      "resolution_hz": 0.0389,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "coherence 0.182 < 0.3; SNR -6.58 dB < 0.0 dB",
+      "elapsed_sec": 221.2,
+      "source_width": 1080,
+      "source_height": 1920,
+      "analysis_width": 640,
+      "analysis_height": 1138,
+      "appearance": {
+        "n_clips": 3,
+        "p_xclip": 0.9932707035048151,
+        "p_moon": 0.2216771738108407,
+        "p_w050": 0.6074739386578278,
+        "verdict_conservative": "FAKE"
+      },
+      "verdict_conservative": "FAKE",
+      "p_w050": 0.6074739386578278
+    },
+    {
+      "clip": "VID20261219071420",
+      "path": "D:\\VID20261219071420.mp4",
+      "label": 0,
+      "group": "owner_real",
+      "width": 640,
+      "height": 1138,
+      "fps": 29.934,
+      "frames": 836,
+      "duration_sec": 27.928,
+      "tracker": {
+        "mediapipe": 413,
+        "missing": 5
+      },
+      "roi": [
+        {
+          "roi": "forehead",
+          "coverage": 0.9952,
+          "max_gap_sec": 0.134,
+          "ok": true,
+          "mean_skin_fraction": 0.9936
+        },
+        {
+          "roi": "left_cheek",
+          "coverage": 0.9713,
+          "max_gap_sec": 0.768,
+          "ok": false,
+          "mean_skin_fraction": 0.9706
+        },
+        {
+          "roi": "right_cheek",
+          "coverage": 0.9976,
+          "max_gap_sec": 0.033,
+          "ok": true,
+          "mean_skin_fraction": 0.9949
+        }
+      ],
+      "coherence_detail": {
+        "forehead_vs_right_cheek": 0.23015938441012151
+      },
+      "coherence_pairs": {
+        "forehead_vs_right_cheek": 0.2302
+      },
+      "coherence_roi": {
+        "forehead": 0.2302,
+        "right_cheek": 0.2302
+      },
+      "coherence": 0.2302,
+      "f_peak_hz": 1.1337,
+      "bpm": null,
+      "snr_db": -4.4175,
+      "peak_halfwidth_hz": 0.1,
+      "peak_concentration": 0.2656,
+      "resolution_hz": 0.0358,
+      "measurable": false,
+      "waveform_quality": "not measurable",
+      "not_measurable_reason": "coherence 0.230 < 0.3; SNR -4.42 dB < 0.0 dB",
+      "elapsed_sec": 191.0,
+      "source_width": 1080,
+      "source_height": 1920,
+      "analysis_width": 640,
+      "analysis_height": 1138,
+      "appearance": {
+        "n_clips": 3,
+        "p_xclip": 0.500864394020585,
+        "p_moon": 0.24776164683658566,
+        "p_w050": 0.37431302042858533,
+        "verdict_conservative": "LOW CONFIDENCE"
+      },
+      "verdict_conservative": "LOW CONFIDENCE",
+      "p_w050": 0.37431302042858533
+    }
+  ]
+}

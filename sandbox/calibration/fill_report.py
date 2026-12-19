@@ -440,34 +440,35 @@ def _num(x, n=3):
     return "not measurable" if x is None else f"{x:.{n}f}"
 
 
+def _coh_or_excluded(d, key, n=3):
+    v = (d or {}).get(key)
+    return "excluded" if v is None else f"{v:.{n}f}"
+
+
 def owner_clips(owner):
     rows = owner["clips"]
     lines = [
         "**Clip metadata**",
         "",
-        "| Clip | Path | Bytes | Duration (s) | Source resolution | fps | Frames | Analysis resolution |",
-        "|---|---|---:|---:|---|---:|---:|---|",
+        "| Clip | Path | Duration (s) | Source resolution | fps | Frames | Analysis resolution |",
+        "|---|---|---:|---|---:|---:|---|",
     ]
     for r in rows:
-        try:
-            size = Path(r["path"]).stat().st_size
-        except OSError:
-            size = None
         src_res = (f"{r.get('source_width')}×{r.get('source_height')}"
                    if r.get("source_width") else
                    f"{r.get('width')}×{r.get('height')}")
         ana_res = f"{r.get('width')}×{r.get('height')}"
         lines.append(
             f"| `{r['clip']}` | `{r['path']}` | "
-            f"{size if size is not None else '-'} | {r.get('duration_sec')} | "
+            f"{r.get('duration_sec')} | "
             f"{src_res} | {r.get('fps')} | {r.get('frames')} | {ana_res} |"
         )
     lines += [
         "",
         "**Pulse measurement (same pre-declared gate as §6.2)**",
         "",
-        "| Clip | Face tracking | ROI coverage F/L/R | Gate coherence (F–L, F–R mean) | Coherence per ROI: F / L / R | Pulse-band SNR (dB) | BPM | Waveform quality |",
-        "|---|---|---|---:|---|---:|---|---|",
+        "| Clip | Face tracking | ROI coverage F/L/R | Gate coherence (F–L, F–R mean) | Coherence per ROI: F / L / R | Pairwise correlations F–L / F–R / L–R | Pulse-band SNR (dB) | BPM | Waveform quality |",
+        "|---|---|---|---:|---|---|---:|---|---|",
     ]
     for r in rows:
         if r.get("error"):
@@ -483,23 +484,34 @@ def owner_clips(owner):
             for x in roi)
         roi_coh = r.get("coherence_roi") or {}
         per_roi = " / ".join(
-            _num(roi_coh.get(k)) for k in
+            _coh_or_excluded(roi_coh, k) for k in
             ("forehead", "left_cheek", "right_cheek"))
+        pair_coh = r.get("coherence_pairs") or {}
+        pairs_txt = " / ".join(
+            _coh_or_excluded(pair_coh, k) for k in
+            ("forehead_vs_left_cheek", "forehead_vs_right_cheek",
+             "left_cheek_vs_right_cheek"))
         bpm = (f"{r['bpm']:.1f}" if r.get("bpm") is not None
                else "not measurable")
         lines.append(
             f"| `{r['clip']}` | {track} | {cov} | {_num(r.get('coherence'))} | "
-            f"{per_roi} | {_num(r.get('snr_db'), 2)} | {bpm} | "
+            f"{per_roi} | {pairs_txt} | {_num(r.get('snr_db'), 2)} | {bpm} | "
             f"{r.get('waveform_quality')} |"
         )
+    src_dims = sorted({
+        f"{r.get('source_width')}×{r.get('source_height')}"
+        for r in rows
+        if r.get("source_width") and r.get("source_height")})
+    src_txt = ", ".join(src_dims) if src_dims else "unknown-resolution"
     lines += [
         "",
         "`*` marks an ROI below the 85% coverage / 0.4 s gap validity gate; "
-        "the gate coherence is the mean of forehead–left and forehead–right "
-        "CHROM correlations (the pre-declared metric), while the per-ROI "
-        "column is each ROI's mean correlation with the other two. Both "
-        "clips are portrait 4K source videos; pulse tracking and ROI sampling "
-        "ran on the 640-wide analysis frames (same 640-wide preprocessing as "
+        "the gate coherence is the mean over usable forehead–cheek CHROM "
+        "correlations (forehead–left and forehead–right when both cheeks pass "
+        "the ROI gate), while the per-ROI column is each ROI's mean "
+        "correlation with the other valid ROIs. Source "
+        f"videos are portrait {src_txt}; pulse tracking and ROI sampling ran "
+        "on the 640-wide analysis frames (same 640-wide preprocessing as "
         "§6.2).",
         "",
         "**Appearance score, conservative point (w = 0.50, t = 0.35, band ±0.15)**",
@@ -524,8 +536,11 @@ def owner_clips_notes(owner):
             lines.append(f"- **`{r['clip']}`:** {r['error']}.")
             continue
         tr = r.get("tracker") or {}
-        det = sum(tr.values())
+        miss = int(tr.get("missing", 0))
+        det = sum(int(v) for k, v in tr.items() if k != "missing")
+        total = det + miss
         expect = (int(r.get("frames", 0)) + 1) // 2
+        shown_total = max(total, expect)
         roi = r.get("roi") or []
         roi_txt = "; ".join(
             f"{x['roi']} {100 * x['coverage']:.1f}%"
@@ -541,19 +556,151 @@ def owner_clips_notes(owner):
             result = ("**not measurable** — " + (r.get("not_measurable_reason") or
                       "below the pre-declared gate") + "; no BPM is reported.")
         lines.append(
-            f"- **`{r['clip']}`:** face tracking {det}/{expect} samples "
-            f"({', '.join(f'{k} {v}' for k, v in tr.items()) or 'none'}), "
+            f"- **`{r['clip']}`:** face tracking {det}/{shown_total} samples "
+            f"(expected {expect} at every 2nd frame; "
+            f"{', '.join(f'{k} {v}' for k, v in tr.items()) or 'none'}), "
             f"ROI validity {roi_txt}. Pulse: {result} "
             f"Appearance p = {_num(r.get('p_w050'))} (X-CLIP "
             f"{_num((r.get('appearance') or {}).get('p_xclip'))}, MoonViT "
             f"{_num((r.get('appearance') or {}).get('p_moon'))}), conservative "
             f"verdict **{r.get('verdict_conservative')}**."
         )
+        bad = [x for x in roi if not x.get("ok")]
+        if bad:
+            bad_txt = "; ".join(
+                f"`{x['roi']}` (coverage {100 * x['coverage']:.1f}%, "
+                f"max gap {x['max_gap_sec']:.2f} s > 0.4 s)"
+                for x in bad)
+            lines.append(
+                f"- **`{r['clip']}` ROI gate:** excluded {bad_txt}, so the "
+                "gate coherence is computed only over the remaining valid "
+                "forehead–cheek pair(s); excluded ROI coherence is not defined."
+            )
+    fps = [r for r in owner["clips"] if r.get("label") == 0
+           and r.get("verdict_conservative") == "FAKE"]
+    abstain = [r for r in owner["clips"] if r.get("label") == 0
+               and r.get("verdict_conservative") == "LOW CONFIDENCE"]
+    if fps or abstain:
+        parts = []
+        if fps:
+            parts.append("confident false positive (FAKE): " + ", ".join(
+                f"`{r['clip']}` p = {r['p_w050']:.3f}" for r in fps))
+        if abstain:
+            parts.append("abstain (LOW CONFIDENCE): " + ", ".join(
+                f"`{r['clip']}` p = {r['p_w050']:.3f}" for r in abstain))
+        lines.append(
+            "- **Verdict vs owner label (all real):** " + "; ".join(parts) + "."
+        )
     lines.append(
         "- Labels are filenames only; no artificial/natural-light attribution "
         "is inferred. The pulse gate, SNR definition and CHROM/band settings "
         "are unchanged from §6.2, and no threshold was tuned on these clips."
     )
+    return "\n".join(lines)
+
+
+def owner_comparison(owner, owner_1080):
+    lines = [
+        "| Clip | Pair | Source resolution | Duration (s) | Gate coherence | Per-ROI coherence F / L / R | SNR (dB) | Measurable / BPM | Conservative p / verdict |",
+        "|---|---|---|---:|---:|---|---:|---|---|",
+    ]
+    groups = [("4K", owner["clips"]), ("1080p", owner_1080["clips"])]
+    for pair, rows in groups:
+        for r in rows:
+            if r.get("error"):
+                lines.append(
+                    f"| `{r['clip']}` | {pair} | - | - | - | - | - | - | "
+                    f"error: {r['error']} |")
+                continue
+            a = r.get("appearance") or {}
+            roi_coh = r.get("coherence_roi") or {}
+            per_roi = " / ".join(
+                _coh_or_excluded(roi_coh, k) for k in
+                ("forehead", "left_cheek", "right_cheek"))
+            measurable = "yes" if r.get("measurable") else "no"
+            bpm = (f"{r['bpm']:.1f}" if r.get("bpm") is not None
+                   else "not measurable")
+            src = (f"{r.get('source_width')}×{r.get('source_height')}"
+                   if r.get("source_width") else
+                   f"{r.get('width')}×{r.get('height')}")
+            lines.append(
+                f"| `{r['clip']}` | {pair} | {src} | "
+                f"{r.get('duration_sec')} | {_num(r.get('coherence'))} | "
+                f"{per_roi} | {_num(r.get('snr_db'), 2)} | "
+                f"{measurable} / {bpm} | "
+                f"{_num(a.get('p_w050'), 4)} / **{r.get('verdict_conservative')}** |"
+            )
+    return "\n".join(lines)
+
+
+def owner_comparison_notes(owner, owner_1080):
+    groups = {}
+    for pair, data in (("4K", owner), ("1080p", owner_1080)):
+        rows = [r for r in data["clips"] if not r.get("error")]
+        groups[pair] = {
+            "n": len(rows),
+            "coh": [r["coherence"] for r in rows],
+            "snr": [r["snr_db"] for r in rows],
+            "meas": sum(1 for r in rows if r.get("measurable")),
+        }
+
+    def rng(vals):
+        return f"{min(vals):.3f}–{max(vals):.3f}" if vals else "n/a"
+
+    def mean(vals):
+        return sum(vals) / len(vals) if vals else float("nan")
+
+    c4, c1 = groups["4K"], groups["1080p"]
+    lines = []
+    if c4["n"] and c1["n"]:
+        lines.append(
+            "- **Values (4K vs 1080p):** gate coherence "
+            f"{rng(c4['coh'])} vs {rng(c1['coh'])} (mean "
+            f"{mean(c4['coh']):.3f} vs {mean(c1['coh']):.3f}); pulse-band SNR "
+            f"{min(c4['snr']):.2f} to {max(c4['snr']):.2f} dB vs "
+            f"{min(c1['snr']):.2f} to {max(c1['snr']):.2f} dB (mean "
+            f"{mean(c4['snr']):.2f} vs {mean(c1['snr']):.2f} dB)."
+        )
+        coh_better = mean(c1["coh"]) > mean(c4["coh"])
+        snr_better = mean(c1["snr"]) > mean(c4["snr"])
+        if coh_better and snr_better:
+            answer = ("On this pair the 1080p clips have **higher mean "
+                      "coherence and higher mean SNR** than the 4K pair.")
+        elif coh_better and not snr_better:
+            answer = ("On this pair the 1080p clips have **higher mean "
+                      "coherence but lower mean SNR** than the 4K pair.")
+        elif not coh_better and snr_better:
+            answer = ("On this pair the 1080p clips have **lower mean "
+                      "coherence but higher mean SNR** than the 4K pair.")
+        else:
+            answer = ("On this pair the 1080p clips have **lower mean "
+                      "coherence and lower mean SNR** than the 4K pair.")
+        lines.append("- **Does 1080p improve the signal?** " + answer +
+                     f" Measurable clips: 4K {c4['meas']}/{c4['n']}, "
+                     f"1080p {c1['meas']}/{c1['n']}.")
+    lines.append(
+        "- **Scope:** these are four separate recordings, two per resolution, "
+        "not a same-scene resolution-only manipulation; both are downscaled "
+        "to the same 640×1138 analysis frames. The comparison is descriptive "
+        "and does not isolate a resolution effect from clip content. The gate "
+        "is the same pre-declared coherence ≥ 0.30 and SNR ≥ 0 dB used in "
+        "§6.2–§8, with no tuning."
+    )
+    partial = []
+    for pair, data in (("4K", owner), ("1080p", owner_1080)):
+        for r in data["clips"]:
+            bad = [x["roi"] for x in (r.get("roi") or []) if not x.get("ok")]
+            if bad:
+                partial.append(
+                    f"`{r['clip']}` ({pair}) excluded {', '.join(bad)} "
+                    "from coherence under the pre-declared ROI gate"
+                )
+    if partial:
+        lines.append(
+            "- **ROI coverage caveat:** " + "; ".join(partial) +
+            ". For those clips gate coherence uses only the remaining valid "
+            "pair(s), not all three ROIs."
+        )
     return "\n".join(lines)
 
 
@@ -589,6 +736,23 @@ def main():
             text = text.replace("{{OWNER_CLIPS_NOTES}}", owner_clips_notes(owner))
         else:
             raise SystemExit("REPORT.template.md needs owner_clips.json")
+    need_1080 = any(tok in text for tok in (
+        "{{OWNER_1080_CLIPS}}", "{{OWNER_1080_NOTES}}",
+        "{{OWNER_COMPARISON}}", "{{OWNER_COMPARISON_NOTES}}"))
+    if need_1080:
+        owner_1080_path = RES / "owner_clips_1080.json"
+        owner_base_path = RES / "owner_clips.json"
+        if not owner_1080_path.exists() or not owner_base_path.exists():
+            raise SystemExit("REPORT.template.md needs owner_clips_1080.json "
+                             "and owner_clips.json")
+        owner_1080 = json.loads(owner_1080_path.read_text(encoding="utf-8"))
+        owner_base = json.loads(owner_base_path.read_text(encoding="utf-8"))
+        text = text.replace("{{OWNER_1080_CLIPS}}", owner_clips(owner_1080))
+        text = text.replace("{{OWNER_1080_NOTES}}", owner_clips_notes(owner_1080))
+        text = text.replace("{{OWNER_COMPARISON}}",
+                            owner_comparison(owner_base, owner_1080))
+        text = text.replace("{{OWNER_COMPARISON_NOTES}}",
+                            owner_comparison_notes(owner_base, owner_1080))
     OUT.write_text(text, encoding="utf-8")
     print(f"wrote {OUT} ({len(text)} chars)")
 

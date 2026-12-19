@@ -36,6 +36,7 @@ with raw error counts and per-class counts reported alongside it.
 | Follow-up held-out check, 10 clips excl. `real_1` (§6.1) | shipped 6/1/3; conservative 6/1/3; rec80 8/2/0 (extra confident FP `real_5`); `real_1` is a confident FP at all three |
 | Follow-up pulse measurement (§6.2) | **0/10 measurable**; extraction succeeded on all 10 |
 | Owner-recorded clips (§7) | pulse **0/2 measurable** (SNR −4.16 / −4.93 dB); conservative verdict **REAL / REAL** (p 0.021 / 0.002) |
+| Second owner-recorded check, 1080p pair (§8) | pulse **0/2 measurable** (coherence 0.182 / 0.230, SNR −6.58 / −4.42 dB); conservative verdicts **FAKE / LOW CONFIDENCE**; lower pair means than the 4K pair |
 
 The deployed heads are good rankers (AUC 0.91 / 0.93 / 0.77) but the shipped
 threshold is badly placed: it calls 52 FF++/RTFS fakes and 131 DFDC fakes
@@ -443,19 +444,19 @@ REAL < 0.20, else LOW CONFIDENCE).
 
 **Clip metadata**
 
-| Clip | Path | Bytes | Duration (s) | Source resolution | fps | Frames | Analysis resolution |
-|---|---|---:|---:|---|---:|---:|---|
-| `VID20261219070208` | `D:\VID20261219070208.mp4` | 154721916 | 24.462 | 2160×3840 | 30.005 | 734 | 640×1138 |
-| `VID20261219070501` | `D:\VID20261219070501.mp4` | 134459672 | 21.229 | 2160×3840 | 30.006 | 637 | 640×1138 |
+| Clip | Path | Duration (s) | Source resolution | fps | Frames | Analysis resolution |
+|---|---|---:|---|---:|---:|---|
+| `VID20261219070208` | `D:\VID20261219070208.mp4` | 24.462 | 2160×3840 | 30.005 | 734 | 640×1138 |
+| `VID20261219070501` | `D:\VID20261219070501.mp4` | 21.229 | 2160×3840 | 30.006 | 637 | 640×1138 |
 
 **Pulse measurement (same pre-declared gate as §6.2)**
 
-| Clip | Face tracking | ROI coverage F/L/R | Gate coherence (F–L, F–R mean) | Coherence per ROI: F / L / R | Pulse-band SNR (dB) | BPM | Waveform quality |
-|---|---|---|---:|---|---:|---|---|
-| `VID20261219070208` | mediapipe 367 | 100%/100%/100% | 0.307 | 0.307 / 0.173 / 0.294 | -4.16 | not measurable | not measurable |
-| `VID20261219070501` | mediapipe 319 | 100%/100%/100% | 0.545 | 0.545 / 0.497 / 0.451 | -4.93 | not measurable | not measurable |
+| Clip | Face tracking | ROI coverage F/L/R | Gate coherence (F–L, F–R mean) | Coherence per ROI: F / L / R | Pairwise correlations F–L / F–R / L–R | Pulse-band SNR (dB) | BPM | Waveform quality |
+|---|---|---|---:|---|---|---:|---|---|
+| `VID20261219070208` | mediapipe 367 | 100%/100%/100% | 0.307 | 0.307 / 0.173 / 0.294 | 0.186 / 0.428 / 0.160 | -4.16 | not measurable | not measurable |
+| `VID20261219070501` | mediapipe 319 | 100%/100%/100% | 0.545 | 0.545 / 0.497 / 0.451 | 0.592 / 0.498 / 0.403 | -4.93 | not measurable | not measurable |
 
-`*` marks an ROI below the 85% coverage / 0.4 s gap validity gate; the gate coherence is the mean of forehead–left and forehead–right CHROM correlations (the pre-declared metric), while the per-ROI column is each ROI's mean correlation with the other two. Both clips are portrait 4K source videos; pulse tracking and ROI sampling ran on the 640-wide analysis frames (same 640-wide preprocessing as §6.2).
+`*` marks an ROI below the 85% coverage / 0.4 s gap validity gate; the gate coherence is the mean over usable forehead–cheek CHROM correlations (forehead–left and forehead–right when both cheeks pass the ROI gate), while the per-ROI column is each ROI's mean correlation with the other valid ROIs. Source videos are portrait 2160×3840; pulse tracking and ROI sampling ran on the 640-wide analysis frames (same 640-wide preprocessing as §6.2).
 
 **Appearance score, conservative point (w = 0.50, t = 0.35, band ±0.15)**
 
@@ -464,9 +465,69 @@ REAL < 0.20, else LOW CONFIDENCE).
 | `VID20261219070208` | 3 | 0.012 | 0.030 | 0.021 | REAL |
 | `VID20261219070501` | 3 | 0.001 | 0.003 | 0.002 | REAL |
 
-- **`VID20261219070208`:** face tracking 367/367 samples (mediapipe 367), ROI validity forehead 100.0% (gap 0.00 s), skin 100.0%; left_cheek 100.0% (gap 0.00 s), skin 99.9%; right_cheek 100.0% (gap 0.00 s), skin 100.0%. Pulse: **not measurable** — SNR -4.16 dB < 0.0 dB; no BPM is reported. Appearance p = 0.021 (X-CLIP 0.012, MoonViT 0.030), conservative verdict **REAL**.
-- **`VID20261219070501`:** face tracking 319/319 samples (mediapipe 319), ROI validity forehead 100.0% (gap 0.00 s), skin 100.0%; left_cheek 100.0% (gap 0.00 s), skin 99.9%; right_cheek 100.0% (gap 0.00 s), skin 100.0%. Pulse: **not measurable** — SNR -4.93 dB < 0.0 dB; no BPM is reported. Appearance p = 0.002 (X-CLIP 0.001, MoonViT 0.003), conservative verdict **REAL**.
+- **`VID20261219070208`:** face tracking 367/367 samples (expected 367 at every 2nd frame; mediapipe 367), ROI validity forehead 100.0% (gap 0.00 s), skin 100.0%; left_cheek 100.0% (gap 0.00 s), skin 99.9%; right_cheek 100.0% (gap 0.00 s), skin 100.0%. Pulse: **not measurable** — SNR -4.16 dB < 0.0 dB; no BPM is reported. Appearance p = 0.021 (X-CLIP 0.012, MoonViT 0.030), conservative verdict **REAL**.
+- **`VID20261219070501`:** face tracking 319/319 samples (expected 319 at every 2nd frame; mediapipe 319), ROI validity forehead 100.0% (gap 0.00 s), skin 100.0%; left_cheek 100.0% (gap 0.00 s), skin 99.9%; right_cheek 100.0% (gap 0.00 s), skin 100.0%. Pulse: **not measurable** — SNR -4.93 dB < 0.0 dB; no BPM is reported. Appearance p = 0.002 (X-CLIP 0.001, MoonViT 0.003), conservative verdict **REAL**.
 - Labels are filenames only; no artificial/natural-light attribution is inferred. The pulse gate, SNR definition and CHROM/band settings are unchanged from §6.2, and no threshold was tuned on these clips.
+
+---
+
+## 8. Second owner-recorded pair (1080p) and 4-clip comparison
+
+Two further owner-recorded real clips (label 0), labelled only by filename; no
+lighting or device attribution beyond the recorded source resolution is
+inferred. Only these paths were opened:
+
+- `D:/VID20261219071336.mp4`
+- `D:/VID20261219071420.mp4`
+
+Pulse measurement uses the identical pre-declared gate from §6.2 (CHROM,
+forehead + left/right cheek, 0.7–3.5 Hz, coherence ≥ 0.30 and SNR ≥ 0 dB); no
+gate or threshold was changed or tuned. Appearance scoring uses the deployed
+pipeline at the conservative point (w = 0.50, t = 0.35, band ±0.15:
+FAKE > 0.50, REAL < 0.20, else LOW CONFIDENCE).
+
+**Clip metadata**
+
+| Clip | Path | Duration (s) | Source resolution | fps | Frames | Analysis resolution |
+|---|---|---:|---|---:|---:|---|
+| `VID20261219071336` | `D:\VID20261219071336.mp4` | 25.729 | 1080×1920 | 30.006 | 772 | 640×1138 |
+| `VID20261219071420` | `D:\VID20261219071420.mp4` | 27.928 | 1080×1920 | 29.934 | 836 | 640×1138 |
+
+**Pulse measurement (same pre-declared gate as §6.2)**
+
+| Clip | Face tracking | ROI coverage F/L/R | Gate coherence (F–L, F–R mean) | Coherence per ROI: F / L / R | Pairwise correlations F–L / F–R / L–R | Pulse-band SNR (dB) | BPM | Waveform quality |
+|---|---|---|---:|---|---|---:|---|---|
+| `VID20261219071336` | mediapipe 386 | 100%/100%/100% | 0.182 | 0.182 / 0.114 / 0.085 | 0.211 / 0.153 / 0.017 | -6.58 | not measurable | not measurable |
+| `VID20261219071420` | mediapipe 413, missing 5 | 100%/97%*/100% | 0.230 | 0.230 / excluded / 0.230 | excluded / 0.230 / excluded | -4.42 | not measurable | not measurable |
+
+`*` marks an ROI below the 85% coverage / 0.4 s gap validity gate; the gate coherence is the mean over usable forehead–cheek CHROM correlations (forehead–left and forehead–right when both cheeks pass the ROI gate), while the per-ROI column is each ROI's mean correlation with the other valid ROIs. Source videos are portrait 1080×1920; pulse tracking and ROI sampling ran on the 640-wide analysis frames (same 640-wide preprocessing as §6.2).
+
+**Appearance score, conservative point (w = 0.50, t = 0.35, band ±0.15)**
+
+| Clip | Face crops | X-CLIP | MoonViT | p (w 0.50) | Conservative verdict |
+|---|---:|---:|---:|---:|---|
+| `VID20261219071336` | 3 | 0.993 | 0.222 | 0.607 | FAKE |
+| `VID20261219071420` | 3 | 0.501 | 0.248 | 0.374 | LOW CONFIDENCE |
+
+- **`VID20261219071336`:** face tracking 386/386 samples (expected 386 at every 2nd frame; mediapipe 386), ROI validity forehead 100.0% (gap 0.00 s), skin 100.0%; left_cheek 100.0% (gap 0.00 s), skin 99.8%; right_cheek 100.0% (gap 0.00 s), skin 100.0%. Pulse: **not measurable** — coherence 0.182 < 0.3; SNR -6.58 dB < 0.0 dB; no BPM is reported. Appearance p = 0.607 (X-CLIP 0.993, MoonViT 0.222), conservative verdict **FAKE**.
+- **`VID20261219071420`:** face tracking 413/418 samples (expected 418 at every 2nd frame; mediapipe 413, missing 5), ROI validity forehead 99.5% (gap 0.13 s), skin 99.4%; left_cheek 97.1% (gap 0.77 s), skin 97.1%; right_cheek 99.8% (gap 0.03 s), skin 99.5%. Pulse: **not measurable** — coherence 0.230 < 0.3; SNR -4.42 dB < 0.0 dB; no BPM is reported. Appearance p = 0.374 (X-CLIP 0.501, MoonViT 0.248), conservative verdict **LOW CONFIDENCE**.
+- **`VID20261219071420` ROI gate:** excluded `left_cheek` (coverage 97.1%, max gap 0.77 s > 0.4 s), so the gate coherence is computed only over the remaining valid forehead–cheek pair(s); excluded ROI coherence is not defined.
+- **Verdict vs owner label (all real):** confident false positive (FAKE): `VID20261219071336` p = 0.607; abstain (LOW CONFIDENCE): `VID20261219071420` p = 0.374.
+- Labels are filenames only; no artificial/natural-light attribution is inferred. The pulse gate, SNR definition and CHROM/band settings are unchanged from §6.2, and no threshold was tuned on these clips.
+
+### 8.1 Four-clip comparison: 4K pair (§7) vs 1080p pair
+
+| Clip | Pair | Source resolution | Duration (s) | Gate coherence | Per-ROI coherence F / L / R | SNR (dB) | Measurable / BPM | Conservative p / verdict |
+|---|---|---|---:|---:|---|---:|---|---|
+| `VID20261219070208` | 4K | 2160×3840 | 24.462 | 0.307 | 0.307 / 0.173 / 0.294 | -4.16 | no / not measurable | 0.0212 / **REAL** |
+| `VID20261219070501` | 4K | 2160×3840 | 21.229 | 0.545 | 0.545 / 0.497 / 0.451 | -4.93 | no / not measurable | 0.0017 / **REAL** |
+| `VID20261219071336` | 1080p | 1080×1920 | 25.729 | 0.182 | 0.182 / 0.114 / 0.085 | -6.58 | no / not measurable | 0.6075 / **FAKE** |
+| `VID20261219071420` | 1080p | 1080×1920 | 27.928 | 0.230 | 0.230 / excluded / 0.230 | -4.42 | no / not measurable | 0.3743 / **LOW CONFIDENCE** |
+
+- **Values (4K vs 1080p):** gate coherence 0.307–0.545 vs 0.182–0.230 (mean 0.426 vs 0.206); pulse-band SNR -4.93 to -4.16 dB vs -6.58 to -4.42 dB (mean -4.55 vs -5.50 dB).
+- **Does 1080p improve the signal?** On this pair the 1080p clips have **lower mean coherence and lower mean SNR** than the 4K pair. Measurable clips: 4K 0/2, 1080p 0/2.
+- **Scope:** these are four separate recordings, two per resolution, not a same-scene resolution-only manipulation; both are downscaled to the same 640×1138 analysis frames. The comparison is descriptive and does not isolate a resolution effect from clip content. The gate is the same pre-declared coherence ≥ 0.30 and SNR ≥ 0 dB used in §6.2–§8, with no tuning.
+- **ROI coverage caveat:** `VID20261219071420` (1080p) excluded left_cheek from coherence under the pre-declared ROI gate. For those clips gate coherence uses only the remaining valid pair(s), not all three ROIs.
 
 ---
 
@@ -490,6 +551,7 @@ D:/venv_calibration/Scripts/python.exe sandbox/calibration/conservative_check.py
 python sandbox/calibration/pulse.py            # pulse measurement only
 python sandbox/calibration/pulse_sanity.py     # estimator self-test (synthetic)
 D:/venv_calibration/Scripts/python.exe sandbox/calibration/owner_check.py  # §7 clips
+D:/venv_calibration/Scripts/python.exe sandbox/calibration/owner_check.py --batch 1080p  # §8 clips
 python sandbox/calibration/fill_report.py      # render REPORT.md
 ```
 
