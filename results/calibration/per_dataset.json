@@ -1,0 +1,150 @@
+{
+  "settings": {
+    "deployed": {
+      "heads": "deployed",
+      "xclip_weight": 0.5,
+      "threshold": 0.49963460053677866,
+      "band": 0.1
+    },
+    "ff_rtfs_heads": {
+      "heads": "ff_rtfs",
+      "xclip_weight": 0.55,
+      "threshold": 0.5,
+      "band": 0.1
+    }
+  },
+  "datasets": {
+    "deployed": {
+      "FF++/RTFS val": {
+        "n": 244,
+        "pos": 128,
+        "neg": 116,
+        "auc": 0.9129849137931034,
+        "coverage": 0.8114754098360656,
+        "confident": 198,
+        "errors": 53,
+        "confident_error_rate": 0.2676767676767677,
+        "errors_per_100": 21.721311475409838,
+        "fake_total": 128,
+        "fake_flagged": 37,
+        "fake_missed_confident": 52,
+        "real_total": 116,
+        "real_cleared": 108,
+        "real_flagged_confident": 1,
+        "abstained": 46,
+        "by_source": {
+          "FF++": {
+            "n": 115,
+            "auc": 0.8641041162227603
+          },
+          "RTFS": {
+            "n": 129,
+            "auc": 0.9529727095516569
+          }
+        }
+      },
+      "Celeb-DF v2 val": {
+        "n": 178,
+        "pos": 89,
+        "neg": 89,
+        "auc": 0.9315742961747254,
+        "coverage": 0.8202247191011236,
+        "confident": 146,
+        "errors": 13,
+        "confident_error_rate": 0.08904109589041095,
+        "errors_per_100": 7.303370786516854,
+        "fake_total": 89,
+        "fake_flagged": 73,
+        "fake_missed_confident": 4,
+        "real_total": 89,
+        "real_cleared": 60,
+        "real_flagged_confident": 9,
+        "abstained": 32
+      },
+      "DFDC sample-400": {
+        "n": 400,
+        "pos": 323,
+        "neg": 77,
+        "auc": 0.7708978328173375,
+        "coverage": 0.83,
+        "confident": 332,
+        "errors": 136,
+        "confident_error_rate": 0.40963855421686746,
+        "errors_per_100": 34.0,
+        "fake_total": 323,
+        "fake_flagged": 133,
+        "fake_missed_confident": 131,
+        "real_total": 77,
+        "real_cleared": 63,
+        "real_flagged_confident": 5,
+        "abstained": 68
+      }
+    },
+    "ff_rtfs_heads": {
+      "FF++/RTFS val": {
+        "n": 244,
+        "pos": 128,
+        "neg": 116,
+        "auc": 0.9652478448275862,
+        "coverage": 0.8647540983606558,
+        "confident": 211,
+        "errors": 14,
+        "confident_error_rate": 0.06635071090047394,
+        "errors_per_100": 5.737704918032787,
+        "fake_total": 128,
+        "fake_flagged": 94,
+        "fake_missed_confident": 11,
+        "real_total": 116,
+        "real_cleared": 103,
+        "real_flagged_confident": 3,
+        "abstained": 33,
+        "by_source": {
+          "FF++": {
+            "n": 115,
+            "auc": 0.9134382566585957
+          },
+          "RTFS": {
+            "n": 129,
+            "auc": 0.9975633528265107
+          }
+        }
+      },
+      "Celeb-DF v2 val": {
+        "n": 178,
+        "pos": 89,
+        "neg": 89,
+        "auc": 0.7114000757480117,
+        "coverage": 0.6966292134831461,
+        "confident": 124,
+        "errors": 47,
+        "confident_error_rate": 0.3790322580645161,
+        "errors_per_100": 26.40449438202247,
+        "fake_total": 89,
+        "fake_flagged": 68,
+        "fake_missed_confident": 4,
+        "real_total": 89,
+        "real_cleared": 9,
+        "real_flagged_confident": 43,
+        "abstained": 54
+      },
+      "DFDC sample-400": {
+        "n": 400,
+        "pos": 323,
+        "neg": 77,
+        "auc": 0.6913272486027905,
+        "coverage": 0.725,
+        "confident": 290,
+        "errors": 123,
+        "confident_error_rate": 0.4241379310344828,
+        "errors_per_100": 30.75,
+        "fake_total": 323,
+        "fake_flagged": 117,
+        "fake_missed_confident": 118,
+        "real_total": 77,
+        "real_cleared": 50,
+        "real_flagged_confident": 5,
+        "abstained": 110
+      }
+    }
+  }
+}

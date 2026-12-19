@@ -1,0 +1,307 @@
+# Calibration study — validation only
+
+**Branch:** `experiment/calibration` (base `master` @ `9b01bcd`)
+**Scope:** no changes to `master`, the deployed model, the backend, or the
+locked FF++/RTFS test split. All selection uses the FF++/RTFS validation
+split, the Celeb-DF validation identities, and the public DFDC 400-file
+sample. The camera and demo clips (20 files across two held-out checks)
+are never used for selection; they only check a finished operating point.
+
+**Definitions.** For a score `p`, threshold `t` and abstain half-band `b`,
+a clip is *confident* when `|p - t| > b`; otherwise it abstains (LOW
+CONFIDENCE). *Confident errors* are wrong labels among confident clips.
+Because the DFDC sample is 323 fake / 77 real, the selection metric is the
+class-balanced error rate
+
+```
+BER = 0.5 * (confident FN / all fakes + confident FP / all reals)
+```
+
+with raw error counts and per-class counts reported alongside it.
+
+---
+
+## TL;DR
+
+| Item | Measured |
+|---|---|
+| Deployed heads, FF++/RTFS val AUC | **0.9130** (FF++ 0.864, RTFS 0.953) |
+| Deployed heads, Celeb-DF val AUC | **0.9316** |
+| Deployed heads, DFDC sample-400 AUC | **0.7709** |
+| Shipped operating point (w 0.50, t 0.4996, band ±0.10) | 202 confident errors, coverage 82.2%, BER 0.1997 |
+| Best at 80% coverage (w 0.45, t 0.20, band ±0.15) | **125 confident errors (−38%)**, BER **0.1649** |
+| Stress test (12 clips × recompress / downscale / crop) | AUC 0.917 → 0.778 / 0.806 / 0.944; coverage 0.92 → 0.67–0.75; rec80 errors 2/12 → 2 / 2 / 1 |
+| NFI text-to-video corpus | **not accessible**; no local copy or verified endpoint |
+| Proxy retrain with the available generative domain (Celeb-DF) | 422-video AUC 0.8531 → **0.8980**; 822-video AUC 0.7546 → **0.7924** |
+
+The deployed heads are good rankers (AUC 0.91 / 0.93 / 0.77) but the shipped
+threshold is badly placed: it calls 52 FF++/RTFS fakes and 131 DFDC fakes
+confident REAL. Lowering the threshold to 0.20 and widening the abstain band
+removes most of those errors at the same 80% coverage. The cost is more
+confident false positives on Celeb-DF reals (32/89 at the 80% point).
+
+---
+
+## 1. Per-dataset AUC and confident errors
+
+### 1.1 Deployed heads (`models/appearance`, w = 0.50, t = 0.4996, band ±0.10)
+
+| Dataset | n | AUC | Coverage | Confident | Errors | Errors/100 | Fake missed | Real flagged |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| FF++/RTFS val | 244 | 0.9130 | 0.81 | 198 | 53 | 21.72 | 52 | 1 |
+| — FF++ | 115 | 0.8641 | | | | | | |
+| — RTFS | 129 | 0.9530 | | | | | | |
+| Celeb-DF v2 val | 178 | 0.9316 | 0.82 | 146 | 13 | 7.30 | 4 | 9 |
+| DFDC sample-400 | 400 | 0.7709 | 0.83 | 332 | 136 | 34.00 | 131 | 5 |
+
+### 1.2 Frozen FF++/RTFS-only heads (`sandbox/cache/*_head.npz`, w = 0.55, t = 0.50, band ±0.10)
+
+| Dataset | n | AUC | Coverage | Confident | Errors | Errors/100 | Fake missed | Real flagged |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| FF++/RTFS val | 244 | **0.9652** | 0.86 | 211 | 14 | 5.74 | 11 | 3 |
+| — FF++ | 115 | 0.9134 | | | | | | |
+| — RTFS | 129 | 0.9976 | | | | | | |
+| Celeb-DF v2 val | 178 | 0.7114 | 0.70 | 124 | 47 | 26.40 | 4 | 43 |
+| DFDC sample-400 | 400 | 0.6913 | 0.72 | 290 | 123 | 30.75 | 118 | 5 |
+
+The 0.9652 headline is real but **in-distribution**: the same heads fall to
+0.711 on Celeb-DF and 0.691 on DFDC. The DFDC-adapted deployed heads trade a
+little FF++/RTFS AUC (0.9652 → 0.9130) for a large Celeb-DF gain (0.711 →
+0.932) and a DFDC gain (0.691 → 0.771).
+
+---
+
+## 2. Operating-point search (weight, threshold, abstain band)
+
+Grid: X-CLIP weight `w ∈ {0, 0.05, …, 1}`, threshold `t ∈ {0.05, …, 0.95}`,
+band `b ∈ {0, 0.02, 0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30}`.
+Pooled selection set: 822 videos (244 FF++/RTFS + 178 Celeb-DF + 400 DFDC).
+Objective: minimise pooled BER subject to coverage ≥ target; raw errors and
+per-dataset BER break ties. Camera/demo clips are **not** in the grid.
+
+### 2.1 Selected points (deployed heads)
+
+| Coverage target | w | t | band | Coverage | Confident | Errors | BER | FN | FP |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.80 | 0.45 | 0.20 | 0.15 | 0.800 | 658 | **125** | **0.1649** | 67 | 58 |
+| 0.85 | 0.35 | 0.16 | 0.10 | 0.850 | 699 | 139 | 0.1846 | 73 | 66 |
+| 0.90 | 0.50 | 0.28 | 0.10 | 0.903 | 742 | 177 | 0.2071 | 126 | 51 |
+| 0.95 | 0.20 | 0.20 | 0.02 | 0.953 | 783 | 191 | 0.2302 | 128 | 63 |
+
+Per-dataset breakdown at the 0.80 point:
+
+| Dataset | Coverage | Errors | BER | FN | FP |
+|---|---:|---:|---:|---:|---:|
+| FF++/RTFS val | 0.803 | 22 | 0.0900 | 12 | 10 |
+| Celeb-DF v2 val | 0.860 | 33 | 0.1854 | 1 | 32 |
+| DFDC sample-400 | 0.772 | 70 | 0.1875 | 54 | 16 |
+
+### 2.2 Shipped point vs candidates
+
+| Setting | w | t | band | Coverage | Errors | BER | Demo coverage | Demo errors | Demo FN | Demo FP |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Shipped | 0.50 | 0.4996 | 0.10 | 0.822 | 202 | 0.1997 | 0.80 | 1 | 0 | 1 |
+| **rec80** | **0.45** | **0.20** | **0.15** | **0.800** | **125** | **0.1649** | 0.90 | 2 | 0 | 2 |
+| rec85 | 0.35 | 0.16 | 0.10 | 0.850 | 139 | 0.1846 | 1.00 | 2 | 0 | 2 |
+| mid | 0.50 | 0.35 | 0.15 | 0.815 | 164 | 0.1781 | 0.70 | 1 | 0 | 1 |
+| conservative | 0.50 | 0.35 | 0.20 | 0.734 | 140 | 0.1474 | 0.70 | 1 | 0 | 1 |
+
+“Demo” is the ten held-out files in `sandbox/demo_check.json` (five
+Celeb-DF originals + five real phone recordings) scored by the deployed
+model. At `rec80` all five originals are confidently FAKE, two of five real
+clips are confidently FAKE (`real_1` at 0.890, `real_5` at 0.371), and one
+abstains. The shipped point flags one real clip and abstains on two fakes.
+(`demo_check.json` is an earlier scoring artifact; its per-clip scores differ
+from the newer `camera_appearance.json` used in §2.4, so the two checks are
+reported separately and neither is mixed into validation.)
+
+### 2.3 Leave-one-dataset-out stability (coverage target 0.80)
+
+| Held out | Selected on the other two | Held coverage | Held errors | Held BER | FN | FP |
+|---|---|---|---:|---:|---:|---:|---:|
+| FF++/RTFS | w 0.55, t 0.41, band 0.15 | 0.791 | 44 | 0.1727 | 42 | 2 |
+| Celeb-DF | w 0.70, t 0.06, band 0.05 | 0.854 | 50 | **0.2809** | 0 | 50 |
+| DFDC | w 0.65, t 0.21, band 0.15 | 0.757 | 76 | 0.1819 | 63 | 13 |
+
+The selected threshold is **not** stable across domains: holding out
+Celeb-DF produces a threshold that flags 50/89 reals. A single global
+threshold is a compromise; the wide band is what keeps it usable.
+
+### 2.4 Held-out camera / replay check (never used for selection)
+
+`D:/heartbeat/results/camera_appearance.json` holds the deployed appearance
+score for ten phone recordings: five real (`real_1..5`) and five recaptured
+screen fakes (`fake_1..5`). `original_vs_replay.json` holds the five original
+fake clips those recordings were made from. The stored score is the shipped
+blend at w = 0.50; candidate thresholds/bands are applied to it directly and
+the other candidate weights (≤ 0.05 away) are approximated. Only clips within
+0.05 of a boundary could flip (notably `fake_2` at 0.259, 0.001 below the
+`rec85` boundary of 0.26); no conclusion below depends on such a clip.
+
+| Setting | Recordings coverage | Recordings errors | Recordings TP / FN / FP | Originals errors | Originals TP / FN | Originals abstained |
+|---|---:|---:|---:|---:|---:|---:|
+| shipped | 10/10 | 4 | 1 / 4 / 0 | 3 | 1 / 3 | 1 |
+| **rec80** | 9/10 | 3 | 1 / 3 / 0 | 1 | 2 / 1 | 2 |
+| rec85 | 9/10 | 3 | 1 / 3 / 0 | 1 | 3 / 1 | 1 |
+| mid | 9/10 | 3 | 1 / 3 / 0 | 1 | 1 / 1 | 3 |
+
+No real phone recording is confidently FAKE at any candidate (all five score
+≤ 0.022). The failure is on the fake side: the recaptured screen videos score
+0.794, 0.259, 0.002, 0.032, 0.015, so at `rec80` only `fake_1` is flagged,
+`fake_2` abstains, and `fake_3..5` are confidently cleared. Their originals
+score 0.250, 0.029, 0.324, 0.600, 0.489. Re-encoding through a phone screen
+destroys the synthesis trace the appearance head relies on; this is not
+fixable by moving the threshold (it would take t < 0.03, which would flag the
+real clips). The rPPG branch does not rescue these clips either: its
+probability is ≈ 0.54 for every real and fake recording.
+
+---
+
+## 3. Stress test: recompression, downscale, centre crop
+
+Protocol: 12 held-out validation videos (3 each of FF++ real, FF++ fake,
+RTFS real, RTFS fake) × three transforms, plus the original cached
+embeddings. Transforms use `imageio-ffmpeg`:
+
+| Variant | Operation |
+|---|---|
+| `recompress` | H.264, CRF 35, `-preset veryfast`, audio dropped |
+| `downscale` | half width/height (`scale=trunc(iw/4)*2:…`), H.264 CRF 23 |
+| `crop` | centre 70% of width and height, H.264 CRF 23 |
+
+Metrics use the deployed heads; `rec80` = w 0.45, t 0.20, band 0.15.
+
+| Variant | n | AUC | mean p REAL | mean p FAKE | rec80 cov | rec80 errors | rec80 BER | rec80 FN / FP | shipped cov | shipped errors | shipped BER |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `original` | 12 | 0.9167 | 0.071 | 0.415 | 0.917 | 2 | 0.1667 | 1 / 1 | 0.750 | 2 | 0.1667 |
+| `recompress` | 12 | 0.7778 | 0.136 | 0.343 | 0.667 | 2 | 0.1667 | 1 / 1 | 0.667 | 3 | 0.2500 |
+| `downscale` | 12 | 0.8056 | 0.167 | 0.400 | 0.750 | 2 | 0.1667 | 0 / 2 | 0.667 | 3 | 0.2500 |
+| `crop` | 12 | 0.9444 | 0.096 | 0.514 | 0.750 | 1 | 0.0833 | 0 / 1 | 0.667 | 2 | 0.1667 |
+
+- **H.264 CRF 35 recompression**: AUC 0.9167 → 0.7778 (-0.1389); rec80 errors 2 → 2 (+0); coverage 0.917 → 0.667.
+- **half-resolution downscale**: AUC 0.9167 → 0.8056 (-0.1111); rec80 errors 2 → 2 (+0); coverage 0.917 → 0.750.
+- **centre 70% crop**: AUC 0.9167 → 0.9444 (+0.0278); rec80 errors 2 → 1 (-1); coverage 0.917 → 0.750.
+
+rPPG head on the same clips: `original` n=12 AUC=0.9444; `recompress` n=12 AUC=0.6944; `downscale` n=12 AUC=0.8611; `crop` n=11 AUC=0.7333. Its probabilities only move between ~0.542 and ~0.545 (class means 0.542 vs 0.545 on the originals); the apparent AUC is rank noise near the model's floor, with no usable absolute threshold. The appearance head carries the stress result.
+
+What actually moves: **coverage falls** (0.917 → 0.667 recompressed, 0.750 downscaled/cropped) because the transforms push clips into the abstain band. Recompression and downscale cost 0.14 and 0.11 AUC. On downscale a second real clip crosses the FAKE line (`ff_orig_198` 0.019 → 0.384), while `rtfs_uniface` (the only original false negative) is lifted from 0.405 to 0.435 and becomes a hit; net errors at `rec80` stay 2/12. Recompression keeps 2/12 by swapping which clips fail (uniface 0.405 → 0.025 becomes the miss; neuraltextures 0.239 → 0.454 becomes a hit). Centre crop resolves the uniface miss and gives 1/12. Under the shipped threshold the same transforms add a third error (2 → 3 on recompress and downscale).
+
+Caveat: 12 videos (6 real, 6 fake) is a small sample; one clip moves the error rate by 16.7 points and the AUC by up to 0.08. The direction (coverage loss, slight AUC loss) is more reliable than the exact magnitude, and crop's apparent gain is within sampling noise.
+
+---
+
+## 4. Generative / text-to-video (NFI)
+
+**NFI corpus:** not accessible from this machine. There is no local NFI
+directory, no NFI entry in the HuggingFace dataset cache, and no verified
+public endpoint was available. No synthetic NFI numbers are claimed.
+
+**Local generative clips.** The only local text-to-video-style clips are:
+
+| Clip | Label | Face crops | p@rec80 | X-CLIP | MoonViT | p_ff_rtfs | p_rPPG | Verdict @rec80 |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| `gen_prompt_indian_man` | fake | 3 | 0.000 | 0.000 | 0.000 | 0.004 | — | REAL |
+| `gen_avatar` | fake | 3 | 0.283 | 0.000 | 0.515 | 0.443 | — | LOW CONFIDENCE |
+| `gen_unknown_hash` | unlabelled | 3 | 0.001 | 0.000 | 0.002 | 0.097 | — | REAL |
+
+Two of the three clips are known synthetic: the filename of the first is a
+literal text-to-video prompt (`generate a video of a indian man …`), and the
+second is an avatar-render output. The third is a hash-named download whose
+origin is unverified, so it is reported but not counted as a labelled fake.
+
+All three land in the REAL / abstain region; none is flagged confidently
+FAKE at `rec80`. At `rec80` the cleanest
+text-to-video clip scores **0.00002** (both X-CLIP and MoonViT agree it is
+real), the avatar clip scores **0.283** (abstain; the shipped point calls it
+REAL at 0.257), and the unverified clip scores **0.001**. Even the frozen
+FF++/RTFS heads put the avatar at 0.443 and the prompt clip at 0.004. No
+threshold that keeps phone recordings real can catch the 0.00002 clip — it
+would require `t < 0.03`, flagging every real clip (all ≤ 0.022). This is the
+same domain failure the NFI corpus was meant to measure: the heads were
+trained on face-swap/re-enactment fakes, not on video generators.
+
+`p@rec80` is the recommended blend (w = 0.45, threshold 0.20); X-CLIP and
+MoonViT are the deployed-head probabilities behind it. `p_ff_rtfs` is the
+frozen FF++/RTFS-only blend (w = 0.55). Short clips (<243 frames) cannot
+produce an rPPG window, so `p_rPPG` is empty for them. `Label` is "fake" for
+clips known to be synthetic and "unlabelled" for the unverified hash-named
+download.
+
+**Proxy retrain.** The closest available generative domain is Celeb-DF v2
+synthesis (paired identities, train/val disjoint). Fixed recipes on the same
+selection set (422 FF++/RTFS + Celeb-DF; 822 with the DFDC sample):
+
+| Training data | FF++/RTFS AUC | Celeb-DF AUC | DFDC AUC | 422 AUC | 822 AUC |
+|---|---:|---:|---:|---:|---:|
+| FF++/RTFS only | 0.9652 | 0.7114 | 0.6913 | 0.8531 | 0.7546 |
+| FF++/RTFS + Celeb-DF train | 0.9331 | **0.9419** | 0.7198 | **0.8980** | 0.7924 |
+| FF++/RTFS + DFDC part01 train (deployed) | 0.9130 | 0.9316 | **0.7709** | 0.8809 | **0.8309** |
+
+Adding a generative domain raises combined validation AUC by +0.04 (422) to
++0.08 (822), but the gain is domain-specific: Celeb-DF adaptation is best on
+Celeb-DF and slightly worse on DFDC than DFDC adaptation, and every adapted
+recipe gives up 0.03–0.05 FF++/RTFS AUC. This is evidence that generative
+data helps; it is **not** evidence about Sora/Runway/Kling, which were not
+available.
+
+---
+
+## 5. Recommendation
+
+**For the stated objective (minimum confident errors at 80% coverage):**
+
+```
+w = 0.45, threshold = 0.20, band = ±0.15
+```
+
+Measured: coverage 80.0%, 125 confident errors (vs 202 shipped, −38%),
+BER 0.1649 (vs 0.1997), FF++/RTFS BER 0.090, Celeb-DF BER 0.185,
+DFDC BER 0.188. On the ten held-out demo files: 5/5 fakes confidently
+flagged, 2/5 reals confidently flagged, 1 abstain. On the ten held-out phone
+recordings: 5/5 reals cleared, 1/5 recaptured fakes flagged, 3/5 confident
+misses, 1 abstain; on the five originals only 2/5 flagged (see §2.4).
+
+**If real-person false positives matter more than fake recall:**
+
+```
+w = 0.50, threshold = 0.35, band = ±0.15
+```
+
+Measured: coverage 81.5%, 164 errors, BER 0.1781; held-out demo 3/5 fakes
+flagged, 1/5 reals flagged, 3 abstain. This is a strict improvement over the
+shipped point on validation BER without changing the demo false-positive
+count.
+
+**Generative clips are a model/domain failure, not a calibration failure.**
+The prompt-generated talking-head clip scores 0.00002 (both heads agree it
+is real), the avatar clip 0.283 (abstain at `rec80`, REAL at the shipped
+point), and the unverified hash-named clip 0.001. Even the FF++/RTFS-only
+heads put the prompt clip at 0.004. **Do not** lower the threshold for them:
+catching 0.00002 needs `t < 0.03`, which flags every real phone recording in
+§2.4 (all ≤ 0.022). The honest fix is training on the target generator;
+the proxy retrain in §4 shows that adding a synthetic domain raises combined
+validation AUC (0.853 → 0.898 on the 422 set), but NFI itself was unavailable
+so no claim is made about Sora/Runway/Kling.
+
+---
+
+## Reproduce
+
+```bash
+# from the worktree root
+python sandbox/calibration/per_dataset.py      # Task 1
+python sandbox/calibration/search.py           # Task 2
+python sandbox/calibration/candidates.py       # candidate comparison
+python sandbox/calibration/camera_eval.py      # held-out camera check
+python sandbox/calibration/retrain_proxy.py    # Task 4 proxy
+python sandbox/calibration/prepare_stress.py   # Task 3 prepare
+# 3 workers (CPU; MoonViT needs transformers 4.57.6, as pinned in Docker)
+D:/venv_calibration/Scripts/python.exe sandbox/calibration/worker.py 0 3
+D:/venv_calibration/Scripts/python.exe sandbox/calibration/worker.py 1 3
+D:/venv_calibration/Scripts/python.exe sandbox/calibration/worker.py 2 3
+python sandbox/calibration/stress_report.py    # Task 3 + generative JSON
+python sandbox/calibration/fill_report.py      # render REPORT.md
+```
+
+`results/calibration/*.json` hold the raw numbers; `artifacts/` (videos,
+embeddings, rPPG caches) is gitignored. The locked test split was not read.

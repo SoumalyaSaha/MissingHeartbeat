@@ -1,0 +1,74 @@
+{
+  "ff_rtfs": {
+    "training": "FF++/RTFS train only",
+    "xclip_weight": 0.55,
+    "FF++/RTFS val": {
+      "n": 244,
+      "auc": 0.9652478448275862
+    },
+    "Celeb-DF v2 val": {
+      "n": 178,
+      "auc": 0.7114000757480117
+    },
+    "DFDC sample-400": {
+      "n": 400,
+      "auc": 0.6913272486027905
+    },
+    "pooled 822": {
+      "n": 822,
+      "auc": 0.7546033622274757
+    },
+    "combined 422": {
+      "n": 422,
+      "auc": 0.8530515904237383
+    }
+  },
+  "rescue": {
+    "training": "FF++/RTFS + Celeb-DF train",
+    "xclip_weight": 0.5,
+    "FF++/RTFS val": {
+      "n": 244,
+      "auc": 0.9330549568965516
+    },
+    "Celeb-DF v2 val": {
+      "n": 178,
+      "auc": 0.9419265244287338
+    },
+    "DFDC sample-400": {
+      "n": 400,
+      "auc": 0.719794137750794
+    },
+    "pooled 822": {
+      "n": 822,
+      "auc": 0.7924087207775152
+    },
+    "combined 422": {
+      "n": 422,
+      "auc": 0.8979656063841743
+    }
+  },
+  "deployed": {
+    "training": "FF++/RTFS + DFDC part01 train",
+    "xclip_weight": 0.5,
+    "FF++/RTFS val": {
+      "n": 244,
+      "auc": 0.9129849137931034
+    },
+    "Celeb-DF v2 val": {
+      "n": 178,
+      "auc": 0.9315742961747254
+    },
+    "DFDC sample-400": {
+      "n": 400,
+      "auc": 0.7708978328173375
+    },
+    "pooled 822": {
+      "n": 822,
+      "auc": 0.830903598634095
+    },
+    "combined 422": {
+      "n": 422,
+      "auc": 0.8808811959087333
+    }
+  }
+}

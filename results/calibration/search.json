@@ -1,0 +1,1150 @@
+{
+  "grid": {
+    "weights": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "thresholds": [
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.09,
+      0.1,
+      0.11,
+      0.12,
+      0.13,
+      0.14,
+      0.15,
+      0.16,
+      0.17,
+      0.18,
+      0.19,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25,
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.31,
+      0.32,
+      0.33,
+      0.34,
+      0.35,
+      0.36,
+      0.37,
+      0.38,
+      0.39,
+      0.4,
+      0.41,
+      0.42,
+      0.43,
+      0.44,
+      0.45,
+      0.46,
+      0.47,
+      0.48,
+      0.49,
+      0.5,
+      0.51,
+      0.52,
+      0.53,
+      0.54,
+      0.55,
+      0.56,
+      0.57,
+      0.58,
+      0.59,
+      0.6,
+      0.61,
+      0.62,
+      0.63,
+      0.64,
+      0.65,
+      0.66,
+      0.67,
+      0.68,
+      0.69,
+      0.7,
+      0.71,
+      0.72,
+      0.73,
+      0.74,
+      0.75,
+      0.76,
+      0.77,
+      0.78,
+      0.79,
+      0.8,
+      0.81,
+      0.82,
+      0.83,
+      0.84,
+      0.85,
+      0.86,
+      0.87,
+      0.88,
+      0.89,
+      0.9,
+      0.91,
+      0.92,
+      0.93,
+      0.94,
+      0.95
+    ],
+    "bands": [
+      0.0,
+      0.02,
+      0.05,
+      0.08,
+      0.1,
+      0.12,
+      0.15,
+      0.2,
+      0.25,
+      0.3
+    ]
+  },
+  "targets": [
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "heads": {
+    "deployed": {
+      "weight_scan": [
+        {
+          "w": 0.0,
+          "pooled_auc": 0.8077226162332545,
+          "FF++/RTFS val": 0.8650996767241379,
+          "Celeb-DF v2 val": 0.8731220805453856,
+          "DFDC sample-400": 0.7427526034337181
+        },
+        {
+          "w": 0.05,
+          "pooled_auc": 0.816358024691358,
+          "FF++/RTFS val": 0.8861126077586207,
+          "Celeb-DF v2 val": 0.8958464840297942,
+          "DFDC sample-400": 0.7491455912508544
+        },
+        {
+          "w": 0.1,
+          "pooled_auc": 0.8199960598896769,
+          "FF++/RTFS val": 0.892645474137931,
+          "Celeb-DF v2 val": 0.9031687918192147,
+          "DFDC sample-400": 0.7542519400104539
+        },
+        {
+          "w": 0.15,
+          "pooled_auc": 0.8227278697136853,
+          "FF++/RTFS val": 0.896484375,
+          "Celeb-DF v2 val": 0.908344905946219,
+          "DFDC sample-400": 0.758674761770737
+        },
+        {
+          "w": 0.2,
+          "pooled_auc": 0.8249540320462306,
+          "FF++/RTFS val": 0.8999865301724138,
+          "Celeb-DF v2 val": 0.9125110465850271,
+          "DFDC sample-400": 0.7620521892967714
+        },
+        {
+          "w": 0.25,
+          "pooled_auc": 0.8261885999474653,
+          "FF++/RTFS val": 0.9024784482758621,
+          "Celeb-DF v2 val": 0.9150359803055169,
+          "DFDC sample-400": 0.764384222588557
+        },
+        {
+          "w": 0.3,
+          "pooled_auc": 0.827101392172314,
+          "FF++/RTFS val": 0.9051724137931034,
+          "Celeb-DF v2 val": 0.9154147203635904,
+          "DFDC sample-400": 0.7658718989988341
+        },
+        {
+          "w": 0.35,
+          "pooled_auc": 0.8283228263724717,
+          "FF++/RTFS val": 0.9068561422413793,
+          "Celeb-DF v2 val": 0.9190758742583006,
+          "DFDC sample-400": 0.767480197820755
+        },
+        {
+          "w": 0.4,
+          "pooled_auc": 0.8295573942737063,
+          "FF++/RTFS val": 0.910223599137931,
+          "Celeb-DF v2 val": 0.923242014897109,
+          "DFDC sample-400": 0.768847251819388
+        },
+        {
+          "w": 0.45,
+          "pooled_auc": 0.8303782505910166,
+          "FF++/RTFS val": 0.9110317887931034,
+          "Celeb-DF v2 val": 0.9267769221057948,
+          "DFDC sample-400": 0.7699730609947327
+        },
+        {
+          "w": 0.5,
+          "pooled_auc": 0.830903598634095,
+          "FF++/RTFS val": 0.9129849137931034,
+          "Celeb-DF v2 val": 0.9315742961747254,
+          "DFDC sample-400": 0.7708978328173375
+        },
+        {
+          "w": 0.55,
+          "pooled_auc": 0.8310415024954034,
+          "FF++/RTFS val": 0.9139278017241379,
+          "Celeb-DF v2 val": 0.9351092033834111,
+          "DFDC sample-400": 0.7723855092276144
+        },
+        {
+          "w": 0.6,
+          "pooled_auc": 0.8303454163383241,
+          "FF++/RTFS val": 0.9158809267241379,
+          "Celeb-DF v2 val": 0.9335942431511173,
+          "DFDC sample-400": 0.773310281050219
+        },
+        {
+          "w": 0.65,
+          "pooled_auc": 0.830069608615708,
+          "FF++/RTFS val": 0.9174973060344828,
+          "Celeb-DF v2 val": 0.9305643226865296,
+          "DFDC sample-400": 0.7732700735796711
+        },
+        {
+          "w": 0.7,
+          "pooled_auc": 0.8291962174940898,
+          "FF++/RTFS val": 0.9184401939655172,
+          "Celeb-DF v2 val": 0.9280393889660397,
+          "DFDC sample-400": 0.7725463391098066
+        },
+        {
+          "w": 0.75,
+          "pooled_auc": 0.828053585500394,
+          "FF++/RTFS val": 0.9194504310344827,
+          "Celeb-DF v2 val": 0.9256407019315743,
+          "DFDC sample-400": 0.7712999075228177
+        },
+        {
+          "w": 0.8,
+          "pooled_auc": 0.826799317047544,
+          "FF++/RTFS val": 0.9205280172413792,
+          "Celeb-DF v2 val": 0.9233682615831333,
+          "DFDC sample-400": 0.7710184552289816
+        },
+        {
+          "w": 0.85,
+          "pooled_auc": 0.8259324927764644,
+          "FF++/RTFS val": 0.921875,
+          "Celeb-DF v2 val": 0.9195808610023987,
+          "DFDC sample-400": 0.771541152346106
+        },
+        {
+          "w": 0.9,
+          "pooled_auc": 0.8243367480956133,
+          "FF++/RTFS val": 0.9232893318965517,
+          "Celeb-DF v2 val": 0.9132685267011742,
+          "DFDC sample-400": 0.7699730609947327
+        },
+        {
+          "w": 0.95,
+          "pooled_auc": 0.8221959548200684,
+          "FF++/RTFS val": 0.9230199353448276,
+          "Celeb-DF v2 val": 0.9088498926903168,
+          "DFDC sample-400": 0.7698122311125407
+        },
+        {
+          "w": 1.0,
+          "pooled_auc": 0.8139676910953506,
+          "FF++/RTFS val": 0.9225484913793104,
+          "Celeb-DF v2 val": 0.8944577704835247,
+          "DFDC sample-400": 0.7589562140645733
+        }
+      ],
+      "auc_best_weight": {
+        "w": 0.55,
+        "pooled_auc": 0.8310415024954034,
+        "FF++/RTFS val": 0.9139278017241379,
+        "Celeb-DF v2 val": 0.9351092033834111,
+        "DFDC sample-400": 0.7723855092276144
+      },
+      "selected": {
+        "0.8": {
+          "pooled_best": {
+            "w": 0.45,
+            "threshold": 0.2,
+            "band": 0.15,
+            "coverage": 0.8004866180048662,
+            "confident": 658,
+            "errors": 125,
+            "balanced_error": 0.16487391646966115,
+            "fn": 67,
+            "fp": 58,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.8032786885245902,
+                "errors": 22,
+                "balanced_error": 0.08997844827586207,
+                "fn": 12,
+                "fp": 10
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.8595505617977528,
+                "errors": 33,
+                "balanced_error": 0.1853932584269663,
+                "fn": 1,
+                "fp": 32
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.7725,
+                "errors": 70,
+                "balanced_error": 0.18748743516545374,
+                "fn": 54,
+                "fp": 16
+              }
+            ]
+          },
+          "robust_best": {
+            "w": 0.45,
+            "threshold": 0.2,
+            "band": 0.15,
+            "coverage": 0.8004866180048662,
+            "confident": 658,
+            "errors": 125,
+            "balanced_error": 0.16487391646966115,
+            "fn": 67,
+            "fp": 58,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.8032786885245902,
+                "errors": 22,
+                "balanced_error": 0.08997844827586207,
+                "fn": 12,
+                "fp": 10
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.8595505617977528,
+                "errors": 33,
+                "balanced_error": 0.1853932584269663,
+                "fn": 1,
+                "fp": 32
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.7725,
+                "errors": 70,
+                "balanced_error": 0.18748743516545374,
+                "fn": 54,
+                "fp": 16
+              }
+            ]
+          }
+        },
+        "0.85": {
+          "pooled_best": {
+            "w": 0.35,
+            "threshold": 0.16,
+            "band": 0.1,
+            "coverage": 0.8503649635036497,
+            "confident": 699,
+            "errors": 139,
+            "balanced_error": 0.18461386918833728,
+            "fn": 73,
+            "fp": 66,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.8319672131147541,
+                "errors": 25,
+                "balanced_error": 0.10250538793103448,
+                "fn": 13,
+                "fp": 12
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.898876404494382,
+                "errors": 37,
+                "balanced_error": 0.20786516853932585,
+                "fn": 1,
+                "fp": 36
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.84,
+                "errors": 77,
+                "balanced_error": 0.20821438623296207,
+                "fn": 59,
+                "fp": 18
+              }
+            ]
+          },
+          "robust_best": {
+            "w": 0.35,
+            "threshold": 0.16,
+            "band": 0.1,
+            "coverage": 0.8503649635036497,
+            "confident": 699,
+            "errors": 139,
+            "balanced_error": 0.18461386918833728,
+            "fn": 73,
+            "fp": 66,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.8319672131147541,
+                "errors": 25,
+                "balanced_error": 0.10250538793103448,
+                "fn": 13,
+                "fp": 12
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.898876404494382,
+                "errors": 37,
+                "balanced_error": 0.20786516853932585,
+                "fn": 1,
+                "fp": 36
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.84,
+                "errors": 77,
+                "balanced_error": 0.20821438623296207,
+                "fn": 59,
+                "fp": 18
+              }
+            ]
+          }
+        },
+        "0.9": {
+          "pooled_best": {
+            "w": 0.5,
+            "threshold": 0.28,
+            "band": 0.1,
+            "coverage": 0.902676399026764,
+            "confident": 742,
+            "errors": 177,
+            "balanced_error": 0.2070921985815603,
+            "fn": 126,
+            "fp": 51,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9139344262295082,
+                "errors": 41,
+                "balanced_error": 0.16338900862068967,
+                "fn": 33,
+                "fp": 8
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.9213483146067416,
+                "errors": 31,
+                "balanced_error": 0.17415730337078653,
+                "fn": 2,
+                "fp": 29
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.8875,
+                "errors": 105,
+                "balanced_error": 0.23177596397410638,
+                "fn": 91,
+                "fp": 14
+              }
+            ]
+          },
+          "robust_best": {
+            "w": 0.55,
+            "threshold": 0.29,
+            "band": 0.1,
+            "coverage": 0.9002433090024331,
+            "confident": 740,
+            "errors": 181,
+            "balanced_error": 0.20994877856579985,
+            "fn": 131,
+            "fp": 50,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9139344262295082,
+                "errors": 44,
+                "balanced_error": 0.17510775862068967,
+                "fn": 36,
+                "fp": 8
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.9269662921348315,
+                "errors": 32,
+                "balanced_error": 0.1797752808988764,
+                "fn": 2,
+                "fp": 30
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.88,
+                "errors": 105,
+                "balanced_error": 0.22188492621929154,
+                "fn": 93,
+                "fp": 12
+              }
+            ]
+          }
+        },
+        "0.95": {
+          "pooled_best": {
+            "w": 0.2,
+            "threshold": 0.2,
+            "band": 0.02,
+            "coverage": 0.9525547445255474,
+            "confident": 783,
+            "errors": 191,
+            "balanced_error": 0.23022064617809299,
+            "fn": 128,
+            "fp": 63,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9344262295081968,
+                "errors": 44,
+                "balanced_error": 0.17672413793103448,
+                "fn": 32,
+                "fp": 12
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.9438202247191011,
+                "errors": 34,
+                "balanced_error": 0.1910112359550562,
+                "fn": 3,
+                "fp": 31
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.9675,
+                "errors": 113,
+                "balanced_error": 0.2738329781673435,
+                "fn": 93,
+                "fp": 20
+              }
+            ]
+          },
+          "robust_best": {
+            "w": 0.45,
+            "threshold": 0.21,
+            "band": 0.05,
+            "coverage": 0.9501216545012166,
+            "confident": 781,
+            "errors": 190,
+            "balanced_error": 0.23437746256895192,
+            "fn": 121,
+            "fp": 69,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9344262295081968,
+                "errors": 43,
+                "balanced_error": 0.17281788793103448,
+                "fn": 31,
+                "fp": 12
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.9887640449438202,
+                "errors": 41,
+                "balanced_error": 0.2303370786516854,
+                "fn": 2,
+                "fp": 39
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.9425,
+                "errors": 106,
+                "balanced_error": 0.25310602709983515,
+                "fn": 88,
+                "fp": 18
+              }
+            ]
+          }
+        }
+      },
+      "leave_one_dataset_out_080": {
+        "FF++/RTFS val": {
+          "selected": {
+            "w": 0.55,
+            "threshold": 0.41,
+            "band": 0.15,
+            "coverage": 0.801038062283737
+          },
+          "held_coverage": 0.7909836065573771,
+          "held_errors": 44,
+          "held_balanced_error": 0.1726831896551724,
+          "held_fn": 42,
+          "held_fp": 2
+        },
+        "Celeb-DF v2 val": {
+          "selected": {
+            "w": 0.7,
+            "threshold": 0.06,
+            "band": 0.05,
+            "coverage": 0.8074534161490683
+          },
+          "held_coverage": 0.8539325842696629,
+          "held_errors": 50,
+          "held_balanced_error": 0.2808988764044944,
+          "held_fn": 0,
+          "held_fp": 50
+        },
+        "DFDC sample-400": {
+          "selected": {
+            "w": 0.65,
+            "threshold": 0.21,
+            "band": 0.15,
+            "coverage": 0.8009478672985783
+          },
+          "held_coverage": 0.7575,
+          "held_errors": 76,
+          "held_balanced_error": 0.1819388042298259,
+          "held_fn": 63,
+          "held_fp": 13
+        }
+      }
+    },
+    "ff_rtfs": {
+      "weight_scan": [
+        {
+          "w": 0.0,
+          "pooled_auc": 0.7279879169950092,
+          "FF++/RTFS val": 0.9147359913793103,
+          "Celeb-DF v2 val": 0.6776922105794722,
+          "DFDC sample-400": 0.7021832656507578
+        },
+        {
+          "w": 0.05,
+          "pooled_auc": 0.7419753086419753,
+          "FF++/RTFS val": 0.9287446120689655,
+          "Celeb-DF v2 val": 0.6831208180785253,
+          "DFDC sample-400": 0.6872260866068914
+        },
+        {
+          "w": 0.1,
+          "pooled_auc": 0.7469135802469136,
+          "FF++/RTFS val": 0.9363550646551724,
+          "Celeb-DF v2 val": 0.6837520515086479,
+          "DFDC sample-400": 0.6885127256644284
+        },
+        {
+          "w": 0.15,
+          "pooled_auc": 0.7510638297872341,
+          "FF++/RTFS val": 0.9412715517241379,
+          "Celeb-DF v2 val": 0.6866557252872112,
+          "DFDC sample-400": 0.6933376221301918
+        },
+        {
+          "w": 0.2,
+          "pooled_auc": 0.7535460992907802,
+          "FF++/RTFS val": 0.9449084051724139,
+          "Celeb-DF v2 val": 0.6928418129024113,
+          "DFDC sample-400": 0.6959913151863616
+        },
+        {
+          "w": 0.25,
+          "pooled_auc": 0.7541962174940898,
+          "FF++/RTFS val": 0.9480064655172413,
+          "Celeb-DF v2 val": 0.6962504734250726,
+          "DFDC sample-400": 0.697800651361023
+        },
+        {
+          "w": 0.3,
+          "pooled_auc": 0.7542684528500132,
+          "FF++/RTFS val": 0.9507004310344828,
+          "Celeb-DF v2 val": 0.6990279005176113,
+          "DFDC sample-400": 0.6984037634192432
+        },
+        {
+          "w": 0.35,
+          "pooled_auc": 0.7540320462306277,
+          "FF++/RTFS val": 0.9543372844827586,
+          "Celeb-DF v2 val": 0.7006691074359298,
+          "DFDC sample-400": 0.6967954645973221
+        },
+        {
+          "w": 0.4,
+          "pooled_auc": 0.7538350407144734,
+          "FF++/RTFS val": 0.956896551724138,
+          "Celeb-DF v2 val": 0.704077767958591,
+          "DFDC sample-400": 0.6932572071890958
+        },
+        {
+          "w": 0.45,
+          "pooled_auc": 0.7538744418177042,
+          "FF++/RTFS val": 0.9595905172413793,
+          "Celeb-DF v2 val": 0.7062239616210073,
+          "DFDC sample-400": 0.6912066261911463
+        },
+        {
+          "w": 0.5,
+          "pooled_auc": 0.7543012871027055,
+          "FF++/RTFS val": 0.962957974137931,
+          "Celeb-DF v2 val": 0.7088751420275219,
+          "DFDC sample-400": 0.6906437216034739
+        },
+        {
+          "w": 0.55,
+          "pooled_auc": 0.7546033622274757,
+          "FF++/RTFS val": 0.9652478448275862,
+          "Celeb-DF v2 val": 0.7114000757480117,
+          "DFDC sample-400": 0.6913272486027905
+        },
+        {
+          "w": 0.6,
+          "pooled_auc": 0.7525939059627003,
+          "FF++/RTFS val": 0.964776400862069,
+          "Celeb-DF v2 val": 0.7127887892942809,
+          "DFDC sample-400": 0.6910457963089542
+        },
+        {
+          "w": 0.65,
+          "pooled_auc": 0.7510309955345416,
+          "FF++/RTFS val": 0.9643049568965517,
+          "Celeb-DF v2 val": 0.7169549299330893,
+          "DFDC sample-400": 0.6908849664267622
+        },
+        {
+          "w": 0.7,
+          "pooled_auc": 0.7495206199106909,
+          "FF++/RTFS val": 0.9636988146551724,
+          "Celeb-DF v2 val": 0.7182173967933342,
+          "DFDC sample-400": 0.6897591572514173
+        },
+        {
+          "w": 0.75,
+          "pooled_auc": 0.748404255319149,
+          "FF++/RTFS val": 0.9639682112068965,
+          "Celeb-DF v2 val": 0.7193536169675546,
+          "DFDC sample-400": 0.6876281613123719
+        },
+        {
+          "w": 0.8,
+          "pooled_auc": 0.7469070133963751,
+          "FF++/RTFS val": 0.9635641163793104,
+          "Celeb-DF v2 val": 0.7185961368514077,
+          "DFDC sample-400": 0.6864219371959309
+        },
+        {
+          "w": 0.85,
+          "pooled_auc": 0.7450288941423693,
+          "FF++/RTFS val": 0.962957974137931,
+          "Celeb-DF v2 val": 0.7137987627824769,
+          "DFDC sample-400": 0.6853765429616823
+        },
+        {
+          "w": 0.9,
+          "pooled_auc": 0.7419227738376675,
+          "FF++/RTFS val": 0.9613415948275862,
+          "Celeb-DF v2 val": 0.7125362959222321,
+          "DFDC sample-400": 0.681999115435648
+        },
+        {
+          "w": 0.95,
+          "pooled_auc": 0.7375886524822695,
+          "FF++/RTFS val": 0.9580414870689654,
+          "Celeb-DF v2 val": 0.7103901022598157,
+          "DFDC sample-400": 0.6795866672027663
+        },
+        {
+          "w": 1.0,
+          "pooled_auc": 0.724074074074074,
+          "FF++/RTFS val": 0.9547413793103448,
+          "Celeb-DF v2 val": 0.7013003408660522,
+          "DFDC sample-400": 0.6698966668006915
+        }
+      ],
+      "auc_best_weight": {
+        "w": 0.55,
+        "pooled_auc": 0.7546033622274757,
+        "FF++/RTFS val": 0.9652478448275862,
+        "Celeb-DF v2 val": 0.7114000757480117,
+        "DFDC sample-400": 0.6913272486027905
+      },
+      "selected": {
+        "0.8": {
+          "pooled_best": {
+            "w": 0.15,
+            "threshold": 0.15,
+            "band": 0.05,
+            "coverage": 0.8017031630170316,
+            "confident": 659,
+            "errors": 167,
+            "balanced_error": 0.2257880220646178,
+            "fn": 83,
+            "fp": 84,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9057377049180327,
+                "errors": 18,
+                "balanced_error": 0.07556573275862069,
+                "fn": 5,
+                "fp": 13
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.7528089887640449,
+                "errors": 56,
+                "balanced_error": 0.3146067415730337,
+                "fn": 1,
+                "fp": 55
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.76,
+                "errors": 93,
+                "balanced_error": 0.2230911503357324,
+                "fn": 77,
+                "fp": 16
+              }
+            ]
+          },
+          "robust_best": {
+            "w": 0.2,
+            "threshold": 0.3,
+            "band": 0.1,
+            "coverage": 0.8041362530413625,
+            "confident": 661,
+            "errors": 194,
+            "balanced_error": 0.23045705279747833,
+            "fn": 134,
+            "fp": 60,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9016393442622951,
+                "errors": 20,
+                "balanced_error": 0.08257004310344827,
+                "fn": 9,
+                "fp": 11
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.702247191011236,
+                "errors": 44,
+                "balanced_error": 0.24719101123595505,
+                "fn": 5,
+                "fp": 39
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.79,
+                "errors": 130,
+                "balanced_error": 0.2506935788669535,
+                "fn": 120,
+                "fp": 10
+              }
+            ]
+          }
+        },
+        "0.85": {
+          "pooled_best": {
+            "w": 0.25,
+            "threshold": 0.21,
+            "band": 0.05,
+            "coverage": 0.851581508515815,
+            "confident": 700,
+            "errors": 183,
+            "balanced_error": 0.2482269503546099,
+            "fn": 90,
+            "fp": 93,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9344262295081968,
+                "errors": 19,
+                "balanced_error": 0.0798760775862069,
+                "fn": 5,
+                "fp": 14
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.8146067415730337,
+                "errors": 62,
+                "balanced_error": 0.348314606741573,
+                "fn": 2,
+                "fp": 60
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.8175,
+                "errors": 102,
+                "balanced_error": 0.2518595955128463,
+                "fn": 83,
+                "fp": 19
+              }
+            ]
+          },
+          "robust_best": {
+            "w": 0.8,
+            "threshold": 0.76,
+            "band": 0.05,
+            "coverage": 0.8527980535279805,
+            "confident": 701,
+            "errors": 252,
+            "balanced_error": 0.2714539007092199,
+            "fn": 207,
+            "fp": 45,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9344262295081968,
+                "errors": 34,
+                "balanced_error": 0.13321659482758622,
+                "fn": 33,
+                "fp": 1
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.7415730337078652,
+                "errors": 47,
+                "balanced_error": 0.2640449438202247,
+                "fn": 5,
+                "fp": 42
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.8525,
+                "errors": 171,
+                "balanced_error": 0.27459692010775605,
+                "fn": 169,
+                "fp": 2
+              }
+            ]
+          }
+        },
+        "0.9": {
+          "pooled_best": {
+            "w": 0.2,
+            "threshold": 0.19,
+            "band": 0.02,
+            "coverage": 0.902676399026764,
+            "confident": 742,
+            "errors": 202,
+            "balanced_error": 0.2675137903861308,
+            "fn": 107,
+            "fp": 95,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9590163934426229,
+                "errors": 19,
+                "balanced_error": 0.0798760775862069,
+                "fn": 5,
+                "fp": 14
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.8314606741573034,
+                "errors": 64,
+                "balanced_error": 0.3595505617977528,
+                "fn": 3,
+                "fp": 61
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.9,
+                "errors": 119,
+                "balanced_error": 0.2831209038639379,
+                "fn": 99,
+                "fp": 20
+              }
+            ]
+          },
+          "robust_best": {
+            "w": 0.7,
+            "threshold": 0.69,
+            "band": 0.02,
+            "coverage": 0.9148418491484185,
+            "confident": 752,
+            "errors": 273,
+            "balanced_error": 0.2968282111899133,
+            "fn": 221,
+            "fp": 52,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9672131147540983,
+                "errors": 38,
+                "balanced_error": 0.14964978448275862,
+                "fn": 35,
+                "fp": 3
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.8202247191011236,
+                "errors": 51,
+                "balanced_error": 0.2865168539325843,
+                "fn": 6,
+                "fp": 45
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.925,
+                "errors": 184,
+                "balanced_error": 0.3046117968718588,
+                "fn": 180,
+                "fp": 4
+              }
+            ]
+          }
+        },
+        "0.95": {
+          "pooled_best": {
+            "w": 0.15,
+            "threshold": 0.2,
+            "band": 0.02,
+            "coverage": 0.9574209245742092,
+            "confident": 787,
+            "errors": 250,
+            "balanced_error": 0.30009850275807726,
+            "fn": 169,
+            "fp": 81,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9713114754098361,
+                "errors": 25,
+                "balanced_error": 0.10290948275862069,
+                "fn": 12,
+                "fp": 13
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.9550561797752809,
+                "errors": 69,
+                "balanced_error": 0.38764044943820225,
+                "fn": 16,
+                "fp": 53
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.95,
+                "errors": 156,
+                "balanced_error": 0.31566885127256644,
+                "fn": 141,
+                "fp": 15
+              }
+            ]
+          },
+          "robust_best": {
+            "w": 0.1,
+            "threshold": 0.3,
+            "band": 0.05,
+            "coverage": 0.9525547445255474,
+            "confident": 783,
+            "errors": 280,
+            "balanced_error": 0.3092395587076438,
+            "fn": 221,
+            "fp": 59,
+            "per_dataset": [
+              {
+                "name": "FF++/RTFS val",
+                "coverage": 0.9713114754098361,
+                "errors": 38,
+                "balanced_error": 0.1536907327586207,
+                "fn": 25,
+                "fp": 13
+              },
+              {
+                "name": "Celeb-DF v2 val",
+                "coverage": 0.9325842696629213,
+                "errors": 58,
+                "balanced_error": 0.3258426966292135,
+                "fn": 22,
+                "fp": 36
+              },
+              {
+                "name": "DFDC sample-400",
+                "coverage": 0.95,
+                "errors": 184,
+                "balanced_error": 0.33428491013630335,
+                "fn": 174,
+                "fp": 10
+              }
+            ]
+          }
+        }
+      },
+      "leave_one_dataset_out_080": {
+        "FF++/RTFS val": {
+          "selected": {
+            "w": 0.05,
+            "threshold": 0.55,
+            "band": 0.25,
+            "coverage": 0.8096885813148789
+          },
+          "held_coverage": 0.8483606557377049,
+          "held_errors": 35,
+          "held_balanced_error": 0.13954741379310345,
+          "held_fn": 28,
+          "held_fp": 7
+        },
+        "Celeb-DF v2 val": {
+          "selected": {
+            "w": 0.85,
+            "threshold": 0.23,
+            "band": 0.15,
+            "coverage": 0.8059006211180124
+          },
+          "held_coverage": 0.9606741573033708,
+          "held_errors": 81,
+          "held_balanced_error": 0.4550561797752809,
+          "held_fn": 0,
+          "held_fp": 81
+        },
+        "DFDC sample-400": {
+          "selected": {
+            "w": 0.5,
+            "threshold": 0.46,
+            "band": 0.1,
+            "coverage": 0.8009478672985783
+          },
+          "held_coverage": 0.715,
+          "held_errors": 119,
+          "held_balanced_error": 0.22377467733504885,
+          "held_fn": 111,
+          "held_fp": 8
+        }
+      }
+    }
+  }
+}

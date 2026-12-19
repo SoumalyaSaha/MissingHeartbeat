@@ -24,3 +24,6 @@ data/*
 
 # python
 *.py[cod]
+
+# calibration study: keep JSON/report, not videos/embeddings/rPPG caches
+results/calibration/artifacts/

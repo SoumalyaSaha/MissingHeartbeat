@@ -1,0 +1,647 @@
+{
+  "shipped": {
+    "xclip_weight": 0.5,
+    "threshold": 0.49963460053677866,
+    "band": 0.1,
+    "camera": {
+      "per_clip": {
+        "real_1": {
+          "label": 0,
+          "p": 0.022163875732221668,
+          "verdict": "real"
+        },
+        "real_2": {
+          "label": 0,
+          "p": 2.3859527657084103e-06,
+          "verdict": "real"
+        },
+        "real_3": {
+          "label": 0,
+          "p": 0.0026405279754521515,
+          "verdict": "real"
+        },
+        "real_4": {
+          "label": 0,
+          "p": 1.2113150200357832e-05,
+          "verdict": "real"
+        },
+        "real_5": {
+          "label": 0,
+          "p": 0.01463244647751113,
+          "verdict": "real"
+        },
+        "fake_1": {
+          "label": 1,
+          "p": 0.7936180986092667,
+          "verdict": "fake"
+        },
+        "fake_2": {
+          "label": 1,
+          "p": 0.2587989576003257,
+          "verdict": "real"
+        },
+        "fake_3": {
+          "label": 1,
+          "p": 0.001866489262560399,
+          "verdict": "real"
+        },
+        "fake_4": {
+          "label": 1,
+          "p": 0.03177495873946904,
+          "verdict": "real"
+        },
+        "fake_5": {
+          "label": 1,
+          "p": 0.014757112755328495,
+          "verdict": "real"
+        }
+      },
+      "confident": 10,
+      "errors": 4,
+      "fake_flagged": 1,
+      "fake_missed": 4,
+      "real_flagged": 0,
+      "abstained": 0,
+      "fn": 4,
+      "fp": 0
+    },
+    "originals": {
+      "per_clip": {
+        "source_fake_1": {
+          "label": 1,
+          "p": 0.25019561206677815,
+          "verdict": "real"
+        },
+        "source_fake_2": {
+          "label": 1,
+          "p": 0.029237383332530564,
+          "verdict": "real"
+        },
+        "source_fake_3": {
+          "label": 1,
+          "p": 0.32428536940576796,
+          "verdict": "real"
+        },
+        "source_fake_4": {
+          "label": 1,
+          "p": 0.5999051655885757,
+          "verdict": "fake"
+        },
+        "source_fake_5": {
+          "label": 1,
+          "p": 0.48866125503328345,
+          "verdict": "abstain"
+        },
+        "real_1": {
+          "label": 0,
+          "p": 0.022163875732221668,
+          "verdict": "real"
+        },
+        "real_2": {
+          "label": 0,
+          "p": 2.3859527657084103e-06,
+          "verdict": "real"
+        },
+        "real_3": {
+          "label": 0,
+          "p": 0.0026405279754521515,
+          "verdict": "real"
+        },
+        "real_4": {
+          "label": 0,
+          "p": 1.2113150200357832e-05,
+          "verdict": "real"
+        },
+        "real_5": {
+          "label": 0,
+          "p": 0.01463244647751113,
+          "verdict": "real"
+        }
+      },
+      "confident": 9,
+      "errors": 3,
+      "fake_flagged": 1,
+      "fake_missed": 3,
+      "real_flagged": 0,
+      "abstained": 1,
+      "fn": 3,
+      "fp": 0
+    }
+  },
+  "rec80": {
+    "xclip_weight": 0.45,
+    "threshold": 0.2,
+    "band": 0.15,
+    "camera": {
+      "per_clip": {
+        "real_1": {
+          "label": 0,
+          "p": 0.022163875732221668,
+          "verdict": "real"
+        },
+        "real_2": {
+          "label": 0,
+          "p": 2.3859527657084103e-06,
+          "verdict": "real"
+        },
+        "real_3": {
+          "label": 0,
+          "p": 0.0026405279754521515,
+          "verdict": "real"
+        },
+        "real_4": {
+          "label": 0,
+          "p": 1.2113150200357832e-05,
+          "verdict": "real"
+        },
+        "real_5": {
+          "label": 0,
+          "p": 0.01463244647751113,
+          "verdict": "real"
+        },
+        "fake_1": {
+          "label": 1,
+          "p": 0.7936180986092667,
+          "verdict": "fake"
+        },
+        "fake_2": {
+          "label": 1,
+          "p": 0.2587989576003257,
+          "verdict": "abstain"
+        },
+        "fake_3": {
+          "label": 1,
+          "p": 0.001866489262560399,
+          "verdict": "real"
+        },
+        "fake_4": {
+          "label": 1,
+          "p": 0.03177495873946904,
+          "verdict": "real"
+        },
+        "fake_5": {
+          "label": 1,
+          "p": 0.014757112755328495,
+          "verdict": "real"
+        }
+      },
+      "confident": 9,
+      "errors": 3,
+      "fake_flagged": 1,
+      "fake_missed": 3,
+      "real_flagged": 0,
+      "abstained": 1,
+      "fn": 3,
+      "fp": 0
+    },
+    "originals": {
+      "per_clip": {
+        "source_fake_1": {
+          "label": 1,
+          "p": 0.25019561206677815,
+          "verdict": "abstain"
+        },
+        "source_fake_2": {
+          "label": 1,
+          "p": 0.029237383332530564,
+          "verdict": "real"
+        },
+        "source_fake_3": {
+          "label": 1,
+          "p": 0.32428536940576796,
+          "verdict": "abstain"
+        },
+        "source_fake_4": {
+          "label": 1,
+          "p": 0.5999051655885757,
+          "verdict": "fake"
+        },
+        "source_fake_5": {
+          "label": 1,
+          "p": 0.48866125503328345,
+          "verdict": "fake"
+        },
+        "real_1": {
+          "label": 0,
+          "p": 0.022163875732221668,
+          "verdict": "real"
+        },
+        "real_2": {
+          "label": 0,
+          "p": 2.3859527657084103e-06,
+          "verdict": "real"
+        },
+        "real_3": {
+          "label": 0,
+          "p": 0.0026405279754521515,
+          "verdict": "real"
+        },
+        "real_4": {
+          "label": 0,
+          "p": 1.2113150200357832e-05,
+          "verdict": "real"
+        },
+        "real_5": {
+          "label": 0,
+          "p": 0.01463244647751113,
+          "verdict": "real"
+        }
+      },
+      "confident": 8,
+      "errors": 1,
+      "fake_flagged": 2,
+      "fake_missed": 1,
+      "real_flagged": 0,
+      "abstained": 2,
+      "fn": 1,
+      "fp": 0
+    }
+  },
+  "rec85": {
+    "xclip_weight": 0.35,
+    "threshold": 0.16,
+    "band": 0.1,
+    "camera": {
+      "per_clip": {
+        "real_1": {
+          "label": 0,
+          "p": 0.022163875732221668,
+          "verdict": "real"
+        },
+        "real_2": {
+          "label": 0,
+          "p": 2.3859527657084103e-06,
+          "verdict": "real"
+        },
+        "real_3": {
+          "label": 0,
+          "p": 0.0026405279754521515,
+          "verdict": "real"
+        },
+        "real_4": {
+          "label": 0,
+          "p": 1.2113150200357832e-05,
+          "verdict": "real"
+        },
+        "real_5": {
+          "label": 0,
+          "p": 0.01463244647751113,
+          "verdict": "real"
+        },
+        "fake_1": {
+          "label": 1,
+          "p": 0.7936180986092667,
+          "verdict": "fake"
+        },
+        "fake_2": {
+          "label": 1,
+          "p": 0.2587989576003257,
+          "verdict": "abstain"
+        },
+        "fake_3": {
+          "label": 1,
+          "p": 0.001866489262560399,
+          "verdict": "real"
+        },
+        "fake_4": {
+          "label": 1,
+          "p": 0.03177495873946904,
+          "verdict": "real"
+        },
+        "fake_5": {
+          "label": 1,
+          "p": 0.014757112755328495,
+          "verdict": "real"
+        }
+      },
+      "confident": 9,
+      "errors": 3,
+      "fake_flagged": 1,
+      "fake_missed": 3,
+      "real_flagged": 0,
+      "abstained": 1,
+      "fn": 3,
+      "fp": 0
+    },
+    "originals": {
+      "per_clip": {
+        "source_fake_1": {
+          "label": 1,
+          "p": 0.25019561206677815,
+          "verdict": "abstain"
+        },
+        "source_fake_2": {
+          "label": 1,
+          "p": 0.029237383332530564,
+          "verdict": "real"
+        },
+        "source_fake_3": {
+          "label": 1,
+          "p": 0.32428536940576796,
+          "verdict": "fake"
+        },
+        "source_fake_4": {
+          "label": 1,
+          "p": 0.5999051655885757,
+          "verdict": "fake"
+        },
+        "source_fake_5": {
+          "label": 1,
+          "p": 0.48866125503328345,
+          "verdict": "fake"
+        },
+        "real_1": {
+          "label": 0,
+          "p": 0.022163875732221668,
+          "verdict": "real"
+        },
+        "real_2": {
+          "label": 0,
+          "p": 2.3859527657084103e-06,
+          "verdict": "real"
+        },
+        "real_3": {
+          "label": 0,
+          "p": 0.0026405279754521515,
+          "verdict": "real"
+        },
+        "real_4": {
+          "label": 0,
+          "p": 1.2113150200357832e-05,
+          "verdict": "real"
+        },
+        "real_5": {
+          "label": 0,
+          "p": 0.01463244647751113,
+          "verdict": "real"
+        }
+      },
+      "confident": 9,
+      "errors": 1,
+      "fake_flagged": 3,
+      "fake_missed": 1,
+      "real_flagged": 0,
+      "abstained": 1,
+      "fn": 1,
+      "fp": 0
+    }
+  },
+  "mid": {
+    "xclip_weight": 0.5,
+    "threshold": 0.35,
+    "band": 0.15,
+    "camera": {
+      "per_clip": {
+        "real_1": {
+          "label": 0,
+          "p": 0.022163875732221668,
+          "verdict": "real"
+        },
+        "real_2": {
+          "label": 0,
+          "p": 2.3859527657084103e-06,
+          "verdict": "real"
+        },
+        "real_3": {
+          "label": 0,
+          "p": 0.0026405279754521515,
+          "verdict": "real"
+        },
+        "real_4": {
+          "label": 0,
+          "p": 1.2113150200357832e-05,
+          "verdict": "real"
+        },
+        "real_5": {
+          "label": 0,
+          "p": 0.01463244647751113,
+          "verdict": "real"
+        },
+        "fake_1": {
+          "label": 1,
+          "p": 0.7936180986092667,
+          "verdict": "fake"
+        },
+        "fake_2": {
+          "label": 1,
+          "p": 0.2587989576003257,
+          "verdict": "abstain"
+        },
+        "fake_3": {
+          "label": 1,
+          "p": 0.001866489262560399,
+          "verdict": "real"
+        },
+        "fake_4": {
+          "label": 1,
+          "p": 0.03177495873946904,
+          "verdict": "real"
+        },
+        "fake_5": {
+          "label": 1,
+          "p": 0.014757112755328495,
+          "verdict": "real"
+        }
+      },
+      "confident": 9,
+      "errors": 3,
+      "fake_flagged": 1,
+      "fake_missed": 3,
+      "real_flagged": 0,
+      "abstained": 1,
+      "fn": 3,
+      "fp": 0
+    },
+    "originals": {
+      "per_clip": {
+        "source_fake_1": {
+          "label": 1,
+          "p": 0.25019561206677815,
+          "verdict": "abstain"
+        },
+        "source_fake_2": {
+          "label": 1,
+          "p": 0.029237383332530564,
+          "verdict": "real"
+        },
+        "source_fake_3": {
+          "label": 1,
+          "p": 0.32428536940576796,
+          "verdict": "abstain"
+        },
+        "source_fake_4": {
+          "label": 1,
+          "p": 0.5999051655885757,
+          "verdict": "fake"
+        },
+        "source_fake_5": {
+          "label": 1,
+          "p": 0.48866125503328345,
+          "verdict": "abstain"
+        },
+        "real_1": {
+          "label": 0,
+          "p": 0.022163875732221668,
+          "verdict": "real"
+        },
+        "real_2": {
+          "label": 0,
+          "p": 2.3859527657084103e-06,
+          "verdict": "real"
+        },
+        "real_3": {
+          "label": 0,
+          "p": 0.0026405279754521515,
+          "verdict": "real"
+        },
+        "real_4": {
+          "label": 0,
+          "p": 1.2113150200357832e-05,
+          "verdict": "real"
+        },
+        "real_5": {
+          "label": 0,
+          "p": 0.01463244647751113,
+          "verdict": "real"
+        }
+      },
+      "confident": 7,
+      "errors": 1,
+      "fake_flagged": 1,
+      "fake_missed": 1,
+      "real_flagged": 0,
+      "abstained": 3,
+      "fn": 1,
+      "fp": 0
+    }
+  },
+  "conservative": {
+    "xclip_weight": 0.5,
+    "threshold": 0.35,
+    "band": 0.2,
+    "camera": {
+      "per_clip": {
+        "real_1": {
+          "label": 0,
+          "p": 0.022163875732221668,
+          "verdict": "real"
+        },
+        "real_2": {
+          "label": 0,
+          "p": 2.3859527657084103e-06,
+          "verdict": "real"
+        },
+        "real_3": {
+          "label": 0,
+          "p": 0.0026405279754521515,
+          "verdict": "real"
+        },
+        "real_4": {
+          "label": 0,
+          "p": 1.2113150200357832e-05,
+          "verdict": "real"
+        },
+        "real_5": {
+          "label": 0,
+          "p": 0.01463244647751113,
+          "verdict": "real"
+        },
+        "fake_1": {
+          "label": 1,
+          "p": 0.7936180986092667,
+          "verdict": "fake"
+        },
+        "fake_2": {
+          "label": 1,
+          "p": 0.2587989576003257,
+          "verdict": "abstain"
+        },
+        "fake_3": {
+          "label": 1,
+          "p": 0.001866489262560399,
+          "verdict": "real"
+        },
+        "fake_4": {
+          "label": 1,
+          "p": 0.03177495873946904,
+          "verdict": "real"
+        },
+        "fake_5": {
+          "label": 1,
+          "p": 0.014757112755328495,
+          "verdict": "real"
+        }
+      },
+      "confident": 9,
+      "errors": 3,
+      "fake_flagged": 1,
+      "fake_missed": 3,
+      "real_flagged": 0,
+      "abstained": 1,
+      "fn": 3,
+      "fp": 0
+    },
+    "originals": {
+      "per_clip": {
+        "source_fake_1": {
+          "label": 1,
+          "p": 0.25019561206677815,
+          "verdict": "abstain"
+        },
+        "source_fake_2": {
+          "label": 1,
+          "p": 0.029237383332530564,
+          "verdict": "real"
+        },
+        "source_fake_3": {
+          "label": 1,
+          "p": 0.32428536940576796,
+          "verdict": "abstain"
+        },
+        "source_fake_4": {
+          "label": 1,
+          "p": 0.5999051655885757,
+          "verdict": "fake"
+        },
+        "source_fake_5": {
+          "label": 1,
+          "p": 0.48866125503328345,
+          "verdict": "abstain"
+        },
+        "real_1": {
+          "label": 0,
+          "p": 0.022163875732221668,
+          "verdict": "real"
+        },
+        "real_2": {
+          "label": 0,
+          "p": 2.3859527657084103e-06,
+          "verdict": "real"
+        },
+        "real_3": {
+          "label": 0,
+          "p": 0.0026405279754521515,
+          "verdict": "real"
+        },
+        "real_4": {
+          "label": 0,
+          "p": 1.2113150200357832e-05,
+          "verdict": "real"
+        },
+        "real_5": {
+          "label": 0,
+          "p": 0.01463244647751113,
+          "verdict": "real"
+        }
+      },
+      "confident": 7,
+      "errors": 1,
+      "fake_flagged": 1,
+      "fake_missed": 1,
+      "real_flagged": 0,
+      "abstained": 3,
+      "fn": 1,
+      "fp": 0
+    }
+  }
+}
