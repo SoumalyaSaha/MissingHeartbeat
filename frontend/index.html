@@ -46,7 +46,7 @@ main{padding:24px 30px 22px;min-width:0}
 .badges{display:flex;gap:8px}
 .badge{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:8px 13px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
 .badge.ps{color:#E1E2E2;border-color:rgba(188,185,208,.45)}
-.badge.mock{color:var(--amber);border-color:rgba(167,167,179,.5)}
+
 
 .workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,.85fr);gap:18px;align-items:start}
 .card{background:#111116;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);animation:rise .7s cubic-bezier(.22,1,.36,1) both}
@@ -102,7 +102,7 @@ main{padding:24px 30px 22px;min-width:0}
 .score-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
 .score-head span{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:800}
 .score-head b{font-size:52px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.track{position:relative;height:15px;border-radius:999px;margin-top:11px;background:linear-gradient(90deg,rgba(188,185,208,.25) 0 40%,rgba(167,167,179,.35) 40% 60%,rgba(188,185,208,.55) 60% 100%)}
+.track{position:relative;height:15px;border-radius:999px;margin-top:11px;background:linear-gradient(90deg,rgba(188,185,208,.25) 0 20%,rgba(167,167,179,.35) 20% 50%,rgba(188,185,208,.55) 50% 100%)}
 .marker{position:absolute;top:50%;width:25px;height:25px;border-radius:50%;background:#fff;border:5px solid #0a0e15;transform:translate(-50%,-50%);box-shadow:0 2px 16px rgba(0,0,0,.65);transition:left .9s cubic-bezier(.2,.8,.2,1);display:none}
 .track-labels{display:flex;justify-content:space-between;color:var(--dim);font-size:11.5px;margin-top:8px;font-weight:700}
 .track-labels .mid{color:var(--amber)}
@@ -116,10 +116,10 @@ main{padding:24px 30px 22px;min-width:0}
 .btn-primary{width:100%;background:#AEA9D6;color:#0B0B10;font-size:16px;padding:16px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
 .btn-primary:hover:not(:disabled){background:#BCB9D0}
 .btn-primary:disabled{background:rgba(255,255,255,.07);color:#6E7773;cursor:not-allowed;box-shadow:none}
-.demo-row{display:flex;gap:8px;margin-top:10px}
-.demo-row button{flex:1;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:10px 4px;font-size:12.5px;font-weight:700;cursor:pointer}
-.demo-row button:hover{color:#fff;border-color:#33445c}
-.demo-label{font-size:10.5px;letter-spacing:.13em;color:var(--dim);text-transform:uppercase;font-weight:800;margin-top:16px}
+
+
+
+
 
 /* bottom */
 .bottom{display:grid;grid-template-columns:1.5fr .85fr;gap:18px;margin-top:18px}
@@ -160,7 +160,7 @@ footer b{color:var(--muted)}
 @keyframes roiPulse{50%{box-shadow:0 0 18px rgba(188,185,208,.28)}}
 .ticks{display:flex;gap:3px;margin-top:10px}
 .ticks i{flex:1;height:14px;border-radius:2px;background:#3A4542;transition:background .5s cubic-bezier(.22,1,.36,1)}
-.metric,.demo-row button,.nav a{transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .35s,background .35s}
+.metric,.nav a{transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .35s,background .35s}
 .metric:hover{transform:translateY(-3px);border-color:rgba(188,185,208,.3)}
 .grad-num{background:linear-gradient(90deg,#F2C94C,#BCB9D0);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -211,7 +211,7 @@ footer,.foot{flex-wrap:wrap;gap:8px 24px}
  .verdict{font-size:54px}
  .stage-bottom{left:18px;right:18px;bottom:18px}
  .metrics{grid-template-columns:1fr}
- .demo-row{flex-wrap:wrap}
+
  .score-head{flex-wrap:wrap}
  .section-head{display:block}
  .section-head p{margin-top:8px}
@@ -294,14 +294,14 @@ aside{position:sticky;top:0;height:100vh;overflow:hidden}
       <a href="#abstention"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 4 3.4 7.4 8 9 4.6-1.6 8-5 8-9V6l-8-3Z"/></svg><span>Abstention policy</span></a>
     </nav>
     <div class="side-stats">
-      <div><span>Validation AUC</span><b>0.895</b></div>
-      <div><span>DFDC sample</span><b>0.771</b></div>
+      <div><span>Validation AUC</span><b>0.893</b></div>
+      <div><span>DFDC sample</span><b>0.775</b></div>
       <div><span>Heartbeat alone</span><b>0.535</b></div>
-      <div><span>Abstains</span><b>40-60</b></div>
+      <div><span>Abstains</span><b>20–50</b></div>
     </div>
     <div class="side-card">
       <div class="live"><i></i>System ready</div>
-      <b>Every face has a pulse. Synthetic ones forget.</b>
+      <b>Pulse evidence can be unavailable.</b>
       <p>Appearance ensemble decides. Blood-flow coherence testifies.</p>
     </div>
   </aside>
@@ -310,10 +310,9 @@ aside{position:sticky;top:0;height:100vh;overflow:hidden}
     <div class="topbar">
       <div>
         <h1>Deepfake scan</h1>
-        <p>Every face has a pulse. We check if it is there.</p>
+        <p>Appearance analysis with supporting pulse evidence.</p>
       </div>
       <div class="badges">
-        <span class="badge mock" id="mockBadge" hidden>Mock demo</span>
         <span class="badge ps">PS-12 · Deepfake Detection</span>
       </div>
     </div>
@@ -341,7 +340,7 @@ aside{position:sticky;top:0;height:100vh;overflow:hidden}
         <div class="file-chip"><b id="fileName"></b><span id="fileInfo"></span><button id="changeBtn" type="button">Change</button></div>
         <div class="stage-bottom">
           <span class="verdict-kicker" id="kicker">Diagnostic verdict</span>
-          <div class="verdict" id="verdictTitle">READY</div>
+          <div class="verdict" style="overflow-wrap:anywhere" id="verdictTitle">READY</div>
           <p class="verdict-sub" id="verdictSub">Upload a clip. We read the face across time and listen for a pulse in the skin.</p>
         </div>
       </section>
@@ -364,23 +363,18 @@ aside{position:sticky;top:0;height:100vh;overflow:hidden}
  <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#5B59A6"/><stop offset="1" stop-color="#BCB9D0"/></linearGradient></defs>
 </svg>
  <div class="track"><div class="marker" id="marker"></div></div>
-          <div class="ticks" id="ticks"></div><div class="track-labels"><span>0 · looks real</span><span class="mid">40–60 · we abstain</span><span>100 · synthetic</span></div>
+          <div class="ticks" id="ticks"></div><div class="track-labels"><span>0 · looks real</span><span class="mid">20–50 · we abstain</span><span>100 · synthetic</span></div>
           <div class="metrics" style="margin-top:18px">
             <div class="metric"><span>Appearance ensemble</span><b id="evAppearance">—</b><p>X-CLIP + MoonViT. Drives the verdict.</p></div>
             <div class="metric"><span>Pulse coherence</span><b id="evCoherence">—</b><div class="mini-bar"><i id="cohBar" style="width:0%"></i></div><p>Forehead and cheeks, together?</p></div>
             <div class="metric"><span>Windows scored</span><b id="evWindows">—</b><p>Face windows actually seen.</p></div>
-            <div class="metric"><span>Decision</span><b id="evDecision">—</b><p id="evDecisionNote">40–60 abstains. Never forced.</p></div>
+            <div class="metric"><span>Decision</span><b id="evDecision">—</b><p id="evDecisionNote">20–50 abstains. Never forced.</p></div>
           </div>
           <button class="btn btn-primary" id="btnAnalyze" type="button" disabled style="margin-top:18px">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             <span id="btnText">Analyze video</span>
           </button>
-          <p class="demo-label">No video handy? Labelled mock</p>
-          <div class="demo-row">
-            <button type="button" data-mock="real">Mock REAL</button>
-            <button type="button" data-mock="fake">Mock FAKE</button>
-            <button type="button" data-mock="low">Mock UNSURE</button>
-          </div>
+          <p class="note" id="parts">Encoder scores appear after analysis.</p>
         </article>
 
         <article class="card">
@@ -440,9 +434,9 @@ aside{position:sticky;top:0;height:100vh;overflow:hidden}
       <p>Every number below was measured on held-out videos. No single accuracy claim, because one number would be a lie.</p></div>
       <div class="grid2">
         <article class="card"><span class="eyebrow">Held-out AUC</span>
-          <div class="bar-row"><label><span>Combined validation · 422 videos</span><b>0.895</b></label><div class="bar"><i style="width:89.5%"></i></div></div>
-          <div class="bar-row"><label><span>Celeb-DF v2</span><b>0.932</b></label><div class="bar"><i style="width:93.2%"></i></div></div>
-          <div class="bar-row"><label><span>DFDC sample · 400 videos</span><b>0.771</b></label><div class="bar"><i style="width:77.1%"></i></div></div>
+          <div class="bar-row"><label><span>Combined validation · 422 videos</span><b>0.893</b></label><div class="bar"><i style="width:89.3%"></i></div></div>
+          <div class="bar-row"><label><span>Celeb-DF v2</span><b>0.922</b></label><div class="bar"><i style="width:92.2%"></i></div></div>
+          <div class="bar-row"><label><span>DFDC sample · 400 videos</span><b>0.775</b></label><div class="bar"><i style="width:77.5%"></i></div></div>
           <div class="bar-row"><label><span>Heartbeat signal alone</span><b>0.535</b></label><div class="bar"><i style="width:53.5%"></i></div></div>
         </article>
         <article class="card"><span class="eyebrow">What we caught in our own audit</span>
@@ -456,23 +450,23 @@ aside{position:sticky;top:0;height:100vh;overflow:hidden}
 
     <section class="section" id="abstention">
       <div class="section-head"><div><span class="eyebrow">Abstention policy</span><h2>When we refuse to guess</h2></div>
-      <p>A confident wrong answer is worse than no answer. Between 40 and 60, the system says so.</p></div>
+      <p>A confident wrong answer is worse than no answer. Scores from 20 to 50, encoder gaps over 55 points or missing pulse evidence trigger abstention.</p></div>
       <div class="grid3">
-        <article class="card"><span class="eyebrow">Below 40</span><div class="big-num">Real</div><p style="color:var(--muted);font-size:13.5px;line-height:1.6">The ensemble sees a face that behaves like a camera saw it.</p></article>
-        <article class="card"><span class="eyebrow">40 to 60</span><div class="big-num">Unsure</div><p style="color:var(--muted);font-size:13.5px;line-height:1.6">Hard clip, heavy compression, or a face too small to read. Send a longer, front-lit original.</p></article>
-        <article class="card"><span class="eyebrow">Above 60</span><div class="big-num">Fake</div><p style="color:var(--muted);font-size:13.5px;line-height:1.6">Synthetic patterns across the face windows, with the pulse evidence shown beside it.</p></article>
+        <article class="card"><span class="eyebrow">Below 20</span><div class="big-num">Real</div><p style="color:var(--muted);font-size:13.5px;line-height:1.6">The ensemble sees a face that behaves like a camera saw it.</p></article>
+        <article class="card"><span class="eyebrow">20 to 50</span><div class="big-num">Unsure</div><p style="color:var(--muted);font-size:13.5px;line-height:1.6">Hard clip, heavy compression, or a face too small to read. Send a longer, front-lit original.</p></article>
+        <article class="card"><span class="eyebrow">Above 50</span><div class="big-num">Fake</div><p style="color:var(--muted);font-size:13.5px;line-height:1.6">Synthetic patterns across the face windows, with the pulse evidence shown beside it.</p></article>
       </div>
     </section>
 
     <footer>
-      <span><b>Measured, not claimed:</b> validation AUC 0.895 on 422 videos · DFDC sample AUC 0.771</span>
+      <span><b>Measured, not claimed:</b> validation AUC 0.893 on 422 videos · DFDC sample AUC 0.775</span>
       <span>FaceForensics++ · RTFS-10k · Celeb-DF v2 · DFDC</span>
       <span>MissingHeartbeat · PS-12 · DOOMSNIGHT</span>
     </footer>
   </main>
 </div>
 
-<script src="mock.js"></script>
+
 <script src="scan.js"></script>
 <script>
 (function(){
@@ -484,7 +478,7 @@ const els={stage:$("stage"),drop:$("drop"),file:$("file"),preview:$("preview"),
  kicker:$("kicker"),copilot:$("copilotText"),score:$("scoreValue"),marker:$("marker"),
  evA:$("evAppearance"),evC:$("evCoherence"),cohBar:$("cohBar"),evW:$("evWindows"),
  evD:$("evDecision"),evDN:$("evDecisionNote"),steps:$("steps"),wave:$("waveCanvas"),
- waveEmpty:$("waveEmpty"),mapImg:$("mapImg"),mapEmpty:$("mapEmpty"),mockBadge:$("mockBadge")};
+ waveEmpty:$("waveEmpty"),mapImg:$("mapImg"),mapEmpty:$("mapEmpty")};
 let currentFile=null,stepTimer=null;
 const tickBox=document.getElementById("ticks");
 for(let i=0;i<40;i++){const t=document.createElement("i");tickBox.appendChild(t)}
@@ -504,6 +498,17 @@ function countUp(el,target,suffix){
 }
 function fmtSize(b){return b>1048576?(b/1048576).toFixed(1)+" MB":Math.round(b/1024)+" KB"}
 function setFile(f){
+  if(els.stage.classList.contains("scanning"))return;
+  if(currentFile)URL.revokeObjectURL(els.preview.src);
+  for(const field of [els.score,els.evA,els.evC,els.evW,els.evD])field.textContent="—";
+  els.marker.style.display="none";lightTicks(null);
+  $("gaugeArc").style.strokeDashoffset=245;els.cohBar.style.width="0%";
+  els.wave.getContext("2d").clearRect(0,0,els.wave.width,els.wave.height);
+  els.mapImg.style.display="none";els.mapEmpty.style.display="grid";
+  els.waveEmpty.style.display="grid";els.waveEmpty.textContent="Awaiting analysis";
+  els.title.textContent="READY";els.title.className="verdict";
+  els.pill.textContent="Standby";els.pill.className="pill";
+  els.copilot.textContent=els.evDN.textContent=els.sub.textContent=$("parts").textContent="Awaiting analysis";
   currentFile=f||null;
   if(!f){els.stage.classList.remove("has-video");els.btn.disabled=true;return}
   els.stage.classList.add("has-video");els.stage.classList.remove("has-result");
@@ -552,33 +557,35 @@ function drawWave(wf){
   });
   els.waveEmpty.style.display="none";
 }
-function render(d,mock){
+function render(d){
   const label=(d.label||"").toUpperCase();
   const p=typeof d.verdict_score==="number"?d.verdict_score:typeof d.prob_fake==="number"?d.prob_fake:null;
   const coh=typeof d.coherence==="number"?d.coherence:null;
   const view=label==="FAKE"?"fake":label==="REAL"?"real":"low";
   els.stage.classList.add("has-result");
   els.title.className="verdict "+view;
-  els.title.textContent=view==="fake"?"FAKE":view==="real"?"REAL":"UNSURE";
+  els.title.style.fontSize=view==="low"?"clamp(22px,3vw,44px)":"";
+  els.title.textContent=view==="fake"?"FAKE":view==="real"?"REAL":"LOW CONFIDENCE";
   els.pill.className="pill "+(view==="low"?"warn":view);
-  els.pill.textContent=mock?"Mock result":view==="fake"?"Likely synthetic":view==="real"?"Likely real":"Inconclusive";
+  els.pill.textContent=view==="fake"?"Likely synthetic":view==="real"?"Likely real":"Inconclusive";
   els.kicker.textContent=d.verdict_basis==="xclip-moonvit"?"Verdict · X-CLIP + MoonViT ensemble":"Diagnostic verdict";
-  els.sub.textContent=view==="fake"?"Synthetic patterns across the face windows. The pulse evidence is below."
-    :view==="real"?"A consistent real face across the windows. The pulse evidence is below."
-    :"Score inside the abstention band. We refuse to guess on this clip.";
-  els.copilot.innerHTML=view==="fake"
-    ?"Fake score <b>"+(p!==null?Math.round(p*100):"—")+"</b>, above the 60 line. Pulse coherence <b>"+(coh!==null?coh.toFixed(2):"—")+"</b>. Not certainty: held-out AUC is 0.895, and hard clips abstain instead of answering wrong with confidence."
-    :view==="real"
-    ?"Fake score <b>"+(p!==null?Math.round(p*100):"—")+"</b>, below the 40 line. Pulse coherence <b>"+(coh!==null?coh.toFixed(2):"—")+"</b>. Evidence, not proof. Compression and new generators can still fool it, so borderline scores abstain."
-    :"Fake score <b>"+(p!==null?Math.round(p*100):"—")+"</b> sits between 40 and 60. Rather than flip a coin, send a longer, front-lit, original clip and I will decide.";
-  if(p!==null){countUp(els.score,Math.round(p*100)," / 100");lightTicks(p);document.getElementById("gaugeArc").style.strokeDashoffset=245*(1-p);els.marker.style.display="block";
-    requestAnimationFrame(()=>els.marker.style.left=(p*100)+"%");countUp(els.evA,Math.round(p*100)," / 100")}
+  const reason=d.message || (view==="low"?"Fake score in the 20–50 abstention band.":view==="real"?"Fake score below 20%.":"Fake score above 50%.");
+  els.sub.textContent=reason;
+  els.copilot.textContent=reason+" "+(coh===null?"":"Pulse coherence "+coh.toFixed(3)+".")+" Appearance scores are estimates.";
+  const a=d.appearance;
+  $("parts").textContent=a?"X-CLIP "+(a.xclip*100).toFixed(2)+"% · MoonViT "+(a.moon*100).toFixed(2)+"% · Gap "+(100*Math.abs(a.xclip-a.moon)).toFixed(2)+" pp":"No usable appearance score";
+  els.wave.getContext("2d").clearRect(0,0,els.wave.width,els.wave.height);
+  els.waveEmpty.style.display=d.waveforms?"none":"grid";
+  els.waveEmpty.textContent="Pulse unavailable";
+  els.mapImg.style.display="none";els.mapEmpty.style.display="grid";
+  if(p!==null){els.score.textContent=(p*100).toFixed(2)+"%";lightTicks(p);document.getElementById("gaugeArc").style.strokeDashoffset=245*(1-p);els.marker.style.display="block";
+    requestAnimationFrame(()=>els.marker.style.left=(p*100)+"%");els.evA.textContent=(p*100).toFixed(2)+"%"}
   else{lightTicks(null);document.getElementById("gaugeArc").style.strokeDashoffset=245;els.score.textContent="—";els.marker.style.display="none";els.evA.textContent="—"}
   els.evC.textContent=coh!==null?coh.toFixed(2):"—";
   els.cohBar.style.width=coh!==null?Math.round(Math.max(0,Math.min(1,coh))*100)+"%":"0%";
   els.evW.textContent=typeof d.n_windows==="number"?d.n_windows:"—";
   els.evD.textContent=view==="low"?"Abstain":view.toUpperCase();
-  els.evDN.textContent=view==="low"?"Inside 40–60. Unsure beats wrong.":"Outside the 40–60 band.";
+  els.evDN.textContent=reason;
   if(d.waveforms)drawWave(d.waveforms);
   if(d.ppg_map_png_base64){els.mapImg.src="data:image/png;base64,"+d.ppg_map_png_base64;
     els.mapImg.style.display="block";els.mapEmpty.style.display="none"}
@@ -586,7 +593,7 @@ function render(d,mock){
 function setBusy(b){els.btn.disabled=b||!currentFile;els.btnText.textContent=b?"Analyzing…":"Analyze video"}
 els.btn.addEventListener("click",async()=>{
   if(!currentFile)return;
-  els.mockBadge.hidden=true;setBusy(true);startSteps();
+  setBusy(true);startSteps();
   els.title.textContent="SCANNING";els.title.className="verdict";
   els.pill.className="pill";els.pill.textContent="Working";
   els.copilot.textContent="Tracking the face, extracting blood-flow signal, scoring appearance. Hold on.";
@@ -594,28 +601,13 @@ els.btn.addEventListener("click",async()=>{
     const fd=new FormData();fd.append("file",currentFile);
     const r=await fetch("/analyze",{method:"POST",body:fd});
     if(!r.ok)throw new Error("HTTP "+r.status);
-    const j=await r.json();stopSteps();render(j,false);
+    const j=await r.json();if(fd.get("file")!==currentFile){stopSteps();return}stopSteps();render(j);
   }catch(e){
     stopSteps();els.title.textContent="SCAN FAILED";els.title.className="verdict low";
     els.pill.className="pill warn";els.pill.textContent="Backend unreachable";
     els.copilot.textContent="The analysis server did not answer. Start it with docker compose up, reload, and retry the same clip.";
   }finally{setBusy(false)}
 });
-document.querySelectorAll("[data-mock]").forEach(b=>b.addEventListener("click",async()=>{
-  const d=window.MOCK_RESPONSES&&window.MOCK_RESPONSES[b.dataset.mock];if(!d)return;
-  els.mockBadge.hidden=false;startSteps();
-  els.title.textContent="SCANNING";els.title.className="verdict";
-  els.zone.textContent="Mock subject · "+b.dataset.mock.toUpperCase();
-  await new Promise(r=>setTimeout(r,6500));stopSteps();render(d,true);
-}));
-const q=new URLSearchParams(location.search).get("mock");
-if(q==="scan"){els.mockBadge.hidden=false;els.zone.textContent="Mock subject · SCAN";
-  els.title.textContent="SCANNING";startSteps();}
-if(new URLSearchParams(location.search).get("shot")){const s=document.createElement("style");s.textContent="*{animation:none!important;transition:none!important}";document.head.appendChild(s)}
-if(q&&window.MOCK_RESPONSES&&window.MOCK_RESPONSES[q]){
-  els.mockBadge.hidden=false;els.zone.textContent="Mock subject · "+q.toUpperCase();
-  render(window.MOCK_RESPONSES[q],true);
-}
 })();
 </script>
 </body>
