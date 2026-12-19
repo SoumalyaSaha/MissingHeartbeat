@@ -394,9 +394,9 @@ aside{position:sticky;top:0;height:100vh;overflow:hidden}
         <div class="chart-head">
           <h2>Pulse waveform · rPPG</h2>
           <div class="legend">
-            <span style="color:var(--teal)"><i style="background:var(--teal)"></i>Forehead</span>
-            <span style="color:var(--blue)"><i style="background:var(--blue)"></i>L. cheek</span>
-            <span style="color:var(--rose)"><i style="background:var(--rose)"></i>R. cheek</span>
+            <span style="color:var(--teal)"><i style="background:#ff4d5e"></i>Forehead</span>
+            <span style="color:var(--blue)"><i style="background:#35e08a"></i>L. cheek</span>
+            <span style="color:var(--rose)"><i style="background:#ffd23f"></i>R. cheek</span>
           </div>
         </div>
         <div class="wave-box">
@@ -461,7 +461,7 @@ aside{position:sticky;top:0;height:100vh;overflow:hidden}
     <footer>
       <span><b>Measured, not claimed:</b> validation AUC 0.893 on 422 videos · DFDC sample AUC 0.775</span>
       <span>FaceForensics++ · RTFS-10k · Celeb-DF v2 · DFDC</span>
-      <span>MissingHeartbeat · PS-12 · DOOMSNIGHT</span>
+      <span>Team Gradient Zero · PS-12 · DOOMSNIGHT</span>
     </footer>
   </main>
 </div>
@@ -509,6 +509,8 @@ function setFile(f){
   els.title.textContent="READY";els.title.className="verdict";
   els.pill.textContent="Standby";els.pill.className="pill";
   els.copilot.textContent=els.evDN.textContent=els.sub.textContent=$("parts").textContent="Awaiting analysis";
+  els.preview.removeAttribute("poster");
+  els.preview.controls=true;
   currentFile=f||null;
   if(!f){els.stage.classList.remove("has-video");els.btn.disabled=true;return}
   els.stage.classList.add("has-video");els.stage.classList.remove("has-result");
@@ -544,7 +546,7 @@ function drawWave(wf){
   const c=els.wave,ctx=c.getContext("2d"),W=c.width,H=c.height,pad=18;
   ctx.clearRect(0,0,W,H);ctx.strokeStyle="rgba(148,178,214,.13)";ctx.lineWidth=1;
   for(let k=1;k<3;k++){ctx.beginPath();ctx.moveTo(0,H*k/3);ctx.lineTo(W,H*k/3);ctx.stroke()}
-  const series=[[wf.forehead||[],"#BCB9D0"],[wf.left_cheek||[],"#979A98"],[wf.right_cheek||[],"#E1E2E2"]];
+  const series=[[wf.forehead||[],"#ff4d5e"],[wf.left_cheek||[],"#35e08a"],[wf.right_cheek||[],"#ffd23f"]];
   const all=series.flatMap(s=>s[0]);if(!all.length)return;
   const lo=Math.min(...all),hi=Math.max(...all),mid=(lo+hi)/2,half=(hi-lo)/2||1,rowH=H/3;
   series.forEach(([data,color],k)=>{
@@ -558,6 +560,12 @@ function drawWave(wf){
   els.waveEmpty.style.display="none";
 }
 function render(d){
+  if(!els.preview.videoWidth && d.frame_png_base64){
+    els.preview.removeAttribute("src");
+    els.preview.controls=false;
+    els.preview.poster="data:image/png;base64,"+d.frame_png_base64;
+    els.preview.load();
+  }
   const label=(d.label||"").toUpperCase();
   const p=typeof d.verdict_score==="number"?d.verdict_score:typeof d.prob_fake==="number"?d.prob_fake:null;
   const coh=typeof d.coherence==="number"?d.coherence:null;

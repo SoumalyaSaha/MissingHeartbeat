@@ -5,7 +5,7 @@ DOOMSNIGHT, GDG on Campus NSEC.
 
 > AI can fake a face. It cannot fake a heartbeat.
 
-![MissingHeartbeat UI](frontend/screenshots/docker_ui.png)
+![Full upload demo showing source_fake_5 classified FAKE at 99.57% with three measured pulse traces](docs/ui-screenshot.png)
 
 Uploaded videos are classified by two frozen appearance encoders with
 locally trained heads. The app also estimates pulse through remote
@@ -18,7 +18,7 @@ photoplethysmography (rPPG). The demo accepts uploaded files only.
 ![MissingHeartbeat system architecture showing rPPG, X-CLIP and MoonViT](docs/MissingHeartbeat%20architecture%20final.jpg)
 
 *The diagram shows the original 55/45 validation experiment. The upload
-demo uses the DFDC-adapted 50/50 appearance model.
+demo uses equal weights with heads adapted on DFDC and NFI portraits.
 MediaPipe tracks pulse regions and YuNet supplies the appearance crops.
 Source groups were separate, but the audit below found reused donor photos.*
 
@@ -28,19 +28,18 @@ Source groups were separate, but the audit below found reused donor photos.*
 
 Uploads use the mean of the X-CLIP logistic and MoonViT MLP scores.
 The API returns this raw score in `verdict_score` and `prob_fake`.
-The validation Youden cutoff is 0.499635. Centering the original
-0.20-wide uncertainty band on that cutoff gives **REAL below 0.399635**,
-**FAKE above 0.599635** and **LOW CONFIDENCE** in between or without
-a usable face. Scores are model outputs, not calibrated probabilities.
-The rPPG CNN score, coherence, pulse traces and maps are supporting
-evidence only.
+The combined gate returns **REAL below 0.20**, **FAKE above 0.50** and
+**LOW CONFIDENCE** in between, including both endpoints. It also abstains
+when the encoder gap exceeds 0.55, no usable face is found or pulse
+coherence is unavailable. The pulse CNN has zero weight in the score.
 
 ## Results (all measured)
 
-**Current deployment.** The DFDC-adapted model is enabled for uploads
-by explicit demo override. Its results fell short of the earlier release
-criteria. See [DFDC transfer and adaptation](#dfdc-transfer-and-adaptation)
-for the current results. The following table covers the earlier models.
+**Current combined gate.** Validation AUC was 0.893 on 422 videos and
+0.775 on the DFDC sample. The ten-clip check yielded five correct calls,
+one confident error and four abstentions. See the [combined gate report](sandbox/COMBINED.md)
+for the per-clip comparison. The results below describe earlier models,
+including the submitted version tagged `submitted-v1`.
 
 | Experiment | Result |
 |---|---|
@@ -116,7 +115,7 @@ has 77 real and 323 fake videos. Neither model trained on those files.
 The new model improved sample AUC by 0.0511 but missed the earlier 0.80
 target. Its combined validation AUC dropped by 0.0113.
 
-| Evaluation | Earlier heads | Deployed DFDC heads |
+| Evaluation | Earlier heads | Submitted DFDC heads |
 |---|---:|---:|
 | Kaggle sample AUC, 400 videos | 0.7198 | **0.7709** |
 | Chunk 01 held-out AUC, 22 original groups | 0.7314 | **0.9814** |
@@ -178,13 +177,14 @@ scoring. They illustrate the UI and do not estimate general accuracy.
 
 ## Setup
 
-Use Python 3.11 at the repository root. The prepared submission machine
-already has the local assets. Start it with `docker compose up -d --build`
-and open http://localhost:8000. Check that `/health` reports
-`appearance_ready: true`. CPU inference loads both encoders on first
-upload. A cold upload can take tens of seconds.
+For the combined gate, use the [native setup instructions](sandbox/COMBINED.md)
+with the private combined heads in `sandbox/cache/combined`. Open
+http://localhost:8013 and check that `/health` reports `appearance_ready: true`.
+For Compose, also place the three combined head files in
+`models/appearance/combined` under the read-only model mount.
+The older DFDC bundle alone cannot run the combined gate.
 
-### First run on a new machine
+### Submitted version setup (submitted-v1)
 
 1. Follow the Python environment in [sandbox/RESULTS.md](sandbox/RESULTS.md).
    Run `python sandbox/fetch.py` with network access. It checks MIT model
@@ -216,7 +216,7 @@ Datasets: FaceForensics++ c23, RTFS-10k (CC BY-SA 4.0), Celeb-DF v2
 (identity-separated adaptation). The new experiments keep dataset files,
 caches, encoder weights, fitted heads and gated links out of Git.
 
-## Team
+## Team Gradient Zero
 
 - Soumalya Saha - GitHub [@SoumalyaSaha](https://github.com/SoumalyaSaha)
 - Syed Wahidhul Haque - GitHub [@ayandevofficial](https://github.com/ayandevofficial)
