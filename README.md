@@ -26,6 +26,10 @@ Source groups were separate, but the audit below found reused donor photos.*
 
 *Click the diagram for the interactive version (zoom/pan).*
 
+### Detailed 3D modelling
+
+<img src="docs/architecture-3d.webp" alt="Detailed 3D model of the MissingHeartbeat architecture" width="100%">
+
 Uploads use the mean of the X-CLIP logistic and MoonViT MLP scores.
 The API returns this raw score in `verdict_score` and `prob_fake`.
 The combined gate returns **REAL below 0.20**, **FAKE above 0.50** and
