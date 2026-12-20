@@ -479,7 +479,7 @@ a{color:#A9CDBB}
  <div class="track"><div class="marker" id="marker"></div></div>
           <div class="ticks" id="ticks"></div><div class="track-labels"><span>0 · looks real</span><span class="mid">10–75 · we abstain</span><span>100 · synthetic</span></div>
           <div class="metrics" style="margin-top:18px">
-            <div class="metric"><span>Appearance ensemble</span><b id="evAppearance">—</b><p>50/50 X-CLIP + MoonViT. Drives the verdict.</p></div>
+            <div class="metric"><span>Appearance ensemble</span><b id="evAppearance">—</b><p>80% X-CLIP + 20% MoonViT. Drives the verdict.</p></div>
             <div class="metric"><span>Pulse coherence</span><b id="evCoherence">—</b><div class="mini-bar"><i id="cohBar" style="width:0%"></i></div><p>Forehead and cheeks, together?</p></div>
             <div class="metric"><span>X-CLIP score</span><b id="evXclip">—</b><p>Logistic head, frozen encoder.</p></div>
             <div class="metric"><span>MoonViT score</span><b id="evMoon">—</b><p>MLP head, frozen encoder.</p></div>
@@ -695,7 +695,7 @@ function render(d){
   els.pill.className="pill "+(view==="low"?"warn":view);
   els.pill.textContent=view==="fake"?"Likely synthetic":view==="real"?"Likely real":"Inconclusive";
   els.kicker.textContent=d.verdict_basis==="xclip-moonvit"?"Verdict · X-CLIP + MoonViT ensemble":"Diagnostic verdict";
-  const band=Array.isArray(d.abstention)?d.abstention:[0.20,0.50];
+  const band=Array.isArray(d.abstention)?d.abstention:[0.10,0.75];
   const reason=d.message || (p===null?"No appearance score.":view==="low"?"Fake score in the "+band[0].toFixed(2)+"–"+band[1].toFixed(2)+" abstention band.":view==="real"?"Fake score below "+band[0].toFixed(2)+".":"Fake score above "+band[1].toFixed(2)+".");
   els.sub.textContent=reason;
   els.copilot.textContent=reason+" "+(coh===null?"Pulse coherence unavailable.":"Pulse coherence "+coh.toFixed(3)+".")+" Appearance scores are estimates.";
