@@ -207,31 +207,53 @@ scoring. They illustrate the UI and do not estimate general accuracy.
 
 ## Setup
 
-For the combined gate, use the [native setup instructions](sandbox/COMBINED.md)
-with the private combined heads in `sandbox/cache/combined`. Open
-http://localhost:8013 and check that `/health` reports `appearance_ready: true`.
-For Compose, also place the three combined head files in
-`models/appearance/combined` under the read-only model mount.
-The older DFDC bundle alone cannot run the combined gate.
+This repository distributes **code only**. Dataset videos and trained
+checkpoints are not included: the appearance heads and the rPPG CNN were
+fitted on FaceForensics++, Celeb-DF v2, RTFS-10k and DFDC material, whose
+terms restrict use to non-commercial research and prohibit distributing
+derived data. See [NOTICE](NOTICE) and the [Data contract](#data-contract)
+for dataset details.
 
-### Submitted version setup (submitted-v1)
+### Public model assets (MIT)
 
-1. Follow the Python environment in [sandbox/RESULTS.md](sandbox/RESULTS.md).
-   Run `python sandbox/fetch.py` with network access. It checks MIT model
-   cards and downloads X-CLIP, MoonViT and YuNet into `sandbox/cache`
-   (about 1.62 GB). It verifies pinned weight and code hashes and reuses
-   existing files. The Docker build downloads the MediaPipe landmarker.
-2. Obtain the private DFDC bundle containing `xclip.npz`, `moon.npz` and
-   `recipe.json`. Git excludes these assets. The original experiment used
-   `D:/dfdc_subset/candidate`. The head fitting procedure is in
-   [dfdc_compare.py](sandbox/dfdc_compare.py).
-3. Run `python sandbox/prepare_demo.py --dfdc D:/dfdc_subset/candidate`
-   with your bundle path. The script assembles `models/appearance` and
-   hard-links encoder weights where possible. Compose mounts it read-only.
-   Omitting the DFDC option installs the older heads.
-4. Run `docker compose up -d --build`. Runtime uses local assets only.
-   If the heads are absent, uploads report HTTP 503. The existing rPPG
-   checkpoint is used for supporting evidence.
+Run from the repository root:
+
+```sh
+python sandbox/fetch.py
+```
+
+It checks the MIT model cards and downloads X-CLIP, MoonViT and YuNet into
+`sandbox/cache` (about 1.62 GB), verifying pinned SHA-256 hashes and reusing
+existing files. The Docker build also downloads the MediaPipe landmarker.
+
+### Bring your own dataset and checkpoints
+
+1. Obtain FF++/RTFS-10k/Celeb-DF/DFDC under your own agreements and place
+   the videos where your manifest points. RTFS-10k is CC BY-SA 4.0; the
+   other datasets are non-commercial research only.
+2. Build a manifest and the caches:
+   - PPG maps: `python tools/extract_all.py --manifests data/manifest_ffpp.csv data/manifest_rtfs.csv --data-root <datasets> --workers 4`
+   - CAN frame clips: `python tools/extract_frames.py --workers 4`
+3. Train the pulse models (checkpoints are written locally and ignored by Git):
+   - `python train.py --manifest data/manifest.csv --cache cache --out model/best.pt --epochs 40 --batch 32 --lr 1e-3`
+   - `python train_can.py --manifest data/manifest.csv --frames cache/frames --out model/can_best.pt --epochs 40`
+4. Fit the appearance heads with [rescue_fit.py](sandbox/rescue_fit.py),
+   [dfdc_compare.py](sandbox/dfdc_compare.py) and [nfi_fit.py](sandbox/nfi_fit.py),
+   then place `xclip.npz`, `moon.npz` and `recipe.json` in
+   `sandbox/cache/combined/` (or assemble them with
+   `python sandbox/prepare_demo.py --dfdc <your-bundle>`).
+5. Run the API/UI:
+
+```sh
+uvicorn backend.main:app --host 127.0.0.1 --port 8013
+```
+
+`/health` reports `appearance_ready`. Without appearance heads, uploads
+return HTTP 503 with `{"detail":"Appearance assets missing"}`. Without the
+rPPG checkpoint, pulse evidence is unavailable and the response is
+`LOW CONFIDENCE` with a message, rather than a fabricated score. Compose is
+optional: `docker compose up -d --build` after placing your heads under the
+read-only model mount.
 
 ## Data contract
 
@@ -244,7 +266,8 @@ The older DFDC bundle alone cannot run the combined gate.
 
 Datasets: FaceForensics++ c23, RTFS-10k (CC BY-SA 4.0), Celeb-DF v2
 (identity-separated adaptation). The new experiments keep dataset files,
-caches, encoder weights, fitted heads and gated links out of Git.
+caches, encoder weights, fitted heads, trained checkpoints and gated links
+out of Git.
 
 ## Team Gradient Zero
 

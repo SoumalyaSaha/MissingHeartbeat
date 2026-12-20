@@ -17,6 +17,11 @@ packages/
 models/
 Celeb-DF-v2.zip
 
+# trained checkpoints (derived from restricted research datasets)
+model/*.pt
+model/*.pth
+model/*.ckpt
+
 # data/: keep manifests only
 data/*
 !data/manifest.csv
