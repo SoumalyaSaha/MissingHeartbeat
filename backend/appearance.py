@@ -15,7 +15,7 @@ from normalized import normalize
 from rescue_fit import scores
 from transfer import KEYS
 
-HEADS = CACHE / "combined"
+HEADS = CACHE / "public"
 
 
 def ready():
@@ -23,10 +23,10 @@ def ready():
         (CACHE / f).is_file() for f in ("face.onnx", "model.safetensors", "moon/model.safetensors"))
 
 
-def verdict(p, threshold):
-    if round(threshold - .15, 2) <= p <= round(threshold + .15, 2):
+def verdict(p, recipe):
+    if recipe["real"] <= p <= recipe["fake"]:
         return "LOW CONFIDENCE"
-    return "FAKE" if p > threshold else "REAL"
+    return "FAKE" if p > recipe["fake"] else "REAL"
 
 
 @lru_cache(maxsize=1)
@@ -78,7 +78,7 @@ def vectors(clips):
 
 def analyze(path):
     if not ready():
-        raise RuntimeError("Run sandbox/prepare_demo.py before serving uploads")
+        raise RuntimeError("Run public_demo.py before serving uploads")
     clips = face_crops(path)
     if not len(clips):
         return dict(label="LOW CONFIDENCE", prob_fake=None, verdict_score=None,
@@ -89,12 +89,12 @@ def analyze(path):
     for name, vector in zip(("xclip", "moon"), vectors(normalize(clips))):
         with np.load(HEADS / (name+".npz")) as head:
             parts[name] = float(scores(head, vector[None])[0])
-    w, t = recipe["xclip_weight"], recipe["threshold"]
+    w = recipe["xclip_weight"]
     p = w * parts["xclip"] + (1-w)*parts["moon"]
     if not np.isfinite(p):
         raise ValueError("Nonfinite appearance score")
     disagreement = abs(parts["xclip"] - parts["moon"]) > recipe["delta"]
-    return dict(label="LOW CONFIDENCE" if disagreement else verdict(p, t),
+    return dict(label="LOW CONFIDENCE" if disagreement else verdict(p, recipe),
                 n_windows=len(clips), attempted_windows=3,
                 message="Appearance encoders disagree." if disagreement else None, prob_fake=p, verdict_score=p, verdict_basis="xclip-moonvit",
-                appearance=parts, threshold=t, abstention=[.20, .50])
+                appearance=parts, abstention=[recipe["real"], recipe["fake"]])

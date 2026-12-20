@@ -157,20 +157,12 @@ def supporting_pulse(path, vid=None):
     from tools.camera_common import ensure_analyzable
     work_path = ensure_analyzable(path, os.path.join(ROOT, "cache", "resampled", vid))
     res = extract_ppg(work_path, video_id=vid, cache_dir=cache_dir())
-    model = get_model()
-    probs = []
+    # Public edition uses measured CHROM coherence, never a private CNN.
     maps = res["maps"]
-    with torch.no_grad():
-        for s in range(maps.shape[0]):
-            x = torch.tensor(normalize_map(maps[s, 0]).reshape(1, 1, 128, 64),
-                             dtype=torch.float32)
-            probs.append(float(model(x)[0].item()))
-    prob_fake = float(np.mean(probs)) if probs else 0.5
     coherence = float(res["coherence"])
-    cal = calibrated_verdict(prob_fake, coherence)
     return {
-        "rppg_prob_fake": prob_fake,
-        "camera_calibration_score": cal["score"] if cal else None,
+        "rppg_prob_fake": None,
+        "camera_calibration_score": None,
         "coherence": coherence,
         "pulse_windows": int(res["n_segments"]),
         "waveforms": {
