@@ -1,23 +1,20 @@
 # MissingHeartbeat
 
-## Public edition preview
+## Public edition
 
-This local branch runs a separate model trained on RTFS and NFI. Its
-locked RTFS test produced 294 correct decisions out of 298 on 400 clips
-(98.66% decided accuracy, 74.50% coverage). The public heads are **unreleased**.
-The download source must be supplied privately until distribution is approved.
-With Python 3.11 and the two approved files served on loopback port 8791, run
+This branch includes the [two public classifier heads and locked configuration](public-models/README.md)
+under CC BY-SA 4.0. From the repository root with Python 3.11, run
 
 ```sh
 python public_demo.py
 ```
 
-For an alternate authorized source, append `--heads-url URL` pointing to
-a directory with both public NPZ files. The command checks their hashes,
+The launcher verifies the bundled files against pinned SHA-256 checksums,
 installs dependencies in a local environment, downloads the encoders and
 landmarker, and serves the UI at http://127.0.0.1:8015. Allow at least 8 GB
 free for installation. See the [public evaluation and provenance](sandbox/PUBLIC_FINAL.md).
-The runtime uses 80% X-CLIP and 20% MoonViT. It abstains from 0.10 through
+On the 400-video RTFS holdout, the model made 294 correct decisions out of 298
+(98.66% decided accuracy, 74.50% coverage). The runtime uses 80% X-CLIP and 20% MoonViT. It abstains from 0.10 through
 0.75, above a 0.45 encoder gap or when pulse coherence is missing.
 
 ## Original research edition

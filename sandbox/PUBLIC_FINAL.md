@@ -1,8 +1,8 @@
 # Public edition • locked evaluation
 
-Local preview only. No approval to distribute heads. The public-only logistic
+The public release bundles only the two public heads and their configuration. The public-only logistic
 and MLP parameters are prepared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-The proposed attribution is Team Gradient Zero, MissingHeartbeat public
+Attribution is Team Gradient Zero, MissingHeartbeat public
 edition, adapted from [Kontur.AI RTFS-10k](https://huggingface.co/datasets/kontur-ai/rtfs-10k/tree/83063ae33220e8da968587d4365bd986c7005835)
 and [Netherlands Forensic Institute synthetic portraits](https://huggingface.co/datasets/NetherlandsForensicInstitute/synthetic-portrait-videos/tree/53f07ed31127fa21c2bd7db4e043dd1770f9a921).
 Both cards specify CC BY-SA 4.0. Changes include face crops, matched JPEG-85
@@ -79,17 +79,9 @@ coverage individually fell short. Real row 153 REAL, 3 FAKE, 44 LOW. Fake
 row 1 REAL, 141 FAKE, 58 LOW. All had measurable coherence. 65 gaps and
 75 in-band scores overlap. The research validation result remains separate.
 
-## Local verification
+## Running the bundled model
 
-Python 3.11, depth-one file clone, fresh venv, no historical checkpoints,
-no research heads. public_demo.py retrieved checksum-pinned unpublished
-heads from a temporary two-request loopback server, encoders and landmarker
-from public origins. The install was paused to remove a 2.33 GB unused
-static Torch linker library in this disposable venv and restarted to keep
-the drive reserve. Allow at least 8 GB free. The API and UI returned 200,
-appearance_ready was true and real_3 returned REAL with coherence 0.374.
-This verifies local delivery only. No public download endpoint exists.
-The pinned public head digests are in public_demo.py. The loopback source
-is no longer running. Use --heads-url with a file URI to the local folder
-containing only the public head files, or an authorized host. Do not serve
-the full experiment cache.
+Run `python public_demo.py` from the repository root with Python 3.11.
+The launcher verifies the [public bundle](../public-models/README.md)
+before installing dependencies or downloading the frozen encoder assets.
+No research checkpoint or external head server is required.

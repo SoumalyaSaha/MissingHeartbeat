@@ -1,0 +1,6 @@
+{
+  "xclip_weight": 0.8,
+  "real": 0.1,
+  "fake": 0.75,
+  "delta": 0.45
+}

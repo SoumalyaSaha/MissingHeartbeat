@@ -1,7 +1,6 @@
 """Python 3.11. Download verified assets and run the public-only demo."""
 import argparse
 import hashlib
-import json
 import os
 from pathlib import Path
 import runpy
@@ -12,8 +11,9 @@ import venv
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT/'sandbox/cache'
-HEADS = CACHE/'public'
+HEADS = ROOT/'public-models'
 DIGESTS = {
+    'recipe.json':'dc51a74156ca45bcdd848f814ce9a8590e4f9e269419ee2d2cc801e62bd27c33',
     'xclip.npz':'70b08ff39a4653c273bd3bf111a370733e465573f590954bac5c797f0aba81b2',
     'moon.npz':'c40f27061bede3086b158153264779f60961b9ee874b5e9afe7e40eb27b6cf25'}
 LANDMARK = '64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff'
@@ -40,7 +40,6 @@ def get(url,path,sha):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--heads-url',default='http://127.0.0.1:8791')
     parser.add_argument('--port',type=int,default=8015)
     args = parser.parse_args()
     if sys.version_info[:2]!=(3,11):
@@ -55,8 +54,9 @@ def main():
     import tempfile
     tempfile.tempdir=str(tmp)
     for name,sha in DIGESTS.items():
-        get(args.heads_url.rstrip('/')+'/'+name,HEADS/name,sha)
-    (HEADS/'recipe.json').write_text(json.dumps(dict(xclip_weight=.8,real=.1,fake=.75,delta=.45)))
+        path = HEADS/name
+        if not path.is_file() or digest(path)!=sha:
+            raise SystemExit(f'Missing or damaged bundled asset: {path}. Restore it from Git.')
     v = ROOT/'venv'
     py = v/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
     if not py.exists():

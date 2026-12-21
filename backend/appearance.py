@@ -15,7 +15,7 @@ from normalized import normalize
 from rescue_fit import scores
 from transfer import KEYS
 
-HEADS = CACHE / "public"
+HEADS = ROOT / "public-models"
 
 
 def ready():
