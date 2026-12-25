@@ -8,8 +8,6 @@ For offline judging, open [docs/index.html](docs/index.html) from the downloaded
 
 **Public edition · Locked 400-video RTFS holdout** — 294/298 decided cases correct, **98.66% decided accuracy at 74.50% coverage** (73.50% overall, AUC 0.9784), and 102 abstentions (LOW CONFIDENCE).
 
-**Disclosure** — We previously pitched MissingHeartbeat at DOOMSNIGHT Top-30 and completed the SLAY HACKS work during the event window.
-
 [![Judge Mode showing fake_4, the 92.45% fake score, encoder breakdown and pulse evidence](docs/judge/01-fake.png)](https://soumalyasaha.github.io/MissingHeartbeat/)
 
 ## Clone and run

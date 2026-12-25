@@ -36,9 +36,9 @@ Three real videos were flagged and one fake was missed. The holdout separates bo
 
 Real and altered videos can carry different compression signatures. We matched JPEG processing on face crops and excluded file metadata from the classifiers. Residual artifacts may remain. Motion and compression can obscure pulse signals. A measurable signal cannot certify a genuine recording. The RTFS result cannot establish accuracy on new generators or footage from a newsroom.
 
-## Disclosure and work during SLAY HACKS
+## Work during SLAY HACKS
 
-Team Gradient Zero previously reached the DOOMSNIGHT Top 30 with MissingHeartbeat. The detector, public heads, evaluation and local upload interface already existed. During SLAY HACKS we adapted our local glass interface for GitHub Pages, replaced the file picker with three fixed samples, and added a labelled replay of the device results. We verified the scores in a signed-out browser and captured the desktop and mobile views from the live site. The model and operating point stayed fixed.
+The detector, public heads, evaluation and local upload interface already existed. During SLAY HACKS we adapted our local glass interface for GitHub Pages, replaced the file picker with three fixed samples, and added a labelled replay of the device results. We verified the scores in a signed-out browser and captured the desktop and mobile views from the live site. The model and operating point stayed fixed.
 
 ## What’s next
 
