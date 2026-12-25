@@ -1,10 +1,10 @@
 # MissingHeartbeat · Public edition
 
-[**Open Judge Mode**](http://127.0.0.1:8020/) · [Six screenshots](#judge-screenshots) · [Devpost story](docs/devpost.md) · **Demo video** (link pending)
+[**Open Judge Mode**](https://rawcdn.githack.com/SoumalyaSaha/MissingHeartbeat/11aeb149df179010b150ce993c75f59e6cf21783/judge/index.html) · [Six screenshots](#judge-screenshots) · [Devpost story](docs/devpost.md) · **Demo video** (link pending)
 
 A journalist receives a forwarded talking-head video. Which evidence warrants another call to the source? Try three precomputed cases, including a generated clip the model sends to review despite a high fake score.
 
-The local link works while the static server runs. For offline judging, open [judge/index.html](judge/index.html) from the downloaded branch in a browser. No account, uploads, dependencies or model downloads are needed. [Static hosting guide](docs/hosting.md)
+If GitHack shows a first-visit notice, select **Open the page**. For offline judging, open [judge/index.html](judge/index.html) from the downloaded judge branch in a browser. No account, uploads, dependencies or model downloads are needed. [Static hosting guide](docs/hosting.md)
 
 **Public edition, locked 400-video RTFS holdout.** We got 294 of 298 decided cases correct, with **98.66% decided accuracy at 74.50% coverage** (73.50% overall accuracy, AUC 0.9784). The remaining 102 received LOW CONFIDENCE.
 
@@ -14,10 +14,10 @@ The local link works while the static server runs. For offline judging, open [ju
 
 ## Clone and run
 
-With Git and Python 3.11, clone the published public edition for trusted local videos. If you already have the judge branch, run just the last command.
+With Git and Python 3.11, clone the judge branch of the public edition for trusted local videos. If you already have the judge branch, run just the last command.
 
 ```sh
-git clone --single-branch --branch experiment/public-edition https://github.com/SoumalyaSaha/MissingHeartbeat.git
+git clone --single-branch --branch judge/slay-hacks https://github.com/SoumalyaSaha/MissingHeartbeat.git
 cd MissingHeartbeat
 python public_demo.py
 ```
