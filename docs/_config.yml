@@ -2,6 +2,7 @@
 exclude:
   - "MissingHeartbeat architecture final.jpg"
   - architecture-3d.webp
+  - architecture-fine.jpg
   - devpost.md
   - gitdiagram.png
   - hosting.md

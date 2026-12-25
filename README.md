@@ -22,6 +22,18 @@ python public_demo.py
 
 Open [the local upload UI](http://127.0.0.1:8015). Allow at least 8 GB free and an internet connection on first run. The launcher checks SHA-256 digests for the [bundled public heads and recipe](public-models/README.md), installs dependencies and downloads the frozen encoders, face detector and landmarker. Keep this server on loopback. From the judge branch, for just the static cases, run `python -m http.server 8020 --bind 127.0.0.1 --directory docs` instead.
 
+## Architecture
+
+These diagrams illustrate the face and pulse processing paths. The training labels, 50/50 blends and thresholds shown in the figures differ from the [public edition](public-models/README.md). Judge Mode uses heads trained on RTFS-10k and NFI, with **80% X-CLIP and 20% MoonViT**. Pulse coherence carries zero score weight. Missing coherence triggers LOW CONFIDENCE.
+
+### Detailed 3D architecture
+
+[![Exploded 3D view of the X-CLIP, rPPG and MoonViT processing paths](docs/architecture-3d.webp)](docs/architecture-3d.webp)
+
+### Detailed fine architecture
+
+[![Portrait frames, forehead and cheek regions, pulse signals, encoder features and classifier stages](docs/architecture-fine.jpg)](docs/architecture-fine.jpg)
+
 ## Reading the result
 
 The fake score combines X-CLIP (80%) and MoonViT (20%). Below 10% means REAL and above 75% means FAKE. The inclusive middle band, an encoder gap above 45 percentage points, a missing face or unavailable pulse coherence triggers LOW CONFIDENCE. Remote photoplethysmography (rPPG) contributes **zero score weight**. A score alone cannot authenticate a source.
