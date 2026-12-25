@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MissingHeartbeat — Every face has a pulse</title>
+<title>MissingHeartbeat — Public edition</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%23060608'/%3E%3Ccircle cx='60' cy='60' r='46' fill='none' stroke='%23BCB9D0' stroke-width='9' stroke-dasharray='222 67' stroke-linecap='round' transform='rotate(-38 60 60)'/%3E%3Cpath d='M32 62h12l7-17 11 34 9-23 5 6h12' fill='none' stroke='%23F4F4F6' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -396,7 +396,7 @@ a{color:#A9CDBB}
   <aside>
     <div class="logo">
       <div class="logo-mark"><svg width="42" height="42" viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="52" stroke="#B9D8C9" stroke-width="8" stroke-dasharray="250 77" stroke-linecap="round" transform="rotate(-38 60 60)"/><path d="M30 62h13l7-18 12 36 9-24 5 6h14" stroke="#F4F4F6" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <div><b>Missing<strong>Heartbeat</strong></b><span>Every face has a pulse</span></div>
+      <div><b>Missing<strong>Heartbeat</strong></b><span>Public edition</span></div>
     </div>
     <nav class="nav">
       <p class="nav-label">Console</p>
@@ -408,13 +408,13 @@ a{color:#A9CDBB}
       <a href="#abstention"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 4 3.4 7.4 8 9 4.6-1.6 8-5 8-9V6l-8-3Z"/></svg><span>Abstention policy</span></a>
     </nav>
     <div class="side-stats">
-      <div><span>Validation AUC</span><b>0.984</b></div>
-      <div><span>RTFS holdout</span><b>0.978</b></div>
-      <div><span>Heartbeat alone</span><b>0.535</b></div>
+      <div><span>RTFS holdout</span><b>400 videos</b></div>
+      <div><span>Decided</span><b>298/400</b></div>
+      <div><span>Coverage</span><b>74.50%</b></div>
       <div><span>Abstains</span><b>10–75</b></div>
     </div>
     <div class="side-card">
-      <div class="live"><i></i>System ready</div>
+      <div class="live"><i></i>Local analysis</div>
       <b>Pulse evidence can be unavailable.</b>
       <p>Appearance ensemble decides. Blood-flow coherence testifies.</p>
     </div>
@@ -427,7 +427,7 @@ a{color:#A9CDBB}
         <p>Appearance analysis with supporting pulse evidence.</p>
       </div>
       <div class="badges">
-        <span class="badge ps">PS-12 · Deepfake Detection</span>
+        <span class="badge ps">Public edition · Local analysis</span>
       </div>
     </div>
 
@@ -519,7 +519,7 @@ a{color:#A9CDBB}
           <canvas id="waveCanvas" width="1000" height="356"></canvas>
           <div class="empty" id="waveEmpty">Three pulse lines appear after analysis.<br>Real faces rise and fall together.</div>
         </div>
-        <p class="note">Tested honestly: on compressed datasets the pulse is weak (validation AUC 0.535), so it supports the verdict, it does not decide it.</p>
+        <p class="note">Pulse coherence has zero score weight. Missing coherence triggers review.</p>
       </article>
       <article class="card">
         <div class="chart-head"><h2>Spectral PPG map</h2><span class="badge">0.7–3.5 Hz</span></div>
@@ -534,34 +534,24 @@ a{color:#A9CDBB}
 
     <section class="section" id="evidence-detail">
       <div class="section-head"><div><span class="eyebrow">Evidence</span><h2>Why this verdict</h2></div>
-      <p>Two independent witnesses. The appearance ensemble decides, the pulse testifies. Neither is allowed to shout alone.</p></div>
+      <p>Appearance determines the score. Missing pulse evidence triggers review.</p></div>
       <div class="grid3">
         <article class="card"><span class="eyebrow">Witness 01 · Appearance</span><div class="big-num">X-CLIP<small> + MoonViT</small></div>
         <p style="color:var(--muted);font-size:13.5px;line-height:1.6">Frozen video encoders read the face across time. Locally trained heads, fitted on RTFS and NFI, turn those features into the fake score.</p></article>
         <article class="card"><span class="eyebrow">Witness 02 · Pulse</span><div class="big-num">rPPG<small> coherence</small></div>
-        <p style="color:var(--muted);font-size:13.5px;line-height:1.6">Blood flow changes skin colour with every heartbeat. Forehead and cheeks should rise and fall together. Synthetic faces often forget.</p></article>
-        <article class="card"><span class="eyebrow">Honest note</span><div class="big-num">0.535<small> AUC</small></div>
-        <p style="color:var(--muted);font-size:13.5px;line-height:1.6">That is what the heartbeat signal measured on compressed datasets. Weak. So it supports the verdict, it never drives it.</p></article>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.6">We compare colour changes in the forehead and cheeks. Compression and motion can obscure the signal.</p></article>
+        <article class="card"><span class="eyebrow">Honest note</span><div class="big-num">0%<small> pulse weight</small></div>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.6">A measurable pulse cannot establish that a video is genuine.</p></article>
       </div>
     </section>
 
     <section class="section" id="validation">
-      <div class="section-head"><div><span class="eyebrow">Model · Validation</span><h2>Measured, not claimed</h2></div>
-      <p>Every number below was measured on held-out videos. No single accuracy claim, because one number would be a lie.</p></div>
-      <div class="grid2">
-        <article class="card"><span class="eyebrow">Held-out AUC</span>
-          <div class="bar-row"><label><span>RTFS validation · 426 videos</span><b>0.984</b></label><div class="bar"><i style="width:98.4%"></i></div></div>
-          <div class="bar-row"><label><span>UniFace paired holdout</span><b>0.982</b></label><div class="bar"><i style="width:98.2%"></i></div></div>
-          <div class="bar-row"><label><span>RTFS holdout · 400 videos</span><b>0.978</b></label><div class="bar"><i style="width:97.8%"></i></div></div>
-          <div class="bar-row"><label><span>Heartbeat signal alone</span><b>0.535</b></label><div class="bar"><i style="width:53.5%"></i></div></div>
-        </article>
-        <article class="card"><span class="eyebrow">What we caught in our own audit</span>
-          <div class="spec-row"><span>Codec shortcut in RTFS</span><b>Format alone scored AUC 1.000</b></div>
-          <div class="spec-row"><span>Our response</span><b>Retrained, re-measured, reported</b></div>
-          <div class="spec-row"><span>RTFS holdout</span><b>294/298 correct · 102 abstentions</b></div>
-          <div class="spec-row"><span>Datasets</span><b>RTFS-10k · NFI</b></div>
-        </article>
-      </div>
+      <div class="section-head"><div><span class="eyebrow">Public edition · Locked RTFS holdout</span><h2>When the model decided</h2></div>
+      <p>On 400 videos, 294 of 298 decisions were correct. That gives 98.66% decided accuracy at 74.50% coverage, 73.50% overall accuracy and AUC 0.9784. The remaining 102 received LOW CONFIDENCE.</p></div>
+      <article class="card">
+        <div class="spec-row"><span>Known real</span><b>153 REAL · 3 FAKE · 44 LOW</b></div>
+        <div class="spec-row"><span>Known fake</span><b>1 REAL · 141 FAKE · 58 LOW</b></div>
+      </article>
     </section>
 
     <section class="section" id="abstention">
@@ -575,7 +565,7 @@ a{color:#A9CDBB}
     </section>
 
     <footer>
-      <span><b>Measured, not claimed:</b> validation AUC 0.984 on 426 videos · RTFS holdout AUC 0.978</span>
+      <span>Public edition · Locked RTFS holdout · 298 decisions on 400 videos</span>
       <span>RTFS-10k · NFI</span>
       <span>Team Gradient Zero</span>
     </footer>
@@ -698,14 +688,14 @@ function render(d){
   const band=Array.isArray(d.abstention)?d.abstention:[0.10,0.75];
   const reason=d.message || (p===null?"No appearance score.":view==="low"?"Fake score in the "+band[0].toFixed(2)+"–"+band[1].toFixed(2)+" abstention band.":view==="real"?"Fake score below "+band[0].toFixed(2)+".":"Fake score above "+band[1].toFixed(2)+".");
   els.sub.textContent=reason;
-  els.copilot.textContent=reason+" "+(coh===null?"Pulse coherence unavailable.":"Pulse coherence "+coh.toFixed(3)+".")+" Appearance scores are estimates.";
+  els.copilot.textContent=reason+" "+(coh===null?"Pulse inconclusive on this clip, excluded from verdict.":"Pulse coherence "+coh.toFixed(3)+".")+" Appearance scores are estimates.";
   const a=d.appearance;
   $("parts").textContent=a?"X-CLIP "+(a.xclip*100).toFixed(2)+"% · MoonViT "+(a.moon*100).toFixed(2)+"% · Gap "+(100*Math.abs(a.xclip-a.moon)).toFixed(2)+" pp":"No usable appearance score";
   els.evX.textContent=a?(a.xclip*100).toFixed(2)+"%":"—";
   els.evM.textContent=a?(a.moon*100).toFixed(2)+"%":"—";
   els.wave.getContext("2d").clearRect(0,0,els.wave.width,els.wave.height);
   els.waveEmpty.style.display=d.waveforms?"none":"grid";
-  els.waveEmpty.textContent="Pulse unavailable";
+  els.waveEmpty.textContent="Pulse inconclusive on this clip, excluded from verdict";
   els.mapImg.style.display="none";els.mapEmpty.style.display="grid";
   if(p!==null){els.score.textContent=(p*100).toFixed(2)+"%";lightTicks(p);document.getElementById("gaugeArc").style.strokeDashoffset=245*(1-p);els.marker.style.display="block";
     requestAnimationFrame(()=>els.marker.style.left=(p*100)+"%");els.evA.textContent=(p*100).toFixed(2)+"%"}
@@ -734,7 +724,7 @@ els.btn.addEventListener("click",async()=>{
   }catch(e){
     stopSteps();els.title.textContent="SCAN FAILED";els.title.className="verdict low";
     els.pill.className="pill warn";els.pill.textContent="Backend unreachable";
-    els.copilot.textContent="The analysis server did not answer. Start it with docker compose up, reload, and retry the same clip.";
+    els.copilot.textContent="The analysis server did not answer. Start it with python public_demo.py, reload, and retry the same clip.";
   }finally{setBusy(false)}
 });
 })();

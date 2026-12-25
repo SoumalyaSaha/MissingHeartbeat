@@ -20,8 +20,8 @@ Upload: `POST /analyze` (multipart `file`) returns
 abstention, coherence, n_windows, waveforms:{forehead,left_cheek,right_cheek},
 ppg_map_png_base64, ...}`.
 
-The backend decides the label with the combined gate: **REAL below 0.20**,
-**FAKE above 0.50**, otherwise **LOW CONFIDENCE**; it also abstains when the
-encoder gap exceeds 0.55, no usable face is found, or pulse coherence is
+The backend decides the label with the combined gate: **REAL below 0.10**,
+**FAKE above 0.75**, otherwise **LOW CONFIDENCE**; it also abstains when the
+encoder gap exceeds 0.45, no usable face is found, or pulse coherence is
 unavailable. The frontend displays that label and the underlying values
 without re-deciding or inventing any of them.
