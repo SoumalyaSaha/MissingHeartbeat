@@ -1,0 +1,8 @@
+# Publish the standalone judge page only.
+exclude:
+  - "MissingHeartbeat architecture final.jpg"
+  - architecture-3d.webp
+  - devpost.md
+  - gitdiagram.png
+  - hosting.md
+  - judge

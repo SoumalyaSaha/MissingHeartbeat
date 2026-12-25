@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>MissingHeartbeat · Judge Mode</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5ee;color:#142f2e;font:16px/1.45 Arial,sans-serif}
+main,header,footer{max-width:1112px;width:92%;margin:auto}
+header,footer,.line,nav,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:19px 0;border-bottom:1px solid #bdc9c1}
+header strong{display:flex;align-items:center;gap:9px;font-size:20px;letter-spacing:-.8px}
+small,button,.tag{font:bold 12px/1.45 'Courier New',monospace;letter-spacing:1px;text-transform:uppercase}
+.tag{border:1px solid #90a59e;border-radius:40px;padding:6px 12px}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(34px,4vw,56px)/1.1 Georgia,serif;letter-spacing:-2px;margin:26px 0 6px}
+p,footer{color:#49615b}
+nav,.pair{display:grid;grid-template-columns:repeat(3,1fr);margin:21px 0 14px}
+button{border:1px solid #adbbb4;border-radius:9px;text-align:left;padding:13px 19px;cursor:pointer;color:inherit;background:transparent}
+button span{display:block;font:600 17px Arial;letter-spacing:-.35px;text-transform:none;margin-top:4px}
+button:hover,button[aria-pressed=true]{background:#d6eddf;border-color:#136551}
+button[aria-pressed=true]{box-shadow:inset 0 -3px #136551}
+:focus-visible{outline:3px solid #5180ee}
+#result{background:radial-gradient(ellipse at top right,#23524d,transparent 68%),#102e2e;color:white;padding:24px 5%;border-radius:15px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+#result small,#result p{color:#d1e5dc}
+#result h2{font:bold clamp(44px,6vw,82px)/1 Arial;letter-spacing:-.047em;color:var(--accent);margin:10px 0 13px}
+#result .long{font-size:clamp(32px,4.1vw,56px)}
+#result p{max-width:530px}
+#meter{width:280px;flex:none}
+.pair{grid-template-columns:1.1fr 1fr;gap:14px;margin:14px 0}
+article,details{background:#fffefa;border:1px solid #d3dbd2;border-radius:12px;padding:21px 26px}
+h3,summary{font-size:20px;letter-spacing:-.6px;font-weight:bold}
+article p,details p{font-size:15px;margin-top:9px}
+.track{background:#e2eae4;height:6px;border-radius:4px;margin-top:5px}
+.track i{display:block;border-radius:4px;background:#14715f;height:100%}
+.row{margin-top:13px;font-size:14px}
+b{font-variant-numeric:tabular-nums}
+#pulse{font:normal 26px Georgia;margin:15px 0 5px}
+summary{cursor:pointer}
+summary::after{content:'+';font-size:24px}
+details[open] summary::after{content:'−'}
+details{margin-bottom:12px;padding-block:13px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:16px}
+th,td{text-align:right;padding:9px;border-bottom:1px solid #d3dbd2}
+th:first-child{text-align:left}
+footer{font-size:13px;border:0}
+@media(max-width:760px){
+header strong{font-size:16px}.tag{font-size:10px;padding:4px 8px}
+nav{gap:5px}button{padding:10px 6px;font-size:10px;letter-spacing:0}button span{font-size:14px}
+#result{flex-direction:column;align-items:start;padding:23px;gap:3px}
+#meter{width:205px;margin:auto}.pair{grid-template-columns:1fr}
+article,details{padding:16px}summary,h3{font-size:17px}th,td{padding:6px 2px;font-size:13px}
+small{letter-spacing:.5px}footer{flex-wrap:wrap}}
+</style>
+<header><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#133a36"/><path d="M4 18H10L14 8L19 26L23 14L25 18H30" fill="none" stroke="#a5f3c9" stroke-width="2.4"/></svg>MissingHeartbeat</strong><span class="tag">Judge mode</span></header>
+<main>
+<h1>Should this clip go to review?</h1>
+<p>Explore three precomputed public-edition results. Each case shows the known source and the model’s call.</p>
+<nav aria-label="Precomputed cases">
+<button data-id="fake">01 / Fake<span>Screen replay</span></button>
+<button data-id="real">02 / Real<span>Phone video</span></button>
+<button data-id="low">03 / Abstain<span>AI portrait</span></button>
+</nav>
+<section id="result" aria-live="polite">
+<div><small id="source"></small><h2 id="verdict"></h2><p id="action"></p></div>
+<svg id="meter" viewBox="0 0 300 176" role="img" aria-label="Combined fake score">
+<defs><path id="arc" d="M25 149 A125 125 0 0 1 275 149" pathLength="100"/></defs>
+<g fill="none" stroke-width="13">
+<use href="#arc" stroke="#8af1ba" stroke-dasharray="9.5 100"/>
+<use href="#arc" stroke="#ffda85" stroke-dasharray="0 10.5 64 100"/>
+<use href="#arc" stroke="#ff9484" stroke-dasharray="0 75.5 25 100"/>
+</g>
+<circle id="pin" cx="25" cy="149" r="8" stroke="#fff" stroke-width="3" fill="#142f2e"/>
+<g text-anchor="middle" fill="white">
+<text x="150" y="118" font-size="42" font-weight="bold" id="score"></text>
+<text x="150" y="144" font-family="monospace" font-size="13" letter-spacing="1">FAKE SCORE</text>
+<text x="25" y="173" font-size="12">0</text><text x="275" y="173" font-size="12">100</text>
+</g></svg></section>
+<div class="pair">
+<article><div class="line"><h3>Appearance evidence</h3><small id="gap"></small></div>
+<div class="row line">X-CLIP · 80% weight <b id="x"></b></div><div class="track"><i id="xb"></i></div>
+<div class="row line">MoonViT · 20% weight <b id="m"></b></div><div class="track"><i id="mb"></i></div>
+<p>Real below 10% · Review from 10% to 75% · Fake above 75%</p></article>
+<article><div class="line"><h3>Pulse evidence</h3><small>0% weight</small></div>
+<div id="pulse"></div><p id="note"></p></article>
+</div>
+<details id="rules"><summary>How the decision works</summary>
+<p>Frozen X-CLIP and MoonViT encoders read face crops. A logistic classifier and a small neural network estimate manipulation scores. Their weighted average sets the dial. The score is not a probability of guilt or proof of authenticity.</p>
+<p>A gap above 45 percentage points between the two scores overrides the dial and sends the clip to review. So does a missing face or missing pulse coherence. The coherence value itself adds zero to the score.</p></details>
+<details id="audit"><summary>Locked evaluation · 400 RTFS videos</summary>
+<p>Public edition, locked 400-video holdout. The model got 294 of 298 decided cases correct, with <b>98.66% decided accuracy at 74.50% coverage</b> (73.50% overall, AUC 0.9784). The remaining 102 received LOW CONFIDENCE.</p>
+<table><thead><tr><th>Known label</th><th>REAL</th><th>FAKE</th><th>LOW</th></tr></thead>
+<tbody><tr><th>Real</th><td>153</td><td>3</td><td>44</td></tr><tr><th>Fake</th><td>1</td><td>141</td><td>58</td></tr></tbody></table>
+<p>Targets and donor photos were separated across splits. The three examples above are separate sanity checks. Performance can change with new generators, lighting and compression.</p></details>
+<noscript>Enable JavaScript to switch between the three saved cases.</noscript>
+</main>
+<footer><b>Team Gradient Zero</b><span>Public edition · Static results · No uploads</span></footer>
+<script>
+// Saved public-edition sanity results, in percentage points. Never fetch clip media.
+const cases = {
+  fake: {source:"Known fake · Phone recording of a screen replay",x:99.998037,m:99.210782,score:99.840586,coh:0.542223579628809,
+    verdict:"FAKE",color:"#ff9484",action:"Both models flag the replay. Request the original recording and verify the source before publishing."},
+  real: {source:"Known real · Original phone recording",x:0.003184,m:0.159654,score:0.034478,coh:0.37396469027405677,
+    verdict:"REAL",color:"#8af1ba",action:"Both scores fall below the review band. Check the date, location and source before using this footage."},
+  low: {source:"Known fake · AI-generated talking head",x:81.995836,m:84.650037,score:82.526676,
+    verdict:"LOW CONFIDENCE",color:"#ffda85",action:"The score crosses the fake threshold, but pulse coherence is missing. Send this clip for manual review."}
+};
+const el = id => document.getElementById(id);
+function render() {
+  const key = location.hash.slice(1);
+  const c = Object.hasOwn(cases,key) ? cases[key] : cases.fake;
+  document.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",cases[b.dataset.id]===c));
+  for (const k of ["source","verdict","action"]) el(k).textContent=c[k];
+  el("result").style.setProperty("--accent",c.color);
+  el("verdict").classList.toggle("long",c===cases.low);
+  el("pin").setAttribute("transform","rotate("+c.score*1.8+" 150 149)");
+  for(const k of ["x","m","score"]) el(k).textContent=c[k].toFixed(k==="score"?2:3)+"%";
+  for(const k of ["x","m"]) el(k+"b").style.width=c[k]+"%";
+  el("gap").textContent=Math.abs(c.x-c.m).toFixed(2)+" pp gap";
+  const measured = Number.isFinite(c.coh);
+  el("pulse").textContent=measured?"Coherence "+c.coh.toFixed(3):"Pulse inconclusive on this clip, excluded from verdict";
+  el("note").textContent=measured?"rPPG compares colour changes on the forehead and cheeks. This value gives context only. It cannot establish authenticity.":"Missing evidence triggers abstention even when the appearance models agree.";
+}
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>location.hash=b.dataset.id);
+addEventListener("hashchange",render);
+render();
+</script>
+</html>
