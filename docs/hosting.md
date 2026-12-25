@@ -14,12 +14,12 @@ Run `python -m http.server 8020 --bind 127.0.0.1 --directory judge` at the branc
 
 The values come from pre-existing public-model sanity runs, separate from the locked evaluation. No personal media is needed to inspect the results.
 
-## S3 and CloudFront
+## GitHub Pages
 
-1. Use a dedicated private S3 bucket with public access blocked. Place the unzipped index.html at its root with Content-Type `text/html; charset=utf-8` and a short cache lifetime.
-2. Use the S3 REST origin with CloudFront origin access control. Restrict bucket reads to the distribution. Set the default root object to index.html, redirect HTTP to HTTPS and allow only GET and HEAD for visitors. No login or signed URLs are needed.
-3. After replacing the file, invalidate / and /index.html. Verify all three cases against the table above in a logged-out window at the distribution URL. Use that URL in the submission and README.
+[Open Judge Mode](https://soumalyasaha.github.io/MissingHeartbeat/). GitHub Pages builds from the /docs directory on judge/slay-hacks. The Jekyll configuration excludes the other documents, images and screenshots. Keep additional files outside this folder or exclude them in docs/_config.yml.
+
+When the offline page changes, copy judge/index.html to docs/index.html and commit both together. After deployment, compare the public HTML to the offline page and repeat the private-window checks above.
 
 ## Hosted upload withheld
 
-The existing local server accepts a filesystem path through /live, lacks a strict total upload byte limit, falls back to .video for unexpected extensions and includes a weights_only=False load path. The upload handler uses a generated basename, but that does not secure /live. Keep this server on loopback with trusted files. Do not proxy it through the distribution.
+The existing local server accepts a filesystem path through /live, lacks a strict total upload byte limit, falls back to .video for unexpected extensions and includes a weights_only=False load path. The upload handler uses a generated basename, but that does not secure /live. Keep this server on loopback with trusted files. Keep it off the public site.

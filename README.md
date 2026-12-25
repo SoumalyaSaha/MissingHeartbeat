@@ -1,10 +1,10 @@
 # MissingHeartbeat · Public edition
 
-[**Open Judge Mode**](https://rawcdn.githack.com/SoumalyaSaha/MissingHeartbeat/11aeb149df179010b150ce993c75f59e6cf21783/judge/index.html) · [Six screenshots](#judge-screenshots) · [Devpost story](docs/devpost.md) · **Demo video** (link pending)
+[**Open Judge Mode**](https://soumalyasaha.github.io/MissingHeartbeat/) · [Six screenshots](#judge-screenshots) · [Devpost story](docs/devpost.md) · **Demo video** (link pending)
 
 A journalist receives a forwarded talking-head video. Which evidence warrants another call to the source? Try three precomputed cases, including a generated clip the model sends to review despite a high fake score.
 
-If GitHack shows a first-visit notice, select **Open the page**. For offline judging, open [judge/index.html](judge/index.html) from the downloaded judge branch in a browser. No account, uploads, dependencies or model downloads are needed. [Static hosting guide](docs/hosting.md)
+For offline judging, open [judge/index.html](judge/index.html) from the downloaded judge branch in a browser. No account, uploads, dependencies or model downloads are needed. [Static hosting guide](docs/hosting.md)
 
 **Public edition, locked 400-video RTFS holdout.** We got 294 of 298 decided cases correct, with **98.66% decided accuracy at 74.50% coverage** (73.50% overall accuracy, AUC 0.9784). The remaining 102 received LOW CONFIDENCE.
 
