@@ -2,15 +2,15 @@
 
 [**Open Judge Mode**](https://soumalyasaha.github.io/MissingHeartbeat/) · [Six screenshots](#judge-screenshots) · [Devpost story](docs/devpost.md) · **Demo video** (link pending)
 
-A journalist receives a forwarded talking-head video. Which evidence warrants another call to the source? Try three precomputed cases, including a generated clip the model sends to review despite a high fake score.
+A journalist receives a forwarded talking-head video. Which evidence warrants another call to the source? Choose **Test it yourself** to try fake_4, French woman looking in selfie or real_6. Each silent preview has a precomputed result from our device. Only those three videos can be selected.
 
-For offline judging, open [judge/index.html](judge/index.html) from the downloaded judge branch in a browser. No account, uploads, dependencies or model downloads are needed. [Static hosting guide](docs/hosting.md)
+For offline judging, open [docs/index.html](docs/index.html) from the downloaded judge branch in a browser. No account, uploads, dependencies or model downloads are needed. [Static hosting guide](docs/hosting.md)
 
 **Public edition, locked 400-video RTFS holdout.** We got 294 of 298 decided cases correct, with **98.66% decided accuracy at 74.50% coverage** (73.50% overall accuracy, AUC 0.9784). The remaining 102 received LOW CONFIDENCE.
 
 **Disclosure** — MissingHeartbeat was a DOOMSNIGHT Top-30 project at GDG on Campus NSEC. The model, evaluation and upload app predate SLAY HACKS. For SLAY HACKS we built the static case explorer, decision explanations and evaluation view, tested mobile and desktop layouts, and prepared the screenshots and submission materials. No retraining.
 
-![Judge Mode flags the screen replay at a 99.84% fake score](docs/judge/01-fake.png)
+![Judge Mode flags the screen replay at a 92.45% fake score](docs/judge/01-fake.png)
 
 ## Clone and run
 
@@ -22,7 +22,7 @@ cd MissingHeartbeat
 python public_demo.py
 ```
 
-Open [the local upload UI](http://127.0.0.1:8015). Allow at least 8 GB free and an internet connection on first run. The launcher checks SHA-256 digests for the [bundled public heads and recipe](public-models/README.md), installs dependencies and downloads the frozen encoders, face detector and landmarker. Keep this server on loopback. From the judge branch, for just the static cases, run `python -m http.server 8020 --bind 127.0.0.1 --directory judge` instead.
+Open [the local upload UI](http://127.0.0.1:8015). Allow at least 8 GB free and an internet connection on first run. The launcher checks SHA-256 digests for the [bundled public heads and recipe](public-models/README.md), installs dependencies and downloads the frozen encoders, face detector and landmarker. Keep this server on loopback. From the judge branch, for just the static cases, run `python -m http.server 8020 --bind 127.0.0.1 --directory docs` instead.
 
 ## Reading the result
 
@@ -39,12 +39,12 @@ The holdout uses separate target videos and donor photos. These results describe
 
 | View | What to check |
 |---|---|
-| [01 · FAKE](docs/judge/01-fake.png) | A screen replay scores 99.84% despite measurable pulse coherence. |
-| [02 · REAL](docs/judge/02-real.png) | A phone video scores 0.03%. The source still needs verification. |
-| [03 · LOW CONFIDENCE](docs/judge/03-low.png) | An AI portrait scores 82.53%. Missing coherence forces review. |
-| [04 · Decision rules](docs/judge/04-decision.png) | The explanation shows why the appearance score alone cannot settle this case. |
+| [01 · FAKE](docs/judge/01-fake.png) | A screen replay scores 92.45% despite measurable pulse coherence. |
+| [02 · REAL](docs/judge/02-real.png) | A phone video scores 0.09%. The source still needs verification. |
+| [03 · LOW CONFIDENCE](docs/judge/03-low.png) | An AI portrait scores 11.38%. Missing coherence forces review. |
+| [04 · Pulse evidence](docs/judge/04-decision.png) | The recorded waveform and map show the supporting pulse evidence for fake_4. |
 | [05 · Locked evaluation](docs/judge/05-evaluation.png) | The matrix shows three false positives, one false negative and 102 abstentions. |
-| [06 · Mobile review](docs/judge/06-mobile.png) | The same replay verdict and evidence fit a phone screen. |
+| [06 · Mobile review](docs/judge/06-mobile.png) | All three choices are available from the mobile selector. |
 
 ## Credits
 

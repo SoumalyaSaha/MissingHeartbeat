@@ -1,129 +1,925 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>MissingHeartbeat · Judge Mode</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MissingHeartbeat — Public edition</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%23060608'/%3E%3Ccircle cx='60' cy='60' r='46' fill='none' stroke='%23BCB9D0' stroke-width='9' stroke-dasharray='222 67' stroke-linecap='round' transform='rotate(-38 60 60)'/%3E%3Cpath d='M32 62h12l7-17 11 34 9-23 5 6h12' fill='none' stroke='%23F4F4F6' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f5ee;color:#142f2e;font:16px/1.45 Arial,sans-serif}
-main,header,footer{max-width:1112px;width:92%;margin:auto}
-header,footer,.line,nav,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header,footer{padding:19px 0;border-bottom:1px solid #bdc9c1}
-header strong{display:flex;align-items:center;gap:9px;font-size:20px;letter-spacing:-.8px}
-small,button,.tag{font:bold 12px/1.45 'Courier New',monospace;letter-spacing:1px;text-transform:uppercase}
-.tag{border:1px solid #90a59e;border-radius:40px;padding:6px 12px}
-h1,h2,h3,p{margin:0}
-h1{font:normal clamp(34px,4vw,56px)/1.1 Georgia,serif;letter-spacing:-2px;margin:26px 0 6px}
-p,footer{color:#49615b}
-nav,.pair{display:grid;grid-template-columns:repeat(3,1fr);margin:21px 0 14px}
-button{border:1px solid #adbbb4;border-radius:9px;text-align:left;padding:13px 19px;cursor:pointer;color:inherit;background:transparent}
-button span{display:block;font:600 17px Arial;letter-spacing:-.35px;text-transform:none;margin-top:4px}
-button:hover,button[aria-pressed=true]{background:#d6eddf;border-color:#136551}
-button[aria-pressed=true]{box-shadow:inset 0 -3px #136551}
-:focus-visible{outline:3px solid #5180ee}
-#result{background:radial-gradient(ellipse at top right,#23524d,transparent 68%),#102e2e;color:white;padding:24px 5%;border-radius:15px;display:flex;align-items:center;justify-content:space-between;gap:18px}
-#result small,#result p{color:#d1e5dc}
-#result h2{font:bold clamp(44px,6vw,82px)/1 Arial;letter-spacing:-.047em;color:var(--accent);margin:10px 0 13px}
-#result .long{font-size:clamp(32px,4.1vw,56px)}
-#result p{max-width:530px}
-#meter{width:280px;flex:none}
-.pair{grid-template-columns:1.1fr 1fr;gap:14px;margin:14px 0}
-article,details{background:#fffefa;border:1px solid #d3dbd2;border-radius:12px;padding:21px 26px}
-h3,summary{font-size:20px;letter-spacing:-.6px;font-weight:bold}
-article p,details p{font-size:15px;margin-top:9px}
-.track{background:#e2eae4;height:6px;border-radius:4px;margin-top:5px}
-.track i{display:block;border-radius:4px;background:#14715f;height:100%}
-.row{margin-top:13px;font-size:14px}
-b{font-variant-numeric:tabular-nums}
-#pulse{font:normal 26px Georgia;margin:15px 0 5px}
-summary{cursor:pointer}
-summary::after{content:'+';font-size:24px}
-details[open] summary::after{content:'−'}
-details{margin-bottom:12px;padding-block:13px}
-table{width:100%;border-collapse:collapse;font-size:15px;margin-top:16px}
-th,td{text-align:right;padding:9px;border-bottom:1px solid #d3dbd2}
-th:first-child{text-align:left}
-footer{font-size:13px;border:0}
-@media(max-width:760px){
-header strong{font-size:16px}.tag{font-size:10px;padding:4px 8px}
-nav{gap:5px}button{padding:10px 6px;font-size:10px;letter-spacing:0}button span{font-size:14px}
-#result{flex-direction:column;align-items:start;padding:23px;gap:3px}
-#meter{width:205px;margin:auto}.pair{grid-template-columns:1fr}
-article,details{padding:16px}summary,h3{font-size:17px}th,td{padding:6px 2px;font-size:13px}
-small{letter-spacing:.5px}footer{flex-wrap:wrap}}
-</style>
-<header><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#133a36"/><path d="M4 18H10L14 8L19 26L23 14L25 18H30" fill="none" stroke="#a5f3c9" stroke-width="2.4"/></svg>MissingHeartbeat</strong><span class="tag">Judge mode</span></header>
-<main>
-<h1>Should this clip go to review?</h1>
-<p>Explore three precomputed public-edition results. Each case shows the known source and the model’s call.</p>
-<nav aria-label="Precomputed cases">
-<button data-id="fake">01 / Fake<span>Screen replay</span></button>
-<button data-id="real">02 / Real<span>Phone video</span></button>
-<button data-id="low">03 / Abstain<span>AI portrait</span></button>
-</nav>
-<section id="result" aria-live="polite">
-<div><small id="source"></small><h2 id="verdict"></h2><p id="action"></p></div>
-<svg id="meter" viewBox="0 0 300 176" role="img" aria-label="Combined fake score">
-<defs><path id="arc" d="M25 149 A125 125 0 0 1 275 149" pathLength="100"/></defs>
-<g fill="none" stroke-width="13">
-<use href="#arc" stroke="#8af1ba" stroke-dasharray="9.5 100"/>
-<use href="#arc" stroke="#ffda85" stroke-dasharray="0 10.5 64 100"/>
-<use href="#arc" stroke="#ff9484" stroke-dasharray="0 75.5 25 100"/>
-</g>
-<circle id="pin" cx="25" cy="149" r="8" stroke="#fff" stroke-width="3" fill="#142f2e"/>
-<g text-anchor="middle" fill="white">
-<text x="150" y="118" font-size="42" font-weight="bold" id="score"></text>
-<text x="150" y="144" font-family="monospace" font-size="13" letter-spacing="1">FAKE SCORE</text>
-<text x="25" y="173" font-size="12">0</text><text x="275" y="173" font-size="12">100</text>
-</g></svg></section>
-<div class="pair">
-<article><div class="line"><h3>Appearance evidence</h3><small id="gap"></small></div>
-<div class="row line">X-CLIP · 80% weight <b id="x"></b></div><div class="track"><i id="xb"></i></div>
-<div class="row line">MoonViT · 20% weight <b id="m"></b></div><div class="track"><i id="mb"></i></div>
-<p>Real below 10% · Review from 10% to 75% · Fake above 75%</p></article>
-<article><div class="line"><h3>Pulse evidence</h3><small>0% weight</small></div>
-<div id="pulse"></div><p id="note"></p></article>
-</div>
-<details id="rules"><summary>How the decision works</summary>
-<p>Frozen X-CLIP and MoonViT encoders read face crops. A logistic classifier and a small neural network estimate manipulation scores. Their weighted average sets the dial. The score is not a probability of guilt or proof of authenticity.</p>
-<p>A gap above 45 percentage points between the two scores overrides the dial and sends the clip to review. So does a missing face or missing pulse coherence. The coherence value itself adds zero to the score.</p></details>
-<details id="audit"><summary>Locked evaluation · 400 RTFS videos</summary>
-<p>Public edition, locked 400-video holdout. The model got 294 of 298 decided cases correct, with <b>98.66% decided accuracy at 74.50% coverage</b> (73.50% overall, AUC 0.9784). The remaining 102 received LOW CONFIDENCE.</p>
-<table><thead><tr><th>Known label</th><th>REAL</th><th>FAKE</th><th>LOW</th></tr></thead>
-<tbody><tr><th>Real</th><td>153</td><td>3</td><td>44</td></tr><tr><th>Fake</th><td>1</td><td>141</td><td>58</td></tr></tbody></table>
-<p>Targets and donor photos were separated across splits. The three examples above are separate sanity checks. Performance can change with new generators, lighting and compression.</p></details>
-<noscript>Enable JavaScript to switch between the three saved cases.</noscript>
-</main>
-<footer><b>Team Gradient Zero</b><span>Public edition · Static results · No uploads</span></footer>
-<script>
-// Saved public-edition sanity results, in percentage points. Never fetch clip media.
-const cases = {
-  fake: {source:"Known fake · Phone recording of a screen replay",x:99.998037,m:99.210782,score:99.840586,coh:0.542223579628809,
-    verdict:"FAKE",color:"#ff9484",action:"Both models flag the replay. Request the original recording and verify the source before publishing."},
-  real: {source:"Known real · Original phone recording",x:0.003184,m:0.159654,score:0.034478,coh:0.37396469027405677,
-    verdict:"REAL",color:"#8af1ba",action:"Both scores fall below the review band. Check the date, location and source before using this footage."},
-  low: {source:"Known fake · AI-generated talking head",x:81.995836,m:84.650037,score:82.526676,
-    verdict:"LOW CONFIDENCE",color:"#ffda85",action:"The score crosses the fake threshold, but pulse coherence is missing. Send this clip for manual review."}
-};
-const el = id => document.getElementById(id);
-function render() {
-  const key = location.hash.slice(1);
-  const c = Object.hasOwn(cases,key) ? cases[key] : cases.fake;
-  document.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",cases[b.dataset.id]===c));
-  for (const k of ["source","verdict","action"]) el(k).textContent=c[k];
-  el("result").style.setProperty("--accent",c.color);
-  el("verdict").classList.toggle("long",c===cases.low);
-  el("pin").setAttribute("transform","rotate("+c.score*1.8+" 150 149)");
-  for(const k of ["x","m","score"]) el(k).textContent=c[k].toFixed(k==="score"?2:3)+"%";
-  for(const k of ["x","m"]) el(k+"b").style.width=c[k]+"%";
-  el("gap").textContent=Math.abs(c.x-c.m).toFixed(2)+" pp gap";
-  const measured = Number.isFinite(c.coh);
-  el("pulse").textContent=measured?"Coherence "+c.coh.toFixed(3):"Pulse inconclusive on this clip, excluded from verdict";
-  el("note").textContent=measured?"rPPG compares colour changes on the forehead and cheeks. This value gives context only. It cannot establish authenticity.":"Missing evidence triggers abstention even when the appearance models agree.";
+:root{
+  --bg:#060608;--panel:#111116;--panel-solid:#17171F;--line:rgba(185,216,201,.12);
+  --text:#F4F4F6;--muted:#A7A7B3;--dim:#747482;
+  --red:#F4F4F6;--green:#B9D8C9;--amber:#A7A7B3;--teal:#B9D8C9;--blue:#7FB69E;--rose:#A7A7B3;
 }
-document.querySelectorAll("button").forEach(b=>b.onclick=()=>location.hash=b.dataset.id);
-addEventListener("hashchange",render);
-render();
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Manrope,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:
+ radial-gradient(1100px 520px at 78% -12%,rgba(185,216,201,.28),transparent 62%),
+ radial-gradient(900px 500px at -10% 110%,rgba(185,216,201,.10),transparent 60%),
+ linear-gradient(180deg,#070a10,#04060a);pointer-events:none}
+.grid-bg{display:none}
+.shell{position:relative;display:grid;grid-template-columns:228px 1fr;min-height:100vh}
+
+/* sidebar */
+aside{border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;gap:8px;background:rgba(8,11,17,.66);backdrop-filter:blur(14px)}
+.logo{display:flex;gap:11px;align-items:center;padding:2px 8px 22px}
+.logo-mark{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.logo b{font-size:17px;font-weight:300;letter-spacing:-.02em;display:block;color:var(--text)} .logo b strong{font-weight:600}
+.logo span{font-size:9.5px;white-space:nowrap;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
+.nav-label{font-size:10.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;padding:14px 10px 6px;font-weight:700}
+.nav a{display:flex;gap:11px;align-items:center;color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:11px 12px;border-radius:11px}
+.nav a svg{flex:none}
+.nav a.active{background:rgba(185,216,201,.12);color:#fff;border:1px solid rgba(185,216,201,.3)}
+.nav a:hover{color:#fff;background:rgba(255,255,255,.04)}
+.side-card{margin-top:auto;border:1px solid var(--line);border-radius:16px;padding:16px;background:linear-gradient(160deg,rgba(185,216,201,.13),rgba(16,22,31,.4))}
+.side-card b{font-size:14px;display:block;line-height:1.4}
+.side-card p{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:6px}
+.live{display:flex;gap:8px;align-items:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:800;margin-bottom:10px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(185,216,201,.5);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(185,216,201,0)}100%{box-shadow:0 0 0 0 rgba(185,216,201,0)}}
+
+/* main */
+main{padding:24px 30px 22px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.topbar h1{font-size:28px;font-weight:400;letter-spacing:-.02em}
+.topbar p{color:var(--muted);font-size:13.5px;margin-top:3px}
+.badges{display:flex;gap:8px}
+.badge{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:8px 13px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.badge.ps{color:#E1E2E2;border-color:rgba(185,216,201,.45)}
+
+
+.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,.85fr);gap:18px;align-items:start}
+.card{background:#111116;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);animation:rise .7s cubic-bezier(.22,1,.36,1) both}
+.card h2{font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:800}
+
+/* hero scan stage */
+.stage{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);min-height:520px;background:
+ radial-gradient(640px 380px at 50% 42%,rgba(66,63,194,.16),transparent 65%),repeating-radial-gradient(circle at 50% 108%,transparent 0 58px,rgba(185,216,201,.05) 58px 59px),linear-gradient(180deg,#0A0A0E,#060608)}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;filter:saturate(.92)}
+.stage.has-video video{display:block}
+.stage-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,10,.55),transparent 32%,transparent 55%,rgba(4,6,10,.88))}
+.face-guide{position:absolute;left:50%;top:44%;width:250px;height:330px;transform:translate(-50%,-50%);border:1.5px dashed rgba(238,243,249,.35);border-radius:50%}
+.roi{position:absolute;border:1.5px solid;border-radius:8px;font-size:10px;font-weight:800;letter-spacing:.08em;padding:3px 7px;background:rgba(4,6,10,.55)}
+.roi.f{left:50%;top:17%;transform:translateX(-50%);color:var(--teal);border-color:var(--teal)}
+.roi.l{left:calc(50% - 128px);top:47%;color:var(--blue);border-color:var(--blue)}
+.roi.r{right:calc(50% - 128px);top:47%;color:var(--rose);border-color:var(--rose)}
+.scanline{position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);box-shadow:none;top:18%;opacity:0}
+.stage.scanning .scanline{opacity:1;animation:scan 2.4s ease-in-out infinite}
+@keyframes scan{0%,100%{top:16%}50%{top:74%}}
+.stage-top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.stage-top .zone{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.stage-top .zone b{display:block;color:#fff;font-size:15px;letter-spacing:0;text-transform:none;margin-top:4px}
+.pill{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:8px 13px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(4,6,10,.55);white-space:nowrap}
+.pill.fake{color:#E1E2E2;border-color:rgba(185,216,201,.55);background:rgba(185,216,201,.28)}
+.pill.real{color:var(--green);border-color:rgba(185,216,201,.5);background:rgba(185,216,201,.1)}
+.pill.warn{color:var(--amber);border-color:rgba(167,167,179,.55);background:rgba(167,167,179,.12)}
+.stage-bottom{position:absolute;left:22px;right:22px;bottom:20px}
+.verdict-kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.verdict{font-size:104px;font-weight:300;line-height:.98;letter-spacing:-.035em;text-shadow:none}
+.verdict.fake{color:var(--red)}.verdict.real{color:var(--green)}.verdict.low{color:var(--amber);font-size:64px}
+.verdict-sub{color:#c3d0df;font-size:15px;line-height:1.55;max-width:620px;margin-top:8px}
+.drop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:30px;cursor:pointer;z-index:3}
+.drop.over{background:rgba(185,216,201,.08)}
+.drop .icon{width:66px;height:66px;border-radius:50%;background:rgba(185,216,201,.13);border:1px solid rgba(185,216,201,.4);display:grid;place-items:center;color:var(--red)}
+.drop h3{font-size:21px}
+.drop p{color:var(--muted);font-size:13.5px;line-height:1.55}
+.btn{border:0;border-radius:12px;padding:12px 20px;font-size:14.5px;font-weight:800;cursor:pointer}
+.btn-ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--line)}
+#file{display:none}
+.stage.has-video .drop,.stage.has-result .drop{display:none}
+.file-chip{position:absolute;left:20px;bottom:118px;z-index:4;display:none;gap:10px;align-items:center;background:rgba(4,6,10,.66);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:12.5px;color:var(--muted);max-width:80%}
+.file-chip b{color:#fff;word-break:break-all}
+.file-chip button{background:none;border:0;color:var(--blue);font-weight:800;cursor:pointer;font-size:12.5px}
+.stage.has-video .file-chip{display:flex}
+
+/* right rail */
+.rail{display:grid;gap:18px}
+.copilot{background:#17171F}
+.copilot .head{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.copilot .head .orb{width:32px;height:32px;border-radius:10px;background:rgba(185,216,201,.16);border:1px solid rgba(185,216,201,.45);display:grid;place-items:center;color:var(--red)}
+.copilot p{color:#c9d6e5;font-size:14.5px;line-height:1.65}
+.copilot p b{color:#fff}
+.score-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
+.score-head span{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.score-head b{font-size:52px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.track{position:relative;height:15px;border-radius:999px;margin-top:11px;background:linear-gradient(90deg,rgba(185,216,201,.25) 0 10%,rgba(167,167,179,.35) 10% 75%,rgba(185,216,201,.55) 75% 100%)}
+.marker{position:absolute;top:50%;width:25px;height:25px;border-radius:50%;background:#fff;border:5px solid #0a0e15;transform:translate(-50%,-50%);box-shadow:0 2px 16px rgba(0,0,0,.65);transition:left .9s cubic-bezier(.2,.8,.2,1);display:none}
+.track-labels{display:flex;justify-content:space-between;color:var(--dim);font-size:11.5px;margin-top:8px;font-weight:700}
+.track-labels .mid{color:var(--amber)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:16px;padding:15px}
+.metric span{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:800}
+.metric b{display:block;font-size:34px;font-weight:300;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.metric p{color:var(--muted);font-size:12px;line-height:1.45;margin-top:4px}
+.mini-bar{height:6px;border-radius:99px;background:#1a2434;margin-top:9px;overflow:hidden}
+.mini-bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .8s}
+.btn-primary{width:100%;background:#A9CDBB;color:#0B0B10;font-size:16px;padding:16px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.btn-primary:hover:not(:disabled){background:#B9D8C9}
+.btn-primary:disabled{background:rgba(255,255,255,.07);color:#6E7773;cursor:not-allowed;box-shadow:none}
+
+
+
+
+
+/* bottom */
+.bottom{display:grid;grid-template-columns:1.5fr .85fr;gap:18px;margin-top:18px}
+.chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.legend{display:flex;gap:13px;font-size:12px;font-weight:700}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.wave-box{position:relative;height:178px;border:1px solid var(--line);border-radius:14px;background:rgba(4,7,11,.65);overflow:hidden}
+.wave-box canvas{position:absolute;inset:0;width:100%;height:100%}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:13.5px;text-align:center;padding:18px;line-height:1.55}
+.map-box{position:relative;height:178px;border:1px solid var(--line);border-radius:14px;background:rgba(4,7,11,.65);overflow:hidden;display:grid;place-items:center}
+.map-box img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:none}
+.note{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:11px}
+.timeline{display:grid;gap:0;margin-top:6px}
+.tl{display:flex;gap:13px;position:relative;padding:9px 0;color:var(--dim);font-size:13.5px;font-weight:600;align-items:flex-start}
+.tl::before{content:"";position:absolute;left:11px;top:34px;bottom:-8px;width:1.5px;background:#22304a}
+.tl:last-child::before{display:none}
+.tl .dot{width:23px;height:23px;border-radius:50%;border:2px solid #2a3a54;display:grid;place-items:center;font-size:10.5px;flex:none;background:#0a0f17;z-index:1}
+.tl.active{color:#fff}.tl.active .dot{border-color:var(--red);color:var(--red);animation:pulse 1s infinite}
+.tl.done{color:var(--muted)}.tl.done .dot{border-color:var(--green);color:var(--green)}
+.tl small{display:block;color:var(--dim);font-weight:500;margin-top:2px;line-height:1.45}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(185,216,201,.15)}}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:12.5px}
+footer b{color:var(--muted)}
+
+@media(max-width:1180px){.workspace,.bottom{grid-template-columns:1fr}.shell{grid-template-columns:76px 1fr}aside .logo div,aside .nav a span,aside .nav-label,aside .side-card{display:none}.verdict{font-size:60px}}
+@media(max-width:680px){.shell{grid-template-columns:1fr}aside{display:none}main{padding:18px}.metrics{grid-template-columns:1fr 1fr}.stage{min-height:460px}}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rail .card:nth-child(2){animation-delay:.08s}.rail .card:nth-child(3){animation-delay:.16s}
+.bottom .card{animation-delay:.2s}
+.stage{animation:rise .8s cubic-bezier(.22,1,.36,1) both}
+.verdict{animation:verdictIn .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes verdictIn{from{opacity:0;transform:translateY(18px);letter-spacing:.02em}to{opacity:1;transform:none}}
+.face-guide{animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{border-color:rgba(185,216,201,.55);box-shadow:0 0 0 14px rgba(185,216,201,.05)}}
+.roi{animation:roiPulse 2.6s ease-in-out infinite}
+.roi.l{animation-delay:.4s}.roi.r{animation-delay:.8s}
+@keyframes roiPulse{50%{box-shadow:0 0 18px rgba(185,216,201,.28)}}
+.ticks{display:flex;gap:3px;margin-top:10px}
+.ticks i{flex:1;height:14px;border-radius:2px;background:#3A4542;transition:background .5s cubic-bezier(.22,1,.36,1)}
+.metric,.nav a{transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .35s,background .35s}
+.metric:hover{transform:translateY(-3px);border-color:rgba(185,216,201,.3)}
+.grad-num{background:linear-gradient(90deg,#F2C94C,#B9D8C9);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+html{scroll-behavior:smooth}
+.section{margin-top:26px;scroll-margin-top:24px}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:0 2px 14px}
+.section-head h2{font-size:30px;font-weight:300;letter-spacing:-.02em;margin:4px 0 0}
+.section-head p{color:var(--muted);font-size:13.5px;max-width:420px;line-height:1.55;margin:0}
+.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.big-num{font-size:56px;font-weight:300;letter-spacing:-.03em;line-height:1;margin:14px 0 6px}
+.big-num small{font-size:18px;color:var(--muted)}
+.spec-row{display:flex;justify-content:space-between;gap:18px;padding:13px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.spec-row:last-child{border-bottom:0}
+.spec-row span{color:var(--muted)} .spec-row b{font-weight:500;text-align:right}
+.bar-row{margin:16px 0}.bar-row label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:7px}
+.bar{height:6px;border-radius:99px;background:#1E1E28;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7FB69E,#B9D8C9)}
+@media(max-width:1100px){.grid3,.grid2{grid-template-columns:1fr}}
+
+.stage.scanning .drop,.stage.scanning .stage-bottom,.stage.scanning .roi,.stage.scanning .scanline{opacity:0!important;visibility:hidden!important;pointer-events:none}
+.stage .drop,.stage .stage-bottom{transition:opacity .7s cubic-bezier(.22,1,.36,1)}
+
+/* v14 layout fixes: no overlap at desktop or mobile */
+.stage{min-height:600px}
+.drop{justify-content:flex-start;padding-top:104px;z-index:4}
+.drop h3,.drop p{text-shadow:0 2px 18px #000}
+.roi{z-index:2}
+.roi.l{left:calc(50% - 168px);top:44%}
+.roi.r{right:calc(50% - 168px);top:44%}
+.stage-bottom{z-index:5;pointer-events:none}
+.verdict{font-size:clamp(56px,7vw,88px);line-height:1.02}
+.verdict.low{font-size:clamp(40px,5vw,60px)}
+.big-num{font-size:clamp(38px,4.5vw,58px);line-height:1.05;overflow-wrap:anywhere}
+.section-head{flex-wrap:wrap;gap:12px 32px}
+.spec-row{flex-wrap:wrap;gap:4px 16px}
+footer,.foot{flex-wrap:wrap;gap:8px 24px}
+@media(max-width:1180px){.stage{min-height:560px}.drop{padding-top:92px}}
+@media(max-width:680px){
+ main{padding:16px}
+ .head{flex-wrap:wrap;gap:12px}
+ .badges{flex-wrap:wrap}
+ .stage{min-height:620px}
+ .drop{padding:84px 18px 0}
+ .drop h3{font-size:21px;line-height:1.25}
+ .roi.l,.roi.r{display:none}
+ .verdict{font-size:54px}
+ .stage-bottom{left:18px;right:18px;bottom:18px}
+ .metrics{grid-template-columns:1fr}
+
+ .score-head{flex-wrap:wrap}
+ .section-head{display:block}
+ .section-head p{margin-top:8px}
+}
+
+.verdict{animation:none;opacity:1;color:#F4F4F6}
+.roi.f{top:12%}
+.drop{padding-top:128px}
+@media(max-width:680px){.drop{padding-top:108px}.roi.f{top:13%}}
+
+/* v15 */
+.stage.scanning .stage-top{opacity:0;visibility:hidden}
+@media(max-width:1180px){.roi.l,.roi.r{display:none}}
+@media(max-width:680px){.topbar h1{font-size:26px;white-space:nowrap}.topbar{flex-wrap:wrap;gap:10px}.badge{font-size:10px;padding:7px 10px}}
+
+/* v16: everything inside the oval, cheek tags outside it */
+.face-guide{width:340px;height:400px;top:42%}
+.drop{padding-top:96px}
+.drop h3{max-width:280px}
+.drop p{max-width:252px}
+.roi.l{left:calc(50% - 238px);top:42%}
+.roi.r{right:calc(50% - 238px);top:42%}
+.roi.f{top:9%}
+@media(max-width:680px){
+ .face-guide{width:300px;height:380px}
+ .drop{padding-top:92px}
+ .drop p{max-width:230px}
+}
+
+@media(max-width:680px){.roi.f{top:15%}.drop{padding-top:126px}.face-guide{top:46%}}
+
+/* v17: clean idle stage, no oval, no ROI tags. Animation only while analyzing. */
+.face-guide,.roi{display:none!important}
+.drop{padding-top:150px}
+@media(max-width:680px){.drop{padding-top:140px}}
+
+/* v18: uploaded video contained in its own box, never under text */
+.stage video{inset:64px 22px auto 22px;width:calc(100% - 44px);height:calc(100% - 300px);object-fit:contain;background:#000;border:1px solid var(--line);border-radius:14px}
+.stage.has-video .drop{display:none}
+.file-chip{bottom:196px;left:22px;max-width:calc(100% - 44px);background:rgba(10,10,14,.92)}
+.stage-bottom{background:linear-gradient(180deg,transparent,#060608 38%);padding-top:26px;bottom:0;left:0;right:0;padding-left:22px;padding-right:22px;padding-bottom:20px}
+@media(max-width:680px){.stage video{height:calc(100% - 320px)}.file-chip{bottom:216px}}
+
+/* v19: stage stretches to rail height, no blank gap */
+.workspace{align-items:stretch}
+.stage{height:100%}
+.drop{padding-top:clamp(180px,30vh,340px)}
+@media(max-width:1180px){.stage{height:auto}}
+
+/* v20: sidebar fills viewport, stats + status pinned to bottom */
+aside{position:sticky;top:0;height:100vh;overflow:hidden}
+.side-stats{margin-top:auto;display:grid;gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.side-stats div{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px;border-bottom:1px solid var(--line)}
+.side-stats div:last-child{border-bottom:0}
+.side-stats span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.side-stats b{font-size:17px;font-weight:300;color:#F4F4F6}
+.side-card{margin-top:14px}
+@media(max-width:1180px){.side-stats{display:none}}
+
+/* v21: uploaded video in same portrait frame as scan animation */
+.stage video{inset:64px auto auto 50%;transform:translateX(-50%);width:min(560px,calc(100% - 44px));height:calc(100% - 300px);object-fit:cover;border-radius:16px}
+@media(max-width:680px){.stage video{height:calc(100% - 320px)}}
+
+/* Hydra type: light numerals, quiet labels, almost no bold */
+body{font-family:Inter,Manrope,system-ui,sans-serif;font-weight:400;letter-spacing:-.01em}
+h1,h2,h3,.verdict,.big-num,.score-head b,.metric b{font-family:Manrope,Inter,sans-serif;font-weight:300;letter-spacing:-.03em}
+.nav a,.tl,.btn{font-weight:500}
+.nav-label,.badge,.card h2,.live,.pill,.verdict-kicker,.score-head span,.metric span,.eyebrow,.stage-top .zone{font-weight:500;letter-spacing:.14em}
+.track-labels,.legend{font-weight:400}
+.drop h3{font-weight:400}
+b,strong{font-weight:500}
+.logo b strong{font-weight:600}
+
+/* sidebar menu Hydra type */
+aside{font-family:Inter,Manrope,system-ui,sans-serif}
+.logo b{font-family:Manrope,Inter,sans-serif;font-size:18px;font-weight:300;letter-spacing:-.02em}
+.logo span{font-size:9.5px;font-weight:400;letter-spacing:.18em}
+.nav-label{font-size:10px;font-weight:400;letter-spacing:.18em;color:var(--dim)}
+.nav a{font-size:15px;font-weight:400;letter-spacing:-.01em;padding:12px 14px;border-radius:12px}
+.nav a.active{font-weight:500}
+.side-stats span{font-size:9.5px;font-weight:400;letter-spacing:.16em}
+.side-stats b{font-family:Manrope,Inter,sans-serif;font-size:19px;font-weight:300;letter-spacing:-.02em}
+.side-card b{font-family:Manrope,Inter,sans-serif;font-size:15px;font-weight:400;letter-spacing:-.01em;line-height:1.45}
+.side-card p{font-size:12.5px;font-weight:400;line-height:1.6}
+.live{font-size:10px;font-weight:500;letter-spacing:.16em}
+
+/* Hydra glass: visible backdrop, frosted panels */
+body{background:
+ radial-gradient(1100px 700px at 18% -10%,rgba(163,201,225,.38),transparent 60%),
+ radial-gradient(900px 650px at 88% 8%,rgba(151,154,152,.42),transparent 62%),
+ radial-gradient(1000px 800px at 55% 105%,rgba(74,92,86,.75),transparent 65%),
+ radial-gradient(700px 500px at 95% 85%,rgba(185,216,201,.28),transparent 60%),
+ linear-gradient(160deg,#0B100F 0%,#070A0A 45%,#0A0D0C 100%);
+ background-attachment:fixed}
+.grid-bg{opacity:.5;background:
+ repeating-linear-gradient(115deg,transparent 0 46px,rgba(225,226,226,.025) 46px 47px),
+ repeating-linear-gradient(25deg,transparent 0 70px,rgba(225,226,226,.02) 70px 71px)}
+.card,aside,.side-stats,.side-card,.metric,.badge,.pill{
+ background:linear-gradient(150deg,rgba(225,226,226,.13),rgba(225,226,226,.03) 45%,rgba(7,10,10,.35));
+ backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
+ border:1px solid rgba(225,226,226,.14);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.35),0 18px 44px rgba(0,0,0,.38)}
+.stage{background:
+ radial-gradient(760px 520px at 30% 18%,rgba(163,201,225,.14),transparent 62%),
+ radial-gradient(680px 560px at 82% 88%,rgba(58,69,66,.5),transparent 65%),
+ linear-gradient(155deg,rgba(225,226,226,.07),rgba(7,10,10,.55) 55%,rgba(7,10,10,.8));
+ backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
+ border:1px solid rgba(225,226,226,.15);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 22px 54px rgba(0,0,0,.42)}
+.nav a.active{background:linear-gradient(150deg,rgba(225,226,226,.16),rgba(225,226,226,.06));border:1px solid rgba(225,226,226,.16);backdrop-filter:blur(12px)}
+.btn-ghost{background:rgba(225,226,226,.08);border:1px solid rgba(225,226,226,.18);backdrop-filter:blur(10px)}
+
+/* generated reference: diagonal sage light beams behind glass */
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+ background:
+  linear-gradient(115deg,transparent 18%,rgba(190,214,205,.34) 34%,rgba(163,201,225,.16) 44%,transparent 58%),
+  linear-gradient(115deg,transparent 52%,rgba(151,154,152,.30) 66%,transparent 82%),
+  radial-gradient(900px 620px at 78% 12%,rgba(190,214,205,.30),transparent 62%),
+  radial-gradient(820px 700px at 12% 92%,rgba(74,92,86,.55),transparent 65%);
+ filter:blur(28px);animation:beamdrift 22s ease-in-out infinite alternate}
+@keyframes beamdrift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
+.card,aside,.side-stats,.side-card,.metric{background:linear-gradient(150deg,rgba(225,226,226,.14),rgba(225,226,226,.04) 48%,rgba(7,10,10,.42))}
+.stage{background:linear-gradient(155deg,rgba(225,226,226,.10),rgba(7,10,10,.42) 55%,rgba(7,10,10,.72))}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+
+/* uploaded video blends into glass, no black box */
+.stage video{background:transparent;border:1px solid rgba(225,226,226,.16);mix-blend-mode:screen;opacity:.95;filter:saturate(.55) hue-rotate(-118deg) brightness(1.15)}
+
+/* sage theme, readable text */
+:root{--text:#F2F5F3;--muted:#C3CCC7;--dim:#9AA8A1;--line:rgba(185,216,201,.16)}
+body{color:var(--text)}
+.nav a{color:#C9D4CE}.nav a.active{color:#fff}
+.metric p,.card p,.tl small,.side-card p,.topbar p{color:#BFCAC4}
+.btn-primary,.btn:not(.btn-ghost){background:linear-gradient(150deg,#CFE6D8,#9CC7B0);color:#0B1410}
+a{color:#A9CDBB}
+.stage{backdrop-filter:none;-webkit-backdrop-filter:none;isolation:auto}
+.stage{background:linear-gradient(155deg,rgba(190,214,205,.34),rgba(58,69,66,.42) 55%,rgba(20,28,25,.62))}
+.stage{animation:none;transform:none;will-change:auto}
+
+/* full-bleed transparent preview, no box, no border */
+.stage video{inset:0;width:100%;height:100%;transform:none;border:0;border-radius:0;object-fit:cover}
+:root{--muted:#D6DEDA;--dim:#B9C4BE}
+.nav a,.metric p,.card p,.tl small,.side-card p,.topbar p{color:#CBD5CF}
+.card h2,.metric span,.nav-label,.eyebrow,.score-head span{color:#C3CEC8}
+
+.logo span{font-size:8.5px;letter-spacing:.13em;color:#CBD5CF;white-space:nowrap}
+.logo b{color:#fff}
+:root{--muted:#E2E9E5;--dim:#CBD5CF}
+
+/* QA pass 2026-12-19: responsive shell, capped stage, scan-state video */
+@media(min-width:1181px){.shell{grid-template-columns:252px 1fr}}
+.stage{height:clamp(560px,calc(100vh - 128px),780px);min-height:560px}
+.stage video{transition:opacity .8s cubic-bezier(.22,1,.36,1),filter .8s cubic-bezier(.22,1,.36,1)}
+.stage.scanning video{opacity:.34;filter:saturate(.55) brightness(.9)}
+.stage.scanning .file-chip{opacity:0;visibility:hidden;pointer-events:none}
+.file-chip{transition:opacity .5s cubic-bezier(.22,1,.36,1),visibility .5s}
+.stage-top .zone{min-width:0}
+.stage-top .zone b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{flex:none}
+@media(max-width:680px){
+  .shell{grid-template-columns:1fr}
+  main{padding:16px}
+  .stage{height:560px;min-height:560px}
+  .file-chip{left:14px;right:14px;bottom:150px;max-width:none;flex-wrap:wrap}
+  .file-chip b{word-break:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .verdict{font-size:52px}
+  .metrics{grid-template-columns:1fr 1fr}
+}
+
+/* fill the workspace column: stage bottom meets the evidence row */
+@media(min-width:1181px){
+  .stage{height:auto;min-height:100%}
+  .drop{justify-content:center;padding:0 30px 240px}
+  .stage.has-video .drop{display:none}
+}
+.sample-options{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.sample-options button{padding:11px 14px}
+.sample-options button:is(:hover,:focus-visible){background:rgba(185,216,201,.2)}
+#drop{cursor:default}
+@media(max-width:1180px){#drop{padding:0 16px 84px;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="shell">
+  <aside>
+    <div class="logo">
+      <div class="logo-mark"><svg width="42" height="42" viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="52" stroke="#B9D8C9" stroke-width="8" stroke-dasharray="250 77" stroke-linecap="round" transform="rotate(-38 60 60)"/><path d="M30 62h13l7-18 12 36 9-24 5 6h14" stroke="#F4F4F6" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><b>Missing<strong>Heartbeat</strong></b><span>Public edition</span></div>
+    </div>
+    <nav class="nav">
+      <p class="nav-label">Console</p>
+      <a class="active" href="#"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Scan video</span></a>
+      <a href="#evidence"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>Evidence</span></a>
+      <a href="#pulse"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c3-6 6-6 10 0s7 6 10 0"/></svg><span>Pulse signal</span></a>
+      <p class="nav-label">Model</p>
+      <a href="#validation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Validation</span></a>
+      <a href="#abstention"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 4 3.4 7.4 8 9 4.6-1.6 8-5 8-9V6l-8-3Z"/></svg><span>Abstention policy</span></a>
+    </nav>
+    <div class="side-stats">
+      <div><span>RTFS holdout</span><b>400 videos</b></div>
+      <div><span>Decided</span><b>298/400</b></div>
+      <div><span>Coverage</span><b>74.50%</b></div>
+      <div><span>Abstains</span><b>10–75</b></div>
+    </div>
+    <div class="side-card">
+      <div class="live"><i></i>Precomputed results</div>
+      <b>Pulse evidence can be unavailable.</b>
+      <p>Appearance ensemble decides. Blood-flow coherence testifies.</p>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>Deepfake scan</h1>
+        <p>Precomputed on our device from the original videos. Silent previews only.</p>
+      </div>
+      <div class="badges">
+        <span class="badge ps">Public edition · Precomputed results</span>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <section class="stage" id="stage" aria-label="Video scan stage">
+        <video id="preview" controls muted playsinline loop></video>
+        <div class="stage-shade"></div>
+        <div class="face-guide"></div>
+        <span class="roi f">FOREHEAD</span>
+        <span class="roi l">L. CHEEK</span>
+        <span class="roi r">R. CHEEK</span>
+        <div class="scanline"></div>
+        <div class="drop" id="drop">
+          <span class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+          <h3>Test it yourself</h3>
+          <p>Select one of three sample videos.</p>
+          <div class="sample-options"><button class="btn btn-ghost" type="button">fake_4</button><button class="btn btn-ghost" type="button">French woman looking in selfie</button><button class="btn btn-ghost" type="button">real_6</button></div>
+        </div>
+        <div class="stage-top">
+          <div class="zone">Scan zone<b id="zoneName">Awaiting subject</b></div>
+          <span class="pill" id="verdictPill">Standby</span>
+        </div>
+        <div class="file-chip"><b id="fileName"></b><span id="fileInfo"></span><button id="changeBtn" type="button">Change</button></div>
+        <div class="stage-bottom">
+          <span class="verdict-kicker" id="kicker">Diagnostic verdict</span>
+          <div class="verdict" style="overflow-wrap:anywhere" id="verdictTitle">READY</div>
+          <p class="verdict-sub" id="verdictSub">Select a sample to explore its precomputed result.</p>
+        </div>
+      </section>
+
+      <section class="rail" id="evidence">
+        <article class="card copilot">
+          <div class="head">
+            <span class="orb"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg></span>
+            <h2>Heartbeat Copilot</h2>
+          </div>
+          <p id="copilotText">Choose a sample to see the encoder scores, pulse evidence and why the model decided or abstained.</p>
+        </article>
+
+        <article class="card">
+          <div class="score-head"><span>Fake score</span><b id="scoreValue">—</b></div>
+          <svg viewBox="0 0 200 110" style="width:190px;display:block;margin:2px auto 6px">
+ <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(185,216,201,.28)" stroke-dasharray="2 5"/>
+ <path d="M22 100 A78 78 0 0 1 178 100" fill="none" stroke="#1E1E28" stroke-width="9" stroke-linecap="round"/>
+ <path id="gaugeArc" d="M22 100 A78 78 0 0 1 178 100" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="245" stroke-dashoffset="245" style="transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)"/>
+ <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#7FB69E"/><stop offset="1" stop-color="#B9D8C9"/></linearGradient></defs>
+</svg>
+ <div class="track"><div class="marker" id="marker"></div></div>
+          <div class="ticks" id="ticks"></div><div class="track-labels"><span>0 · looks real</span><span class="mid">10–75 · we abstain</span><span>100 · synthetic</span></div>
+          <div class="metrics" style="margin-top:18px">
+            <div class="metric"><span>Appearance ensemble</span><b id="evAppearance">—</b><p>80% X-CLIP + 20% MoonViT. Drives the verdict.</p></div>
+            <div class="metric"><span>Pulse coherence</span><b id="evCoherence">—</b><div class="mini-bar"><i id="cohBar" style="width:0%"></i></div><p>Forehead and cheeks, together?</p></div>
+            <div class="metric"><span>X-CLIP score</span><b id="evXclip">—</b><p>Logistic head, frozen encoder.</p></div>
+            <div class="metric"><span>MoonViT score</span><b id="evMoon">—</b><p>MLP head, frozen encoder.</p></div>
+            <div class="metric"><span>Windows scored</span><b id="evWindows">—</b><p>Face windows actually seen.</p></div>
+            <div class="metric"><span>Decision</span><b id="evDecision">—</b><p id="evDecisionNote">10–75 abstains. Never forced.</p></div>
+          </div>
+          <button class="btn btn-primary" id="btnAnalyze" type="button" disabled style="margin-top:18px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span id="btnText">Show precomputed result</span>
+          </button>
+          <p class="note" id="parts">Results are precomputed. No files leave your browser.</p>
+        </article>
+
+        <article class="card">
+          <h2>Scan timeline · Replay</h2>
+          <div class="timeline" id="steps">
+            <div class="tl"><span class="dot">1</span><div>Face tracking<small>Landmarks in every frame</small></div></div>
+            <div class="tl"><span class="dot">2</span><div>Blood-flow extraction<small>rPPG from forehead and cheeks</small></div></div>
+            <div class="tl"><span class="dot">3</span><div>Appearance scoring<small>X-CLIP + MoonViT ensemble</small></div></div>
+            <div class="tl"><span class="dot">4</span><div>Coherence decision<small>Verdict, or honest abstention</small></div></div>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <div class="bottom" id="pulse">
+      <article class="card">
+        <div class="chart-head">
+          <h2>Pulse waveform · rPPG</h2>
+          <div class="legend">
+            <span style="color:var(--teal)"><i style="background:#ff4d5e"></i>Forehead</span>
+            <span style="color:var(--blue)"><i style="background:#35e08a"></i>L. cheek</span>
+            <span style="color:var(--rose)"><i style="background:#ffd23f"></i>R. cheek</span>
+          </div>
+        </div>
+        <div class="wave-box">
+          <canvas id="waveCanvas" width="1000" height="356"></canvas>
+          <div class="empty" id="waveEmpty">Select a sample to view its recorded pulse evidence.</div>
+        </div>
+        <p class="note">Pulse coherence has zero score weight. Missing coherence triggers review.</p>
+      </article>
+      <article class="card">
+        <div class="chart-head"><h2>Spectral PPG map</h2><span class="badge">0.7–3.5 Hz</span></div>
+        <div class="map-box">
+          <img id="mapImg" alt="Spectral PPG map">
+          <div class="empty" id="mapEmpty">Cardiac-band power<br>appears here.</div>
+        </div>
+        <p class="note">A real pulse concentrates in one heart-rate band. Synthetic faces smear it out.</p>
+      </article>
+    </div>
+
+
+    <section class="section" id="evidence-detail">
+      <div class="section-head"><div><span class="eyebrow">Evidence</span><h2>Why this verdict</h2></div>
+      <p>Appearance determines the score. Missing pulse evidence triggers review.</p></div>
+      <div class="grid3">
+        <article class="card"><span class="eyebrow">Witness 01 · Appearance</span><div class="big-num">X-CLIP<small> + MoonViT</small></div>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.6">Frozen video encoders read the face across time. Locally trained heads, fitted on RTFS and NFI, turn those features into the fake score.</p></article>
+        <article class="card"><span class="eyebrow">Witness 02 · Pulse</span><div class="big-num">rPPG<small> coherence</small></div>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.6">We compare colour changes in the forehead and cheeks. Compression and motion can obscure the signal.</p></article>
+        <article class="card"><span class="eyebrow">Honest note</span><div class="big-num">0%<small> pulse weight</small></div>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.6">A measurable pulse cannot establish that a video is genuine.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="validation">
+      <div class="section-head"><div><span class="eyebrow">Public edition · Locked RTFS holdout</span><h2>When the model decided</h2></div>
+      <p>On 400 videos, 294 of 298 decisions were correct. That gives 98.66% decided accuracy at 74.50% coverage, 73.50% overall accuracy and AUC 0.9784. The remaining 102 received LOW CONFIDENCE.</p></div>
+      <article class="card">
+        <div class="spec-row"><span>Known real</span><b>153 REAL · 3 FAKE · 44 LOW</b></div>
+        <div class="spec-row"><span>Known fake</span><b>1 REAL · 141 FAKE · 58 LOW</b></div>
+      </article>
+    </section>
+
+    <section class="section" id="abstention">
+      <div class="section-head"><div><span class="eyebrow">Abstention policy</span><h2>When we refuse to guess</h2></div>
+      <p>A confident wrong answer is worse than no answer. Scores from 10 to 75, encoder gaps over 45 points or missing pulse evidence trigger abstention.</p></div>
+      <div class="grid3">
+        <article class="card"><span class="eyebrow">Below 10</span><div class="big-num">Real</div><p style="color:var(--muted);font-size:13.5px;line-height:1.6">The ensemble sees a face that behaves like a camera saw it.</p></article>
+        <article class="card"><span class="eyebrow">10 to 75</span><div class="big-num">Unsure</div><p style="color:var(--muted);font-size:13.5px;line-height:1.6">Hard clip, heavy compression, or a face too small to read. Send a longer, front-lit original.</p></article>
+        <article class="card"><span class="eyebrow">Above 75</span><div class="big-num">Fake</div><p style="color:var(--muted);font-size:13.5px;line-height:1.6">Synthetic patterns across the face windows, with the pulse evidence shown beside it.</p></article>
+      </div>
+    </section>
+
+    <footer>
+      <span>Public edition · Locked RTFS holdout · 298 decisions on 400 videos</span>
+      <span>RTFS-10k · NFI</span>
+      <span>Team Gradient Zero</span>
+    </footer>
+  </main>
+</div>
+
+
+<script>
+/* MissingHeartbeat cinematic scan: pure canvas code recreation of the reference.
+   Dense dotted face mesh, branching veins with blood-flow particles, dotted
+   orbit rings, leader-line ROI labels, RGB channel waveforms, pulse line. */
+(function(){
+"use strict";
+const stage=document.getElementById("stage"); if(!stage) return;
+const cv=document.createElement("canvas"); cv.id="scanCanvas";
+cv.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:3;opacity:0;transition:opacity .9s cubic-bezier(.22,1,.36,1);pointer-events:none;background:transparent";
+stage.appendChild(cv);
+const ctx=cv.getContext("2d");
+let W=0,H=0,raf=0,t0=0,running=false;
+const LAV="190,214,205", IND="163,201,225", WHT="244,244,246";
+/* deterministic rng so the face/veins look identical every run */
+let seed=1234567; const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+
+/* ---- face point cloud (normalized coords, face box -1..1) ---- */
+const pts=[];
+(function buildFace(){
+  for(let y=-1;y<=1;y+=0.031){
+    /* jaw narrows below cheek line, forehead slightly narrower at top */
+    let half=1;
+    if(y>0.25) half=1-0.30*Math.pow((y-0.25)/0.75,1.6);
+    if(y<-0.72) half=1-0.30*Math.pow((-y-0.72)/0.28,2);
+    for(let x=-1;x<=1;x+=0.031){
+      const nx=x/half; if(nx*nx+y*y>1) continue;
+      /* facial relief: eye sockets dark, nose bridge/tip bright, lips, brow */
+      let b=0.10+0.20*Math.sqrt(Math.max(0,1-nx*nx-y*y));      // spherical shading
+      const eye=(cx)=>Math.exp(-(((x-cx)/0.20)**2+((y+0.10)/0.085)**2));
+      b-=0.55*eye(-0.36)-0.55*eye(0.36);                        // eye sockets
+      b+=0.38*Math.exp(-(((Math.abs(x)-0.36)/0.24)**2+((y+0.26)/0.06)**2)); // brow ridge
+      b+=0.62*Math.exp(-((x/0.075)**2+((y-0.02)/0.34)**2));     // nose bridge
+      b+=0.66*Math.exp(-((x/0.13)**2+((y-0.30)/0.10)**2));      // nose tip
+      b+=0.58*Math.exp(-((x/0.26)**2+((y-0.58)/0.055)**2));     // lips
+      b+=0.34*Math.exp(-(((Math.abs(x)-0.62)/0.22)**2+((y-0.18)/0.20)**2)); // cheekbones
+      b-=0.10*Math.exp(-((x/0.5)**2+((y-0.82)/0.12)**2));       // chin shadow
+      if(b<0.05&&rnd()<0.7) continue;                            // sparse in dark zones
+      pts.push({x:x+(rnd()-0.5)*0.008,y:y+(rnd()-0.5)*0.008,b:Math.max(0.04,Math.min(1,b)),s:1.1+rnd()*1.1});
+    }
+  }
+})();
+
+/* ---- vein trees: recursive branching polylines ---- */
+const veins=[];
+function grow(x,y,ang,len,w,depth){
+  const seg=[[x,y]]; let cx=x,cy=y,a=ang;
+  const steps=5+Math.floor(rnd()*4);
+  for(let i=0;i<steps;i++){a+=(rnd()-0.5)*0.55;cx+=Math.cos(a)*len/steps;cy+=Math.sin(a)*len/steps;seg.push([cx,cy]);}
+  veins.push({seg,w,ph:rnd()});
+  if(depth<=0) return;
+  const n=rnd()<0.75?2:1;
+  for(let i=0;i<n;i++) grow(cx,cy,a+(rnd()<0.5?-1:1)*(0.35+rnd()*0.55),len*(0.62+rnd()*0.2),w*0.68,depth-1);
+}
+(function buildVeins(){
+  grow(0,-0.98,Math.PI/2,0.34,2.4,4);              // forehead centre tree
+  grow(-0.08,-0.95,Math.PI/2-0.5,0.30,1.8,4);
+  grow(0.08,-0.95,Math.PI/2+0.5,0.30,1.8,4);
+  grow(-0.85,-0.45,0.5,0.34,1.7,3);                 // left temple to cheek
+  grow(0.85,-0.45,Math.PI-0.5,0.34,1.7,3);          // right temple
+  grow(-0.78,0.05,0.9,0.30,1.5,3);                 // left cheek
+  grow(0.78,0.05,Math.PI-0.9,0.30,1.5,3);          // right cheek
+  grow(-0.55,0.55,-0.6,0.34,1.2,3);                // jaw
+  grow(0.55,0.55,Math.PI+0.6,0.34,1.2,3);
+})();
+
+function resize(){const r=stage.getBoundingClientRect(),d=Math.min(1.25,devicePixelRatio||1);
+  W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+const pulse=(t)=>{const p=(t%1.05)/1.05;return Math.exp(-Math.pow((p-0.14)/0.055,2))+0.45*Math.exp(-Math.pow((p-0.34)/0.07,2));};
+const wave=(x,t,amp)=>pulse(t-x*0.55)*amp;
+
+function draw(now){
+  if(!running) return;
+  const t=(now-t0)/1000;
+  ctx.clearRect(0,0,W,H);
+  ctx.clearRect(0,0,W,H);
+  const small=W<560, cx=W*(small?0.47:0.44), cy=H*0.47, R=Math.min(W,H)*(small?0.34:0.40), rx=R*0.70, ry=R;
+  const beat=pulse(t);
+
+  /* dotted orbit rings, slow counter-rotation */
+  for(let i=0;i<4;i++){
+    const rr=R*(1.18+i*0.17);
+    ctx.beginPath();ctx.setLineDash([1.5,7]);ctx.lineDashOffset=t*(i%2?6:-6);
+    ctx.strokeStyle=`rgba(${LAV},${0.20-i*0.035})`;ctx.lineWidth=1;
+    ctx.arc(cx,cy,rr,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  /* crosshair lines through eyes / centre */
+  ctx.strokeStyle=`rgba(${LAV},0.16)`;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,cy-ry*0.10);ctx.lineTo(W,cy-ry*0.10);
+  ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
+
+  /* scan sweep: soft band travelling down, loops */
+  const sweep=((t%7)/7)*2.3-1.15, sy=cy+sweep*ry;
+  const grad=ctx.createLinearGradient(0,sy-46,0,sy+46);
+  grad.addColorStop(0,`rgba(${IND},0)`);grad.addColorStop(0.5,`rgba(${IND},0.13)`);grad.addColorStop(1,`rgba(${IND},0)`);
+  ctx.fillStyle=grad;ctx.fillRect(0,sy-46,W,92);
+  ctx.strokeStyle=`rgba(${WHT},0.55)`;ctx.beginPath();ctx.moveTo(cx-rx*1.45,sy);ctx.lineTo(cx+rx*1.45,sy);ctx.stroke();
+
+  /* face mesh */
+  for(const p of pts){
+    const px=cx+p.x*rx, py=cy+p.y*ry;
+    const near=Math.exp(-Math.pow((p.y-sweep)/0.16,2));
+    const a=Math.min(1,p.b*(1.7+0.5*beat)+near*0.6);
+    ctx.fillStyle=p.b>0.72?`rgba(${WHT},${a})`:`rgba(${LAV},${a})`;
+    ctx.fillRect(px,py,p.s*1.3,p.s*1.3);
+  }
+
+  /* veins with glow + blood-flow particles riding the heartbeat */
+  ctx.lineCap="round";
+  for(const v of veins){
+    const reveal=Math.min(1,Math.max(0,(t-0.4-v.ph*1.6)/1.8));
+    if(reveal<=0) continue;
+    const n=Math.max(2,Math.floor(v.seg.length*reveal));
+    for(const pass of [[1,0.95]]){
+      ctx.beginPath();
+      for(let i=0;i<n;i++){const px=cx+v.seg[i][0]*rx,py=cy+v.seg[i][1]*ry;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+      ctx.strokeStyle=`rgba(${IND},${pass[1]*(0.7+0.5*beat)})`;
+      if(pass[1]>0.5)ctx.strokeStyle=`rgba(127,182,158,${pass[1]*(0.65+0.55*beat)})`;
+      ctx.lineWidth=v.w*pass[0]*0.55;ctx.stroke();
+    }
+    /* particle travelling root to tip, faster on the beat */
+    const u=((t*0.35+v.ph)%1)*reveal, fi=u*(v.seg.length-1), i0=Math.floor(fi), fr=fi-i0;
+    if(i0<v.seg.length-1){
+      const px=cx+(v.seg[i0][0]+(v.seg[i0+1][0]-v.seg[i0][0])*fr)*rx;
+      const py=cy+(v.seg[i0][1]+(v.seg[i0+1][1]-v.seg[i0][1])*fr)*ry;
+      ctx.beginPath();ctx.fillStyle=`rgba(${WHT},${0.35+0.6*beat})`;
+      ctx.arc(px,py,1.1+v.w*0.5,0,Math.PI*2);ctx.fill();
+    }
+  }
+
+  /* leader-line ROI labels, left */
+  ctx.font="500 10px Inter,system-ui,sans-serif";ctx.textBaseline="middle";
+  const labels=[["FOREHEAD",-0.30,-0.62,"TRACKING"],
+                ["L. CHEEK",-0.62,0.16,"TRACKING"],
+                ["R. CHEEK",0.62,0.16,"TRACKING"]];
+  labels.forEach(([name,fx,fy,val],i)=>{
+    const px=cx+fx*rx,py=cy+fy*ry,lx=Math.max(14,cx-rx*1.95),ly=py+(i===2?34:0);
+    const on=Math.floor(t/2.2)%3===i;
+    ctx.strokeStyle=`rgba(${on?WHT:LAV},${on?0.85:0.35})`;ctx.lineWidth=on?1.4:1;
+    ctx.beginPath();ctx.moveTo(lx+64,ly);ctx.lineTo(px,py);ctx.stroke();
+    ctx.beginPath();ctx.fillStyle=`rgba(${WHT},${on?1:0.6})`;ctx.arc(px,py,on?3:2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=`rgba(${on?WHT:LAV},${on?1:0.65})`;ctx.fillText(name,lx,ly-7);
+    ctx.fillStyle=`rgba(${LAV},0.85)`;ctx.fillText(val,lx,ly+8);
+  });
+
+  /* RGB channel panels, right */
+  const pw=small?54:Math.min(128,W*0.17), px0=W-pw-14;
+  ctx.fillStyle=`rgba(${LAV},0.85)`;ctx.fillText("RGB CHANNEL",px0,cy-ry*0.72);
+  ["R","G","B"].forEach((ch,i)=>{
+    const y0=cy-ry*0.60+i*ry*0.42, amp=10+i*3;
+    ctx.fillStyle=`rgba(${LAV},0.9)`;ctx.fillText(ch,px0-16,y0);
+    ctx.strokeStyle=`rgba(${LAV},0.18)`;ctx.strokeRect(px0,y0-20,pw,40);
+    ctx.beginPath();
+    for(let x=0;x<=pw;x+=3){const y=y0+8-wave(x/pw*1.4,t-i*0.06,amp);x?ctx.lineTo(px0+x,y):ctx.moveTo(px0+x,y);}
+    ctx.strokeStyle=`rgba(${i===1?WHT:LAV},0.9)`;ctx.lineWidth=1.2;ctx.stroke();
+  });
+  ctx.fillStyle=`rgba(${LAV},0.85)`;
+  ctx.fillText("SAMPLE",px0,cy+ry*0.78);ctx.fillText("LIVE",px0,cy+ry*0.78+14);
+
+  /* top corners */
+  ctx.fillStyle=`rgba(${WHT},0.8)`;if(!small){ctx.fillText("MEDICAL SCAN",16,20);
+  ctx.fillStyle=`rgba(${LAV},0.8)`;ctx.fillText("FACE // FRONT VIEW",16,34);
+  const st="SCAN REPLAY";ctx.fillText(st,W-ctx.measureText(st).width-16,20);
+  ctx.fillText("ILLUSTRATION",W-ctx.measureText("ILLUSTRATION").width-16,34);}
+
+  /* bottom pulse waveform + coherence */
+  const by=H-42,bx0=W*0.16,bx1=W*0.84;
+  ctx.beginPath();
+  for(let x=bx0;x<=bx1;x+=3){const u=(x-bx0)/(bx1-bx0);const y=by-wave(u*3.2,t,20);x===bx0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.strokeStyle=`rgba(${LAV},0.9)`;ctx.lineWidth=1.3;ctx.stroke();
+  const label="PRECOMPUTED  ·  REPLAY";
+  ctx.fillStyle=`rgba(${LAV},0.92)`;ctx.fillText(label,(W-ctx.measureText(label).width)/2,H-16);
+
+  raf=requestAnimationFrame(draw);
+}
+window.MHScan={
+  start(){resize();running=true;t0=performance.now()-(+new URLSearchParams(location.search).get("t")||0)*1000;cv.style.opacity="1";cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);},
+  stop(){running=false;cancelAnimationFrame(raf);cv.style.opacity="0";}
+};
+addEventListener("resize",()=>{if(running)resize();});
+})();
+
 </script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const els={stage:$("stage"),drop:$("drop"),preview:$("preview"),
+ fileName:$("fileName"),fileInfo:$("fileInfo"),zone:$("zoneName"),btn:$("btnAnalyze"),
+ btnText:$("btnText"),title:$("verdictTitle"),sub:$("verdictSub"),pill:$("verdictPill"),
+ kicker:$("kicker"),copilot:$("copilotText"),score:$("scoreValue"),marker:$("marker"),
+ evA:$("evAppearance"),evC:$("evCoherence"),evX:$("evXclip"),evM:$("evMoon"),cohBar:$("cohBar"),evW:$("evWindows"),
+ evD:$("evDecision"),evDN:$("evDecisionNote"),steps:$("steps"),wave:$("waveCanvas"),
+ waveEmpty:$("waveEmpty"),mapImg:$("mapImg"),mapEmpty:$("mapEmpty")};
+const samples=[{"name":"fake_4","url":"samples/fake_4.mp4","size":7578335,"result":{"label":"FAKE","n_windows":3,"attempted_windows":3,"message":null,"verdict_score":0.9245305407218485,"verdict_basis":"xclip-moonvit","appearance":{"xclip":0.987406243473752,"moon":0.6730277297142343},"abstention":[0.1,0.75],"coherence":0.4921842532902369,"pulse_windows":1,"waveforms":{"forehead":[0.07310972362756729,0.040013473480939865,-0.02005252055823803,-0.11683350801467896,-0.2304849922657013,-0.31613215804100037,-0.32213446497917175,-0.21337053179740906,0.011743861250579357,0.3176082372665405,0.641322672367096,0.9112508893013,1.0673234462738037,1.0763359069824219,0.9381470084190369,0.6828921437263489,0.36191526055336,0.03474835306406021,-0.2460722029209137,-0.44886085391044617,-0.5698822140693665,-0.6297283172607422,-0.6602747440338135,-0.6889511346817017,-0.7283919453620911,-0.7757112979888916,-0.8196938633918762,-0.8504043817520142,-0.8657122850418091,-0.8715465068817139,-0.8758414387702942,-0.8793274164199829,-0.8682041168212891,-0.8135603666305542,-0.6797836422920227,-0.43877747654914856,-0.082784503698349,0.3689408302307129,0.869725227355957,1.3514851331710815,1.7388423681259155,1.9693814516067505,2.0118274688720703,1.8736032247543335,1.5955448150634766,1.2372404336929321,0.8594982028007507,0.5121612548828125,0.23150785267353058,0.04183511435985565,-0.0479983314871788,-0.05435209348797798,-0.025377314537763596,-0.032760243862867355,-0.14600162208080292,-0.39931997656822205,-0.767911970615387,-1.166783094406128,-1.4755759239196777,-1.5825886726379395,-1.432031512260437,-1.05336332321167,-0.5575466156005859,-0.10116162896156311,0.16666696965694427,0.15521085262298584,-0.13557085394859314,-0.6119160652160645,-1.1145834922790527,-1.4701428413391113,-1.5464657545089722,-1.290984869003296,-0.7387575507164001,0.007863295264542103,0.8134273290634155,1.5405904054641724,2.0715434551239014,2.324467658996582,2.2703206539154053,1.9456578493118286,1.4494853019714355,0.9166110754013062,0.47457772493362427,0.2024471014738083,0.10836692899465561,0.13315004110336304,0.1767352670431137,0.13704131543636322,-0.05218435078859329,-0.39699509739875793,-0.8411945104598999,-1.2876428365707397,-1.6332168579101562,-1.801443099975586,-1.7596426010131836,-1.516412615776062,-1.1055737733840942,-0.5696091651916504,0.04587448760867119,0.6856638193130493,1.2772637605667114,1.7347878217697144,1.9775241613388062,1.955741286277771,1.6724011898040771,1.1896843910217285,0.61298668384552,0.05566452816128731,-0.39937421679496765,-0.7219898104667664,-0.9322993159294128,-1.0792655944824219,-1.2131237983703613,-1.36086106300354,-1.5093319416046143,-1.6025617122650146,-1.5605071783065796,-1.3160868883132935,-0.8531991839408875,-0.22471296787261963,0.46032053232192993,1.0737820863723755,1.5112284421920776,1.720672607421875,1.7061984539031982,1.5091676712036133,1.182003378868103,0.7708503603935242,0.3136235177516937,-0.15202614665031433,-0.5809939503669739,-0.9196423292160034,-1.1124926805496216,-1.1151916980743408,-0.9101430177688599,-0.5187555551528931,-0.003951295278966427,0.5399439334869385,1.0071672201156616,1.3041646480560303,1.371990442276001,1.2039148807525635,0.8515878319740295,0.4120905101299286,-0.002844139700755477,-0.3025893568992615,-0.4433284401893616,-0.4357960522174835,-0.33584830164909363,-0.2230348289012909,-0.1728893369436264,-0.23090627789497375,-0.39891675114631653,-0.639323890209198,-0.8910007476806641,-1.0856884717941284,-1.1604090929031372,-1.0692723989486694,-0.7971961498260498,-0.3717474341392517,0.1340012103319168,0.6123852133750916,0.9452513456344604,1.0358330011367798,0.8399453163146973,0.3859318196773529,-0.22602200508117676,-0.846665620803833,-1.3143624067306519,-1.494197130203247,-1.3100543022155762,-0.7630715370178223,0.06620488315820694,1.0307693481445312,1.9434208869934082,2.6150362491607666,2.8994765281677246,2.7320549488067627,2.1465539932250977,1.26493239402771,0.26599642634391785,-0.6561416387557983,-1.3354719877243042,-1.6728322505950928,-1.660887598991394,-1.3840829133987427,-0.9883818626403809,-0.6292911767959595,-0.41805851459503174,-0.38772282004356384,-0.4919579029083252,-0.633981466293335,-0.7097556591033936,-0.6471893787384033,-0.4289695918560028,-0.0945829302072525,0.2764686942100525,0.5935266613960266,0.7858109474182129,0.8250831961631775,0.7319027781486511,0.563435971736908,0.38856661319732666,0.26104679703712463,0.2019651085138321,0.1997993141412735,0.22739745676517487,0.2622356116771698,0.2926996052265167,0.3070812225341797,0.2797187268733978,0.17122586071491241,-0.0535610094666481,-0.4009903371334076,-0.8326706886291504,-1.2672265768051147,-1.5994025468826294,-1.7294986248016357,-1.5933116674423218,-1.1835259199142456,-0.5568959712982178,0.17464123666286469,0.8684295415878296,1.3880741596221924,1.6437941789627075,1.6206254959106445,1.3814384937286377,1.0434154272079468,0.7365049123764038,0.5561591386795044,0.5264103412628174,0.5909813046455383,0.6399163603782654,0.560674250125885,0.2907036542892456,-0.1507963240146637,-0.6654103994369507,-1.1121668815612793,-1.3633005619049072,-1.3552803993225098,-1.112775444984436,-0.7350696325302124,-0.35271137952804565,-0.07621730864048004,0.040739115327596664,0.011530131101608276,-0.0995216965675354,-0.2098141461610794,-0.25308749079704285,-0.20231159031391144,-0.0736556127667427,0.08698804676532745,0.22689051926136017,0.30846744775772095,0.32192152738571167,0.2852812707424164],"left_cheek":[0.02041996642947197,0.1964757889509201,0.3286535143852234,0.3931254744529724,0.3936155140399933,0.3576025664806366,0.32187315821647644,0.315218985080719,0.3475461006164551,0.4103465974330902,0.48532652854919434,0.553034245967865,0.5960897207260132,0.5981432199478149,0.5434066653251648,0.42008402943611145,0.22640030086040497,-0.025425400584936142,-0.3106529712677002,-0.5977171063423157,-0.8537333011627197,-1.0463535785675049,-1.1421740055084229,-1.105700135231018,-0.9047430157661438,-0.5260521769523621,0.0019429835956543684,0.5918793678283691,1.1027671098709106,1.3763564825057983,1.2941956520080566,0.8308807015419006,0.07972642034292221,-0.763007402420044,-1.4557613134384155,-1.792749285697937,-1.6750160455703735,-1.1425851583480835,-0.3582002818584442,0.4492877423763275,1.0628306865692139,1.3501631021499634,1.304908037185669,1.0386601686477661,0.7252756357192993,0.5198836922645569,0.4909503161907196,0.5998390913009644,0.7336480021476746,0.7653562426567078,0.6070933938026428,0.23681321740150452,-0.30266454815864563,-0.9219072461128235,-1.5085315704345703,-1.9500430822372437,-2.1549429893493652,-2.070950984954834,-1.6969033479690552,-1.0858405828475952,-0.3388054072856903,0.41145581007003784,1.0266417264938354,1.3936166763305664,1.450397253036499,1.1995266675949097,0.7058731317520142,0.08031827956438065,-0.5464667081832886,-1.0538488626480103,-1.3566006422042847,-1.4183810949325562,-1.2502192258834839,-0.897291362285614,-0.42272961139678955,0.10308939963579178,0.6073780655860901,1.02143394947052,1.2943730354309082,1.4095070362091064,1.391528606414795,1.2962532043457031,1.1858267784118652,1.1012084484100342,1.0448832511901855,0.9817908406257629,0.8586586713790894,0.6335912942886353,0.30173060297966003,-0.09739743918180466,-0.49721476435661316,-0.8377017974853516,-1.0943095684051514,-1.2827266454696655,-1.436055302619934,-1.5688378810882568,-1.6510484218597412,-1.6108261346817017,-1.3683637380599976,-0.8833584785461426,-0.18997956812381744,0.597251832485199,1.3081049919128418,1.7643860578536987,1.8369745016098022,1.4908711910247803,0.7980217933654785,-0.08684223890304565,-0.9738221764564514,-1.6889920234680176,-2.1139838695526123,-2.2056005001068115,-1.9926700592041016,-1.553290843963623,-0.9808626174926758,-0.35207822918891907,0.2874160706996918,0.9110630750656128,1.482470154762268,1.9344907999038696,2.1780402660369873,2.1399641036987305,1.8069188594818115,1.246646761894226,0.5908511877059937,-0.01265918742865324,-0.45273157954216003,-0.6871515512466431,-0.7432236075401306,-0.6906095743179321,-0.6008853912353516,-0.5128040313720703,-0.4195058047771454,-0.2836523950099945,-0.07217635959386826,0.20889878273010254,0.5005035996437073,0.7074739336967468,0.7384704351425171,0.5477638840675354,0.15886949002742767,-0.3381265103816986,-0.813122570514679,-1.1386046409606934,-1.2349072694778442,-1.099779486656189,-0.8071029782295227,-0.4736666679382324,-0.2106027901172638,-0.0834776759147644,-0.09586450457572937,-0.19717518985271454,-0.308793842792511,-0.359244167804718,-0.31344035267829895,-0.18059569597244263,0.002064830856397748,0.1961728036403656,0.38125088810920715,0.556239128112793,0.7265110611915588,0.887706458568573,1.0182857513427734,1.086567759513855,1.0688796043395996,0.9669871926307678,0.8110960125923157,0.6446177363395691,0.5013678669929504,0.3900143504142761,0.2920517921447754,0.17047493159770966,-0.015421515330672264,-0.29286685585975647,-0.66151362657547,-1.0884814262390137,-1.5146934986114502,-1.8696515560150146,-2.088960886001587,-2.1282455921173096,-1.9695918560028076,-1.621985912322998,-1.1207836866378784,-0.5288202166557312,0.06511668860912323,0.5585698485374451,0.8614658117294312,0.9282222986221313,0.7807865738868713,0.508826494216919,0.24293756484985352,0.10986284166574478,0.1873713582754135,0.4756476879119873,0.8952686190605164,1.3137211799621582,1.5925109386444092,1.6373012065887451,1.4312357902526855,1.0382602214813232,0.5749841332435608,0.16376027464866638,-0.11070414632558823,-0.22316931188106537,-0.2043256312608719,-0.11896882206201553,-0.0370153933763504,-0.010026579722762108,-0.06280246376991272,-0.19919049739837646,-0.4120258092880249,-0.6880851984024048,-1.0063360929489136,-1.3332569599151611,-1.6204807758331299,-1.809017539024353,-1.841534972190857,-1.6801459789276123,-1.323061227798462,-0.8114573359489441,-0.2211887389421463,0.3577650189399719,0.844594419002533,1.1846950054168701,1.3568710088729858,1.3718600273132324,1.2651019096374512,1.086204171180725,0.8859626650810242,0.7018622756004333,0.5463831424713135,0.40469399094581604,0.24460022151470184,0.03487514704465866,-0.23608987033367157,-0.5499493479728699,-0.8621326088905334,-1.1182384490966797,-1.2737678289413452,-1.3060083389282227,-1.213282585144043,-1.0063236951828003,-0.7012237906455994,-0.3195219039916992,0.1071397066116333,0.5347110629081726,0.9107608199119568,1.1836692094802856,1.31444251537323,1.2889792919158936,1.126781702041626,0.8797512054443359,0.6163651347160339,0.394560843706131,0.2367619127035141,0.1223282665014267],"right_cheek":[0.02870662324130535,0.27344298362731934,0.45217669010162354,0.5175290107727051,0.45653778314590454,0.29323810338974,0.07969435304403305,-0.12061961740255356,-0.25120148062705994,-0.2773244380950928,-0.19373464584350586,-0.023835331201553345,0.18859437108039856,0.39189663529396057,0.5394122004508972,0.5998449325561523,0.5631952881813049,0.44101816415786743,0.2609511911869049,0.05732576549053192,-0.138466477394104,-0.3038140833377838,-0.42535722255706787,-0.4963347315788269,-0.5147202014923096,-0.4843253195285797,-0.4177381694316864,-0.33745431900024414,-0.27170294523239136,-0.24519434571266174,-0.2700909674167633,-0.34320393204689026,-0.449636310338974,-0.5679435729980469,-0.6736907958984375,-0.7425077557563782,-0.7541766166687012,-0.6972256302833557,-0.5718408226966858,-0.3882738947868347,-0.15963338315486908,0.10734368115663528,0.41609081625938416,0.7736961841583252,1.1767569780349731,1.5974408388137817,1.9783555269241333,2.242936134338379,2.3207552433013916,2.176501512527466,1.8274415731430054,1.34019935131073,0.8079825639724731,0.31804710626602173,-0.0775177851319313,-0.3764900863170624,-0.6203464269638062,-0.8685019612312317,-1.1642817258834839,-1.510749101638794,-1.8692827224731445,-2.1780643463134766,-2.3767826557159424,-2.426304340362549,-2.319033145904541,-2.0789036750793457,-1.7513892650604248,-1.38605535030365,-1.0170881748199463,-0.6502403616905212,-0.2643476128578186,0.1711222529411316,0.6715019941329956,1.2198290824890137,1.7651327848434448,2.2326109409332275,2.539762258529663,2.6176278591156006,2.435981273651123,2.0228469371795654,1.464050531387329,0.8782657384872437,0.37969329953193665,0.046155963093042374,-0.0983230248093605,-0.08646214008331299,0.002781666349619627,0.06785131990909576,0.01718442142009735,-0.1995687484741211,-0.5748855471611023,-1.0489741563796997,-1.5322765111923218,-1.9300644397735596,-2.1577885150909424,-2.1473212242126465,-1.8530627489089966,-1.2660810947418213,-0.43347328901290894,0.5315462946891785,1.462952971458435,2.180110454559326,2.538391351699829,2.4724619388580322,2.0141377449035645,1.2777884006500244,0.4221131503582001,-0.39333435893058777,-1.0420093536376953,-1.4497870206832886,-1.6002318859100342,-1.5260708332061768,-1.2901118993759155,-0.9635049104690552,-0.6083770394325256,-0.2681487500667572,0.03245575726032257,0.27858278155326843,0.4552738666534424,0.5466176271438599,0.5460819005966187,0.46824216842651367,0.3500807285308838,0.23847492039203644,0.16948096454143524,0.14988937973976135,0.15146134793758392,0.12203255295753479,0.00905928947031498,-0.21378490328788757,-0.5269522666931152,-0.8611668348312378,-1.1144143342971802,-1.1858121156692505,-1.012575387954712,-0.5939397215843201,0.006964454427361488,0.6811774969100952,1.3023109436035156,1.7555596828460693,1.9618315696716309,1.8941409587860107,1.5827231407165527,1.1053615808486938,0.5638907551765442,0.05474867671728134,-0.35473397374153137,-0.6358053684234619,-0.7932982444763184,-0.8521363735198975,-0.84210205078125,-0.7870003581047058,-0.7031962275505066,-0.6066966652870178,-0.5202851295471191,-0.4714900553226471,-0.4799889326095581,-0.5420920848846436,-0.6233047842979431,-0.6661630272865295,-0.612091600894928,-0.42761117219924927,-0.1221010610461235,0.2516753375530243,0.614934504032135,0.8905340433120728,1.0286991596221924,1.020548701286316,0.8962698578834534,0.7112041115760803,0.525251567363739,0.3812588155269623,0.28937941789627075,0.22446824610233307,0.1390264481306076,-0.013205494731664658,-0.2532632350921631,-0.5626420974731445,-0.8838822841644287,-1.1356313228607178,-1.2372239828109741,-1.1352663040161133,-0.8250417113304138,-0.3605499565601349,0.15303334593772888,0.5874643921852112,0.8333917856216431,0.8392385840415955,0.6290491819381714,0.2918146848678589,-0.05096089839935303,-0.2846066355705261,-0.3342979848384857,-0.18505170941352844,0.1137973889708519,0.46196043491363525,0.7395163774490356,0.8482485413551331,0.7474302053451538,0.468902587890625,0.10460753738880157,-0.22834748029708862,-0.43009307980537415,-0.45069488883018494,-0.3019693195819855,-0.04685856029391289,0.22598062455654144,0.42962199449539185,0.4981541037559509,0.3958929479122162,0.12102101743221283,-0.292680561542511,-0.7776879072189331,-1.242385745048523,-1.5894449949264526,-1.738516926765442,-1.6459298133850098,-1.3150839805603027,-0.7946933507919312,-0.1655503213405609,0.48011723160743713,1.0592325925827026,1.5104960203170776,1.7960807085037231,1.8966271877288818,1.806985855102539,1.5372356176376343,1.1179507970809937,0.6042320728302002,0.07195278257131577,-0.3965058922767639,-0.7332364320755005,-0.9040223956108093,-0.9168283343315125,-0.8150482773780823,-0.6589356660842896,-0.5046378374099731,-0.3895450532436371,-0.3268648087978363,-0.30735087394714355,-0.3051389455795288,-0.2862710654735565,-0.21999414265155792,-0.09192147105932236,0.08558507263660431,0.2727219760417938,0.41435638070106506,0.46053948998451233,0.38660019636154175,0.2053011804819107,-0.03260190039873123,-0.2504432499408722,-0.36953121423721313,-0.3391644060611725,-0.16034796833992004,0.11013081669807434]},"ppg_map_png_base64":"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"}},{"name":"French woman looking in selfie","url":"samples/french.mp4","size":3629374,"result":{"label":"LOW CONFIDENCE","n_windows":3,"attempted_windows":3,"message":"Pulse coherence unavailable. Appearance score only.","verdict_score":0.11382108642570712,"verdict_basis":"xclip-moonvit","appearance":{"xclip":0.08168126650115082,"moon":0.2423803661239324},"abstention":[0.1,0.75],"coherence":null,"pulse_windows":0}},{"name":"real_6","url":"samples/real_6.mp4","size":956535,"result":{"label":"REAL","n_windows":3,"attempted_windows":3,"message":null,"verdict_score":0.0009196836820572512,"verdict_basis":"xclip-moonvit","appearance":{"xclip":0.00011578426347303506,"moon":0.004135281356394117},"abstention":[0.1,0.75],"coherence":0.32582959263803973,"pulse_windows":1,"waveforms":{"forehead":[-0.012000097893178463,-0.14876127243041992,-0.24235942959785461,-0.26852595806121826,-0.23056691884994507,-0.15938426554203033,-0.10253193974494934,-0.1058228611946106,-0.19327253103256226,-0.35265105962753296,-0.5338790416717529,-0.6631613969802856,-0.6683562994003296,-0.5063190460205078,-0.18298257887363434,0.2413010448217392,0.6656768918037415,0.9794073104858398,1.0977483987808228,0.9888843894004822,0.6833500266075134,0.264944463968277,-0.15285037457942963,-0.45773178339004517,-0.5683425068855286,-0.4560246169567108,-0.15371710062026978,0.2510411739349365,0.6387133002281189,0.8907023072242737,0.923481285572052,0.713819682598114,0.30649417638778687,-0.2001870572566986,-0.6877576112747192,-1.0562245845794678,-1.250183343887329,-1.2634576559066772,-1.1277403831481934,-0.8962727785110474,-0.627918004989624,-0.37183237075805664,-0.15504394471645355,0.022327568382024765,0.1822749823331833,0.3565540015697479,0.5706703066825867,0.8293771147727966,1.109082818031311,1.3599449396133423,1.5167747735977173,1.5163880586624146,1.318955898284912,0.9286373853683472,0.40484338998794556,-0.14407119154930115,-0.5859345197677612,-0.802288830280304,-0.727679431438446,-0.37786537408828735,0.1454610526561737,0.6793094873428345,1.0475478172302246,1.1167042255401611,0.840529203414917,0.2777572572231293,-0.425274521112442,-1.0836882591247559,-1.5366365909576416,-1.6981736421585083,-1.579207181930542,-1.2771902084350586,-0.9389532208442688,-0.7078737616539001,-0.6724347472190857,-0.8341475129127502,-1.1061629056930542,-1.34329354763031,-1.393143892288208,-1.1498161554336548,-0.5911034345626831,0.2117152214050293,1.1119085550308228,1.927239179611206,2.491905927658081,2.7053701877593994,2.560840606689453,2.142899751663208,1.5959213972091675,1.0751395225524902,0.6975772380828857,0.5096662640571594,0.48128852248191833,0.5252513885498047,0.5328686833381653,0.41354525089263916,0.12733668088912964,-0.29900097846984863,-0.7792968153953552,-1.1977006196975708,-1.4492552280426025,-1.4750787019729614,-1.280766487121582,-0.9340420961380005,-0.5429354310035706,-0.22090952098369598,-0.050246939063072205,-0.05594731494784355,-0.19861054420471191,-0.3885301649570465,-0.5164770483970642,-0.49116095900535583,-0.2713225781917572,0.11715245991945267,0.5838716626167297,0.9966186285018921,1.2195279598236084,1.1558382511138916,0.7806540131568909,0.15259665250778198,-0.5989925861358643,-1.3072712421417236,-1.8115249872207642,-1.9977620840072632,-1.8244236707687378,-1.3272185325622559,-0.6037406325340271,0.21545130014419556,0.9980581998825073,1.633379340171814,2.0454883575439453,2.200150966644287,2.1070339679718018,1.8144252300262451,1.3954766988754272,0.929796576499939,0.48605117201805115,0.11016921699047089,-0.17814208567142487,-0.38050198554992676,-0.5098218321800232,-0.5804765224456787,-0.6029543280601501,-0.583949625492096,-0.5300345420837402,-0.4514290392398834,-0.3620390295982361,-0.2744213938713074,-0.19333915412425995,-0.1142101138830185,-0.028777997940778732,0.06649788469076157,0.16537795960903168,0.25175657868385315,0.30268946290016174,0.29302656650543213,0.20140908658504486,0.01728237420320511,-0.25234344601631165,-0.5783857107162476,-0.9097757935523987,-1.1802918910980225,-1.3226491212844849,-1.2870709896087646,-1.0587539672851562,-0.6679048538208008,-0.18674036860466003,0.28932031989097595,0.6721394062042236,0.9107059240341187,1.0061616897583008,1.005409836769104,0.9771108627319336,0.9797025322914124,1.0330810546875,1.105900764465332,1.1259348392486572,1.0111830234527588,0.7106655836105347,0.23938030004501343,-0.3096035420894623,-0.7881197929382324,-1.0467872619628906,-0.9951319694519043,-0.6375629305839539,-0.07065841555595398,0.5512250661849976,1.0642534494400024,1.339930534362793,1.3147048950195312,1.0001033544540405,0.47464004158973694,-0.13942722976207733,-0.7097609043121338,-1.1291537284851074,-1.340867519378662,-1.346631646156311,-1.1980891227722168,-0.97801673412323,-0.7769656777381897,-0.6680647730827332,-0.6839043498039246,-0.8041104674339294,-0.9616641402244568,-1.066118597984314,-1.0324201583862305,-0.8046318292617798,-0.37018725275993347,0.23533895611763,0.9318332076072693,1.6067373752593994,2.137573003768921,2.4241931438446045,2.4212276935577393,2.155120372772217,1.7159032821655273,1.2264856100082397,0.8009831309318542,0.5062772035598755,0.34040552377700806,0.23743805289268494,0.09938294440507889,-0.15609653294086456,-0.5516608357429504,-1.0304070711135864,-1.4723057746887207,-1.7422332763671875,-1.747710943222046,-1.479109764099121,-1.0148180723190308,-0.491505891084671,-0.05478310212492943,0.18916112184524536,0.20525844395160675,0.0376536101102829,-0.20630203187465668,-0.392394483089447,-0.4062419831752777,-0.19350437819957733,0.22195886075496674,0.7463637590408325,1.2443088293075562,1.5768685340881348,1.6390386819839478,1.387402892112732,0.8522065281867981,0.13121329247951508,-0.6349886059761047,-1.3013079166412354,-1.7566273212432861,-1.9461976289749146,-1.8712983131408691,-1.5729135274887085,-1.1109563112258911,-0.5471132397651672,0.06453357636928558],"left_cheek":[-0.08380275219678879,-0.16700929403305054,-0.20794863998889923,-0.17583289742469788,-0.05714603513479233,0.1378777176141739,0.3722403347492218,0.5859469771385193,0.7106043100357056,0.6939926743507385,0.5251736044883728,0.2469562590122223,-0.05291163548827171,-0.27146992087364197,-0.3313292860984802,-0.21526572108268738,0.02304014377295971,0.2794230282306671,0.44203341007232666,0.43706458806991577,0.2582003176212311,-0.031215863302350044,-0.32295459508895874,-0.5046746730804443,-0.5002482533454895,-0.29541683197021484,0.058156564831733704,0.4601949453353882,0.7947328686714172,0.9677935242652893,0.9361003041267395,0.7165209650993347,0.37444159388542175,-0.002625832101330161,-0.3350868821144104,-0.5728528499603271,-0.7006006240844727,-0.7279991507530212,-0.6749430298805237,-0.5626946091651917,-0.41363295912742615,-0.25387340784072876,-0.11266282945871353,-0.017459392547607422,0.012919425033032894,-0.026044277474284172,-0.12265454232692719,-0.2513408064842224,-0.3774142563343048,-0.4624815583229065,-0.4710175096988678,-0.37946975231170654,-0.18682505190372467,0.07790454477071762,0.356965571641922,0.5770938396453857,0.6721151471138,0.6062515377998352,0.38813281059265137,0.07053644955158234,-0.2627466320991516,-0.518642246723175,-0.6196915507316589,-0.5243465900421143,-0.23485907912254333,0.20879940688610077,0.7429370284080505,1.2942326068878174,1.7892636060714722,2.1583590507507324,2.335927724838257,2.2626242637634277,1.894660472869873,1.2203071117401123,0.27716273069381714,-0.8383451700210571,-1.9755998849868774,-2.952059507369995,-3.592116355895996,-3.7730090618133545,-3.461373805999756,-2.7266628742218018,-1.7270588874816895,-0.6709529757499695,0.23808474838733673,0.8579569458961487,1.1459816694259644,1.1627185344696045,1.0405040979385376,0.9295746088027954,0.942355751991272,1.1161061525344849,1.4056307077407837,1.705087661743164,1.888068437576294,1.852234959602356,1.5562376976013184,1.0378929376602173,0.4049338698387146,-0.20124803483486176,-0.6541584730148315,-0.8815910816192627,-0.8820559978485107,-0.7169544696807861,-0.48465588688850403,-0.28604555130004883,-0.19283796846866608,-0.22827798128128052,-0.3646029233932495,-0.5360729098320007,-0.6627550721168518,-0.6780018210411072,-0.5513136982917786,-0.2995310425758362,0.016332803294062614,0.3068574368953705,0.47913384437561035,0.46594080328941345,0.2504187226295471,-0.12444533407688141,-0.5668931603431702,-0.9637635946273804,-1.2132611274719238,-1.251560091972351,-1.0656154155731201,-0.691047191619873,-0.19915533065795898,0.3219224810600281,0.7872069478034973,1.1308852434158325,1.3153550624847412,1.3341506719589233,1.209920048713684,0.986693799495697,0.7169166803359985,0.44764161109924316,0.21162348985671997,0.02595803514122963,-0.1034654825925827,-0.17610681056976318,-0.19408105313777924,-0.16435204446315765,-0.10264609754085541,-0.03335710987448692,0.016873516142368317,0.028010666370391846,-0.007833913899958134,-0.0861310288310051,-0.19319553673267365,-0.3106266260147095,-0.41872668266296387,-0.4977092444896698,-0.5288452506065369,-0.4992212951183319,-0.409539133310318,-0.2790816128253937,-0.1423625349998474,-0.03729131817817688,0.010442420840263367,0.0002473927161190659,-0.03912617266178131,-0.05725417658686638,-6.104683416197076e-05,0.16846276819705963,0.4491196274757385,0.8007044792175293,1.145987868309021,1.3903214931488037,1.449126958847046,1.275879144668579,0.8797643184661865,0.32497715950012207,-0.2889719307422638,-0.8580662608146667,-1.3024065494537354,-1.580680012702942,-1.687355875968933,-1.6397144794464111,-1.46466064453125,-1.1904293298721313,-0.8436341285705566,-0.45108562707901,-0.043947309255599976,0.3416832983493805,0.6713212132453918,0.9205068945884705,1.0765949487686157,1.1329660415649414,1.082777500152588,0.9194681644439697,0.6458548307418823,0.28742170333862305,-0.09935634583234787,-0.4323539137840271,-0.6240686774253845,-0.6095017790794373,-0.3714073896408081,0.045354243367910385,0.5366276502609253,0.9633949995040894,1.1951955556869507,1.1569254398345947,0.8564767241477966,0.37995606660842896,-0.14113430678844452,-0.5751417279243469,-0.8309962153434753,-0.8813838958740234,-0.7621973752975464,-0.5511807799339294,-0.3358878493309021,-0.18252691626548767,-0.11491754651069641,-0.11026225984096527,-0.11432310193777084,-0.07102766633033752,0.0451732762157917,0.20756526291370392,0.33718642592430115,0.32939934730529785,0.09990529716014862,-0.3687123954296112,-1.0012062788009644,-1.6375713348388672,-2.0749311447143555,-2.1316304206848145,-1.7119739055633545,-0.846872866153717,0.30654990673065186,1.5076926946640015,2.502664566040039,3.096439838409424,3.2018983364105225,2.852468729019165,2.1799702644348145,1.3685227632522583,0.598922073841095,6.762584234820679e-06,-0.3768412172794342,-0.5526893138885498,-0.593355119228363,-0.5762481093406677,-0.5657191872596741,-0.6013602614402771,-0.6964586973190308,-0.8411242961883545,-1.0061856508255005,-1.1486533880233765,-1.2226896286010742,-1.1961606740951538,-1.064694881439209,-0.8535158038139343,-0.6056179404258728,-0.36330822110176086,-0.1518748253583908,0.027421850711107254],"right_cheek":[0.14266720414161682,0.28750360012054443,0.41674721240997314,0.5120917558670044,0.5501110553741455,0.5061975121498108,0.35935086011886597,0.09729459881782532,-0.27492159605026245,-0.722736120223999,-1.174763560295105,-1.5317047834396362,-1.6940677165985107,-1.5988668203353882,-1.2492733001708984,-0.7226077914237976,-0.149870365858078,0.32710328698158264,0.6033065319061279,0.6435354351997375,0.48876306414604187,0.23506224155426025,-0.0052655600011348724,-0.14365562796592712,-0.14055123925209045,-0.00899464450776577,0.20031985640525818,0.4235774874687195,0.6077468395233154,0.7251781821250916,0.7747934460639954,0.7728679776191711,0.740903913974762,0.6963414549827576,0.6479186415672302,0.5958650708198547,0.5360539555549622,0.4649689197540283,0.3813958466053009,0.2838778793811798,0.1680220365524292,0.02822032943367958,-0.13705496490001678,-0.3211052715778351,-0.5089390277862549,-0.6809183359146118,-0.817786693572998,-0.9035930633544922,-0.9244325160980225,-0.8654656410217285,-0.7116570472717285,-0.4550532102584839,-0.10543135553598404,0.3022821247577667,0.7084525227546692,1.0373128652572632,1.211270809173584,1.1679984331130981,0.8774253726005554,0.3552496135234833,-0.33174705505371094,-1.0735479593276978,-1.7386385202407837,-2.2022979259490967,-2.370206117630005,-2.1921017169952393,-1.6686179637908936,-0.8540639281272888,0.14770908653736115,1.1967233419418335,2.1362924575805664,2.814272880554199,3.1061763763427734,2.940925359725952,2.324841022491455,1.3545494079589844,0.20982441306114197,-0.8781164288520813,-1.6801156997680664,-2.031507730484009,-1.8818806409835815,-1.311504602432251,-0.5061888098716736,0.30134448409080505,0.9032334089279175,1.1763038635253906,1.109621524810791,0.7928348779678345,0.37319645285606384,-0.0011429968290030956,-0.23048339784145355,-0.28839242458343506,-0.21646039187908173,-0.09671532362699509,-0.016218656674027443,-0.036330271512269974,-0.17277349531650543,-0.3891903758049011,-0.6074939966201782,-0.7354881167411804,-0.7029087543487549,-0.49056488275527954,-0.14098890125751495,0.2525283694267273,0.575376570224762,0.7310903072357178,0.6768456697463989,0.44034427404403687,0.11129886656999588,-0.18859587609767914,-0.3472469449043274,-0.30251985788345337,-0.06633726507425308,0.2785318195819855,0.606820821762085,0.7901753783226013,0.7337141633033752,0.4030870199203491,-0.16166336834430695,-0.8503055572509766,-1.5066206455230713,-1.967025876045227,-2.103118896484375,-1.8575373888015747,-1.2636111974716187,-0.44098424911499023,0.43530401587486267,1.1850324869155884,1.6746445894241333,1.8503079414367676,1.7415825128555298,1.4397155046463013,1.0626773834228516,0.719402015209198,0.4829241931438446,0.3779567778110504,0.38308820128440857,0.44367721676826477,0.4910576045513153,0.464626669883728,0.33177340030670166,0.09854771196842194,-0.19329601526260376,-0.4812161922454834,-0.7029786705970764,-0.8169348835945129,-0.8145819902420044,-0.7203898429870605,-0.5793246626853943,-0.4390731751918793,-0.3351229131221771,-0.2822777330875397,-0.2730022072792053,-0.28283023834228516,-0.281235933303833,-0.24314650893211365,-0.15623833239078522,-0.022326454520225525,0.14610379934310913,0.33175143599510193,0.516999363899231,0.6837431788444519,0.8092308044433594,0.8628718852996826,0.8087548017501831,0.6150091886520386,0.2682402431964874,-0.2110530436038971,-0.7592876553535461,-1.2746425867080688,-1.638554573059082,-1.7489196062088013,-1.5549732446670532,-1.0814628601074219,-0.4303925931453705,0.2445223331451416,0.7836108207702637,1.0709354877471924,1.0709503889083862,0.8406442403793335,0.5126082301139832,0.2520475685596466,0.19984787702560425,0.42134130001068115,0.8801297545433044,1.4464272260665894,1.9364527463912964,2.1699907779693604,2.027993679046631,1.49175226688385,0.6512035131454468,-0.32019978761672974,-1.2160402536392212,-1.8552950620651245,-2.1277763843536377,-2.0137500762939453,-1.5781095027923584,-0.9484264850616455,-0.2861804962158203,0.24567663669586182,0.5186116695404053,0.4716733992099762,0.1295541524887085,-0.40284979343414307,-0.9681055545806885,-1.398633599281311,-1.5633363723754883,-1.4051411151885986,-0.9563964009284973,-0.32630905508995056,0.33461809158325195,0.8807011246681213,1.2129720449447632,1.3038300275802612,1.1973795890808105,0.9870426058769226,0.7788071632385254,0.651344895362854,0.6256307363510132,0.6567113995552063,0.6540063619613647,0.5236764550209045,0.21565745770931244,-0.244159996509552,-0.7507402896881104,-1.1498786211013794,-1.291958212852478,-1.0881438255310059,-0.546109139919281,0.22748523950576782,1.0563888549804688,1.743888258934021,2.125927209854126,2.1151962280273438,1.7260044813156128,1.0704606771469116,0.321986585855484,-0.34338220953941345,-0.8033998012542725,-1.0194151401519775,-1.0308279991149902,-0.9233194589614868,-0.7888689041137695,-0.6943937540054321,-0.6682599782943726,-0.7038973569869995,-0.772681474685669,-0.8382062315940857,-0.8680791854858398,-0.8413410782814026,-0.7503385543823242,-0.5987799763679504,-0.39927393198013306,-0.17070630192756653,0.06616558134555817,0.29362520575523376]},"ppg_map_png_base64":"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"}}];
+let currentFile=null,stepTimer=null;
+const tickBox=document.getElementById("ticks");
+for(let i=0;i<40;i++){const t=document.createElement("i");tickBox.appendChild(t)}
+function lightTicks(p){
+  const colors=["#3A375D","#4E8A72","#7FB69E","#8FB8A4","#B9D8C9","#F4F4F6"];
+  [...tickBox.children].forEach((t,i)=>{
+    const frac=i/40;
+    t.style.background=(p!==null&&frac<=p)?colors[Math.min(5,Math.floor(frac*6))]:"#1E1E28";
+    t.style.transitionDelay=(i*18)+"ms";
+  });
+}
+function countUp(el,target,suffix){
+  const t0=performance.now(),dur=850;
+  const frame=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+    el.textContent=Math.round(target*e)+suffix;if(k<1)requestAnimationFrame(frame)};
+  requestAnimationFrame(frame);
+}
+function fmtSize(b){return b>1048576?(b/1048576).toFixed(1)+" MB":Math.round(b/1024)+" KB"}
+function setFile(f){
+  if(els.stage.classList.contains("scanning"))return;
+  els.stage.classList.remove("has-result");
+  els.preview.pause();
+  els.preview.removeAttribute("src");
+  els.preview.load();
+  els.preview.onloadedmetadata=null;
+  els.kicker.textContent="Precomputed result";
+  els.zone.textContent="Awaiting subject";
+  els.title.style.fontSize="";
+  els.mapEmpty.textContent="Awaiting result";
+  [...els.steps.children].forEach((step,i)=>{step.className="tl";step.querySelector(".dot").textContent=String(i+1)});
+  for(const field of [els.score,els.evA,els.evC,els.evX,els.evM,els.evW,els.evD])field.textContent="—";
+  els.marker.style.display="none";lightTicks(null);
+  $("gaugeArc").style.strokeDashoffset=245;els.cohBar.style.width="0%";
+  els.wave.getContext("2d").clearRect(0,0,els.wave.width,els.wave.height);
+  els.mapImg.style.display="none";els.mapEmpty.style.display="grid";
+  els.waveEmpty.style.display="grid";els.waveEmpty.textContent="Awaiting precomputed result";
+  els.title.textContent="READY";els.title.className="verdict";
+  els.pill.textContent="Standby";els.pill.className="pill";
+  els.copilot.textContent=els.evDN.textContent=els.sub.textContent=$("parts").textContent="Awaiting precomputed result";
+  els.preview.removeAttribute("poster");
+  els.preview.controls=true;
+  currentFile=f||null;
+  if(!f){els.stage.classList.remove("has-video");els.btn.disabled=true;return}
+  els.stage.classList.add("has-video");els.stage.classList.remove("has-result");
+  els.preview.src=f.url;els.preview.play().catch(()=>{});
+  els.fileName.textContent=f.name;els.zone.textContent=f.name;
+  els.fileInfo.textContent=fmtSize(f.size);
+  els.preview.onloadedmetadata=()=>{
+    const d=els.preview.duration;
+    els.fileInfo.textContent=(isFinite(d)?d.toFixed(1)+"s · ":"")+els.preview.videoWidth+"×"+els.preview.videoHeight+" · "+fmtSize(f.size);
+  };
+  els.btn.disabled=false;
+}
+const buttons=els.drop.querySelectorAll("button");
+buttons.forEach((button,i)=>button.addEventListener("click",()=>{
+  setFile(samples[i]);
+  els.btn.focus({preventScroll:true});
+}));
+$("changeBtn").addEventListener("click",()=>{
+  setFile(null);
+  buttons[0].focus({preventScroll:true});
+});
+for(const type of ["dragover","drop","paste"])document.addEventListener(type,e=>e.preventDefault());
+function startSteps(){
+  els.preview.controls=false;
+  els.stage.classList.add("scanning");if(window.MHScan)MHScan.start();
+  const steps=[...els.steps.children];let i=0;
+  const tick=()=>{steps.forEach((s,k)=>{s.className="tl"+(k<i?" done":k===i?" active":"");
+    s.querySelector(".dot").textContent=k<i?"✓":String(k+1)});i=Math.min(i+1,steps.length-1)};
+  tick();stepTimer=setInterval(tick,500);
+}
+function stopSteps(){
+  els.preview.controls=true;
+  clearInterval(stepTimer);els.stage.classList.remove("scanning");if(window.MHScan)MHScan.stop();
+  [...els.steps.children].forEach(s=>{s.className="tl done";s.querySelector(".dot").textContent="✓"});
+}
+function drawWave(wf){
+  const c=els.wave,ctx=c.getContext("2d"),W=c.width,H=c.height,pad=18;
+  ctx.clearRect(0,0,W,H);ctx.strokeStyle="rgba(148,178,214,.13)";ctx.lineWidth=1;
+  for(let k=1;k<3;k++){ctx.beginPath();ctx.moveTo(0,H*k/3);ctx.lineTo(W,H*k/3);ctx.stroke()}
+  const series=[[wf.forehead||[],"#ff4d5e"],[wf.left_cheek||[],"#35e08a"],[wf.right_cheek||[],"#ffd23f"]];
+  const all=series.flatMap(s=>s[0]);if(!all.length)return;
+  const lo=Math.min(...all),hi=Math.max(...all),mid=(lo+hi)/2,half=(hi-lo)/2||1,rowH=H/3;
+  series.forEach(([data,color],k)=>{
+    const y0=k*rowH+rowH/2;
+    ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineJoin="round";
+    ctx.shadowColor=color;ctx.shadowBlur=0;ctx.beginPath();
+    data.forEach((v,i)=>{const x=pad+i*(W-2*pad)/Math.max(1,data.length-1);
+      const y=y0-((v-mid)/half)*(rowH/2-14);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+    ctx.stroke();ctx.shadowBlur=0;
+  });
+  els.waveEmpty.style.display="none";
+}
+function render(d){
+  const label=(d.label||"").toUpperCase();
+  const p=typeof d.verdict_score==="number"?d.verdict_score:typeof d.prob_fake==="number"?d.prob_fake:null;
+  const coh=typeof d.coherence==="number"?d.coherence:null;
+  const view=label==="FAKE"?"fake":label==="REAL"?"real":"low";
+  els.stage.classList.add("has-result");
+  els.title.className="verdict "+view;
+  els.title.style.fontSize=view==="low"?"clamp(22px,3vw,44px)":"";
+  els.title.textContent=view==="fake"?"FAKE":view==="real"?"REAL":"LOW CONFIDENCE";
+  els.pill.className="pill "+(view==="low"?"warn":view);
+  els.pill.textContent=view==="fake"?"Likely synthetic":view==="real"?"Likely real":"Inconclusive";
+  els.kicker.textContent=d.verdict_basis==="xclip-moonvit"?"Precomputed · X-CLIP + MoonViT":"Diagnostic verdict";
+  const band=Array.isArray(d.abstention)?d.abstention:[0.10,0.75];
+  const reason=d.message || (p===null?"No appearance score.":view==="low"?"Fake score in the "+band[0].toFixed(2)+"–"+band[1].toFixed(2)+" abstention band.":view==="real"?"Fake score below "+band[0].toFixed(2)+".":"Fake score above "+band[1].toFixed(2)+".");
+  els.sub.textContent=reason;
+  els.copilot.textContent=reason+" "+(coh===null?"Pulse inconclusive on this clip, excluded from verdict.":"Pulse coherence "+coh.toFixed(3)+".")+" Appearance scores are estimates.";
+  const a=d.appearance;
+  $("parts").textContent=a?"X-CLIP "+(a.xclip*100).toFixed(2)+"% · MoonViT "+(a.moon*100).toFixed(2)+"% · Gap "+(100*Math.abs(a.xclip-a.moon)).toFixed(2)+" pp":"No usable appearance score";
+  els.evX.textContent=a?(a.xclip*100).toFixed(2)+"%":"—";
+  els.evM.textContent=a?(a.moon*100).toFixed(2)+"%":"—";
+  els.wave.getContext("2d").clearRect(0,0,els.wave.width,els.wave.height);
+  els.waveEmpty.style.display=d.waveforms?"none":"grid";
+  els.waveEmpty.textContent="Pulse inconclusive on this clip, excluded from verdict";
+  els.mapImg.style.display="none";els.mapEmpty.style.display="grid";
+  if(p!==null){els.score.textContent=(p*100).toFixed(2)+"%";lightTicks(p);document.getElementById("gaugeArc").style.strokeDashoffset=245*(1-p);els.marker.style.display="block";
+    requestAnimationFrame(()=>els.marker.style.left=(p*100)+"%");els.evA.textContent=(p*100).toFixed(2)+"%"}
+  else{lightTicks(null);document.getElementById("gaugeArc").style.strokeDashoffset=245;els.score.textContent="—";els.marker.style.display="none";els.evA.textContent="—"}
+  els.evC.textContent=coh!==null?coh.toFixed(2):"—";
+  els.cohBar.style.width=coh!==null?Math.round(Math.max(0,Math.min(1,coh))*100)+"%":"0%";
+  els.evW.textContent=typeof d.n_windows==="number"?d.n_windows:"—";
+  els.evD.textContent=view==="low"?"Abstain":view.toUpperCase();
+  els.evDN.textContent=reason;
+  if(d.waveforms)drawWave(d.waveforms);
+  if(coh===null){
+    els.evC.textContent="N/A";
+    els.sub.textContent=els.copilot.textContent=els.evDN.textContent=els.waveEmpty.textContent;
+    els.mapEmpty.textContent="No measurable pulse map";
+  }
+  if(d.ppg_map_png_base64){els.mapImg.src="data:image/png;base64,"+d.ppg_map_png_base64;
+    els.mapImg.style.display="block";els.mapEmpty.style.display="none"}
+}
+els.btn.addEventListener("click",()=>{
+  if(!currentFile||els.btn.disabled)return;
+  els.btn.disabled=true;
+  els.btnText.textContent="Replaying precomputed scan…";
+  startSteps();
+  setTimeout(()=>{
+    stopSteps();
+    render(currentFile.result);
+    els.btnText.textContent="Show precomputed result";
+    els.btn.disabled=false;
+    if(innerWidth<=680)els.stage.scrollIntoView({block:"start"});
+  },2100);
+});
+})();
+</script>
+</body>
 </html>

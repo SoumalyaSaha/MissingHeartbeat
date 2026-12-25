@@ -8,9 +8,9 @@ Imagine a source sends a clip of a public figure making a surprising statement. 
 
 ## What it does
 
-Open Judge Mode and compare three saved results. A phone recording of a screen replay gets FAKE. An original phone video gets REAL. Then try the AI portrait. Its fake score reaches 82.53%, yet the result is LOW CONFIDENCE. The clip has no usable pulse coherence, so the system asks for human review. An editor can request the original file or corroborate the statement with another source.
+Open Judge Mode and compare three saved results. A phone recording of a screen replay gets FAKE. An original phone video gets REAL. Then try the AI portrait. Its 11.38% fake score falls inside the LOW CONFIDENCE band. The clip has no usable pulse coherence, so the system asks for human review. An editor can request the original file or corroborate the statement with another source.
 
-These are selected examples from separate sanity checks. The static demo includes only numeric summaries. The public edition can analyze trusted uploads locally.
+These are selected examples from separate sanity checks. The static demo pairs three silent clips with precomputed results from our device. The public edition can analyze trusted uploads locally.
 
 ## How we built it
 
