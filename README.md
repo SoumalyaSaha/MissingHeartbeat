@@ -1,8 +1,8 @@
 # MissingHeartbeat · Public edition
 
-[**Open Judge Mode**](https://soumalyasaha.github.io/MissingHeartbeat/) · [Six screenshots](#judge-screenshots) · [Devpost story](docs/devpost.md) · **Demo video** (link pending)
+[**Open Judge Mode**](https://soumalyasaha.github.io/MissingHeartbeat/) · [Screenshot gallery](#judge-screenshots) · [Devpost story](docs/devpost.md) · **Demo video** (link pending)
 
-A journalist receives a forwarded talking-head video. Which evidence warrants another call to the source? Choose **Test it yourself** to try fake_4, French woman looking in selfie or real_6. Each silent preview has a precomputed result from our device. Only those three videos can be selected.
+Under **Test it yourself**, select a silent sample and click **Show precomputed result**. Use **Change** to compare all three. The glass dashboard replays results we computed on our device from the original videos. The hosted page accepts no outside files.
 
 For offline judging, open [docs/index.html](docs/index.html) from the downloaded judge branch in a browser. No account, uploads, dependencies or model downloads are needed. [Static hosting guide](docs/hosting.md)
 
@@ -10,7 +10,7 @@ For offline judging, open [docs/index.html](docs/index.html) from the downloaded
 
 **Disclosure** — MissingHeartbeat was a DOOMSNIGHT Top-30 project at GDG on Campus NSEC. The model, evaluation and upload app predate SLAY HACKS. For SLAY HACKS we built the static case explorer, decision explanations and evaluation view, tested mobile and desktop layouts, and prepared the screenshots and submission materials. No retraining.
 
-![Judge Mode flags the screen replay at a 92.45% fake score](docs/judge/01-fake.png)
+[![Judge Mode showing fake_4, the 92.45% fake score, encoder breakdown and pulse evidence](docs/judge/01-fake.png)](https://soumalyasaha.github.io/MissingHeartbeat/)
 
 ## Clone and run
 
@@ -37,14 +37,19 @@ The holdout uses separate target videos and donor photos. These results describe
 
 ## Judge screenshots
 
-| View | What to check |
-|---|---|
-| [01 · FAKE](docs/judge/01-fake.png) | A screen replay scores 92.45% despite measurable pulse coherence. |
-| [02 · REAL](docs/judge/02-real.png) | A phone video scores 0.09%. The source still needs verification. |
-| [03 · LOW CONFIDENCE](docs/judge/03-low.png) | An AI portrait scores 11.38%. Missing coherence forces review. |
-| [04 · Pulse evidence](docs/judge/04-decision.png) | The recorded waveform and map show the supporting pulse evidence for fake_4. |
-| [05 · Locked evaluation](docs/judge/05-evaluation.png) | The matrix shows three false positives, one false negative and 102 abstentions. |
-| [06 · Mobile review](docs/judge/06-mobile.png) | All three choices are available from the mobile selector. |
+[Desktop sample picker](docs/judge/00-picker.png) · [Mobile sample picker](docs/judge/06-mobile.png) · [Locked evaluation](docs/judge/05-evaluation.png)
+
+These three examples are separate from the 400-video holdout. Select a screenshot to see the full dashboard.
+
+| fake_4 | French woman looking in selfie | real_6 |
+|:---:|:---:|:---:|
+| [![Screen replay flagged FAKE](docs/judge/01-fake.png)](docs/judge/01-fake.png) | [![Generated selfie sent for review](docs/judge/03-low.png)](docs/judge/03-low.png) | [![Phone video classified REAL](docs/judge/02-real.png)](docs/judge/02-real.png) |
+| **FAKE** · 92.45% fake score | **LOW CONFIDENCE** · 11.38% fake score | **REAL** · 0.09% fake score |
+| Phone recording of a screen replay. Coherence 0.49. | Generated video. The score falls in the review band and there were too few frames to measure coherence. | Phone recording. Coherence 0.33. |
+
+![Recorded forehead and cheek waveforms beside the spectral pulse map for fake_4](docs/judge/04-decision.png)
+
+The replay has measurable pulse coherence. The waveform alone cannot authenticate the footage. [Device results and preview preparation](docs/hosting.md)
 
 ## Credits
 

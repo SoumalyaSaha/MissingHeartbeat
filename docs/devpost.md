@@ -6,11 +6,15 @@
 
 Imagine a source sends a clip of a public figure making a surprising statement. The newsroom has minutes to respond. The original file is missing. A confident guess could either amplify a fabrication or discredit genuine footage. We wanted editors to see what the detector picked up and where its evidence ran out.
 
-## What it does
+## Try it yourself
 
-Open Judge Mode and compare three saved results. A phone recording of a screen replay gets FAKE. An original phone video gets REAL. Then try the AI portrait. Its 11.38% fake score falls inside the LOW CONFIDENCE band. The clip has no usable pulse coherence, so the system asks for human review. An editor can request the original file or corroborate the statement with another source.
+[Open Judge Mode](https://soumalyasaha.github.io/MissingHeartbeat/). Under **Test it yourself**, select a video and click **Show precomputed result**. Use **Change** to switch clips. The glass dashboard puts the verdict beside the two encoder scores. Scroll down to inspect the pulse evidence.
 
-These are selected examples from separate sanity checks. The static demo pairs three silent clips with precomputed results from our device. The public edition can analyze trusted uploads locally.
+* **fake_4 — FAKE, 92.45% fake score.** We filmed a screen playing a fake. The dashboard still shows three pulse traces and coherence of 0.49. That is why we would ask for the original recording even when a pulse is measurable.
+* **French woman looking in selfie — LOW CONFIDENCE, 11.38% fake score.** We know this portrait was generated. The score falls inside the review band, and the clip has too few frames to measure pulse coherence. The dashboard explains the missing signal. An editor should seek independent corroboration.
+* **real_6 — REAL, 0.09% fake score.** Both encoders scored this phone recording below the real threshold. Coherence was 0.33. The journalist still needs to verify where and when the recording was made.
+
+We ran inference on our device using the three original files. The animation replays those precomputed results. GitHub Pages serves only the three silent previews and the dashboard. It accepts no outside files. These examples are separate from the locked evaluation. The local public edition supports analysis of trusted videos.
 
 ## How we built it
 
@@ -34,7 +38,7 @@ Real and altered videos can carry different compression signatures. We matched J
 
 ## Disclosure and work during SLAY HACKS
 
-Team Gradient Zero previously reached the DOOMSNIGHT Top 30 with MissingHeartbeat. The detector, public heads, evaluation and local upload interface already existed. During SLAY HACKS we built a no-login static case explorer, wrote the editorial guidance and decision explanations, added the holdout matrix, checked the saved numbers in a clean browser, and prepared six desktop and mobile screenshots. The model and operating point stayed fixed.
+Team Gradient Zero previously reached the DOOMSNIGHT Top 30 with MissingHeartbeat. The detector, public heads, evaluation and local upload interface already existed. During SLAY HACKS we adapted our local glass interface for GitHub Pages, replaced the file picker with three fixed samples, and added a labelled replay of the device results. We verified the scores in a signed-out browser and captured the desktop and mobile views from the live site. The model and operating point stayed fixed.
 
 ## What’s next
 
