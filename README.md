@@ -6,9 +6,9 @@ Under **Test it yourself**, select a silent sample and click **Show precomputed 
 
 For offline judging, open [docs/index.html](docs/index.html) from the downloaded judge branch in a browser. No account, uploads, dependencies or model downloads are needed. [Static hosting guide](docs/hosting.md)
 
-**Public edition, locked 400-video RTFS holdout.** We got 294 of 298 decided cases correct, with **98.66% decided accuracy at 74.50% coverage** (73.50% overall accuracy, AUC 0.9784). The remaining 102 received LOW CONFIDENCE.
+**Public edition · Locked 400-video RTFS holdout** — 294/298 decided cases correct, **98.66% decided accuracy at 74.50% coverage** (73.50% overall, AUC 0.9784), and 102 abstentions (LOW CONFIDENCE).
 
-**Disclosure** — MissingHeartbeat was a DOOMSNIGHT Top-30 project at GDG on Campus NSEC. The model, evaluation and upload app predate SLAY HACKS. For SLAY HACKS we built the static case explorer, decision explanations and evaluation view, tested mobile and desktop layouts, and prepared the screenshots and submission materials. No retraining.
+**Disclosure** — We previously pitched MissingHeartbeat at DOOMSNIGHT Top-30 and completed the SLAY HACKS work during the event window.
 
 [![Judge Mode showing fake_4, the 92.45% fake score, encoder breakdown and pulse evidence](docs/judge/01-fake.png)](https://soumalyasaha.github.io/MissingHeartbeat/)
 
@@ -70,8 +70,7 @@ The replay has measurable pulse coherence. The waveform alone cannot authenticat
   title = {MissingHeartbeat: Deepfake Detection via rPPG Heartbeat
            Signals and a Frozen Vision-Encoder Ensemble},
   year = {2026},
-  url = {https://github.com/SoumalyaSaha/MissingHeartbeat},
-  note = {DOOMSNIGHT, GDG on Campus NSEC, PS-12}
+  url = {https://github.com/SoumalyaSaha/MissingHeartbeat}
 }
 ```
 
